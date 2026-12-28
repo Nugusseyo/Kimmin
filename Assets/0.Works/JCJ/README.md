@@ -51,7 +51,7 @@ target?.TakeDamage(new DamageInfo(damage, hit.point, direction, knockback));
 
 ## 전투 표시 (`WeakPointHud`)
 - **약점 마커**: 노출된 약점에 저절로 뜬다. 조준하면 노란색으로 바뀌고, 파괴 가능한 약점은 바깥 고리로 남은 내구도를 보여준다. 모양은 `Prefabs/WeakPointMarker`.
-- **체력바**: 일반 적은 맞으면 머리 위에 잠깐 뜬다(`Prefabs/EnemyHealthBar`). `EnemyData`의 Is Boss를 켜면 화면 위의 `BossHealthBar`를 쓴다.
+- **체력바**: 일반 적은 맞으면 머리 위에 잠깐 뜬다(`Prefabs/EnemyHealthBar`). 쉴드가 있으면 빨간 체력 위에 파란 쉴드 막대가 따로 뜬다. `EnemyData`의 Is Boss를 켜면 화면 위의 `BossHealthBar`를 쓴다.
 - **숫자와 히트 마커**: 몸통, 방패, 약점마다 색이 다르다(`Prefabs/DamageNumber`). 숫자만 끄려면 `HitFeedbackHud.ShowNumbers`를 false로 한다.
 - **조준점**: `Crosshair`가 커서 위치에 그려지고 기본 커서를 숨긴다. 상점처럼 커서가 필요한 화면이나 조준점을 따로 만들 때는 이 오브젝트를 끈다.
 - 조준점이 마우스가 아니면(화면 중앙, 패드 등) 무기 쪽에서 매 프레임 화면 좌표를 넣는다.
@@ -104,7 +104,7 @@ Animator를 새로 만들 때 쓰는 파라미터는 다음과 같다. 없는 �
 소품을 드는 팔 자세는 `Art/People/Animators/Hold`의 클립이고, Animator의 Hold 레이어가 기본 동작 위에 덧씌운다.
 
 ## 추가 / 조정
-- 수치와 대사: `Data/` 폴더. 시간대별 스폰과 전체 난이도는 `SurvivalConfig`
+- 수치와 대사: `Data/` 폴더. 시간대별 스폰과 전체 난이도는 `SurvivalConfig`. 방패 적은 `Max Shield`에 쉴드 피를 넣는다
 - 새 공격: `EnemyAttack` 또는 `TelegraphedAttack` 상속
 - 새 보스 패턴: `BossPattern` 상속 후 `BossController` 목록에 추가
 - 새 등장 연출: `EnemySpawnMotion`을 상속해 적에 붙인다. 보스의 낙하는 `BossEntrance`

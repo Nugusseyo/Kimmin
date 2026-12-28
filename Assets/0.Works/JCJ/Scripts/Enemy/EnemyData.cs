@@ -8,6 +8,8 @@ namespace JCJ
         [field: Header("기본")]
         [field: SerializeField] public string DisplayName { get; internal set; } = "Enemy";
         [field: SerializeField, Min(1)] public float MaxHealth { get; internal set; } = 30f;
+        [field: Tooltip("0이면 쉴드가 없다. 있으면 체력보다 먼저 깎이는 추가 피")]
+        [field: SerializeField, Min(0)] public float MaxShield { get; internal set; }
         [field: SerializeField, Min(0)] public int Gold { get; internal set; } = 5;
 
         [field: Tooltip("켜면 머리 위 대신 화면 상단에 큰 체력바를 띄운다")]

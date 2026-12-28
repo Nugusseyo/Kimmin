@@ -366,6 +366,23 @@ namespace JCJ.Tests
         }
 
         [Test]
+        public void HealthBar_ShowsShieldAboveHealth()
+        {
+            var bar = Object.Instantiate(Load<EnemyHealthBar>("EnemyHealthBar"), hud.worldLayer);
+            var enemy = Spawn(CreateEnemy(data => data.MaxShield = 20f));
+            enemy.Health.TakeDamage(new DamageInfo(5f));
+            bar.Bind(enemy);
+            bar.Tick(view, 1f, Frame);
+            Assert.AreEqual(0.75f, enemy.Health.ShieldRatio, 0.001f);
+            Assert.AreEqual(1f, enemy.Health.Ratio, "쉴드가 남아 있으면 체력바는 가득하다");
+
+            enemy.Health.TakeDamage(new DamageInfo(20f));
+            bar.Tick(view, 1f, Frame);
+            Assert.AreEqual(0f, enemy.Health.ShieldCurrent);
+            Assert.Less(enemy.Health.Ratio, 1f, "쉴드가 깨진 뒤에야 체력이 줄어든다");
+        }
+
+        [Test]
         public void HealthBar_MarksEliteAndForgetsItWhenReused()
         {
             var bar = Object.Instantiate(Load<EnemyHealthBar>("EnemyHealthBar"), hud.worldLayer);
