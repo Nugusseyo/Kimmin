@@ -10,14 +10,7 @@
     <configurations />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="1ff9fc23-9750-4dd7-b9cc-9a9deb3ce7a0" name="변경" comment="">
-      <change beforePath="$PROJECT_DIR$/Assets/0.Works/NKT/00_Scenes/Title.unity" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/0.Works/NKT/00_Scenes/Title.unity" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/0.Works/NKT/02_GameModules/UI/GameOverScreen.prefab" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/0.Works/NKT/02_GameModules/UI/GameOverScreen.prefab" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/0.Works/NKT/03_Assets/GameOver/Source~/build-gameover.mjs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/0.Works/NKT/03_Assets/GameOver/Source~/build-gameover.mjs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/0.Works/NKT/03_Assets/GameOver/over_rays.png" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/0.Works/NKT/03_Assets/GameOver/over_rays.png" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/0.Works/NKT/03_Assets/Title/Source~/build-title.mjs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/0.Works/NKT/03_Assets/Title/Source~/build-title.mjs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/0.Works/NKT/03_Assets/Title/title_beam.png" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/0.Works/NKT/03_Assets/Title/title_beam.png" afterDir="false" />
-    </list>
+    <list default="true" id="1ff9fc23-9750-4dd7-b9cc-9a9deb3ce7a0" name="변경" comment="" />
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
