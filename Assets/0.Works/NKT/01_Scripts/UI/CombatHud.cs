@@ -48,8 +48,8 @@ namespace Kimmin.UI
         [SerializeField, Min(0)] private int urgentSeconds = 10;
 
         [Header("재화")]
-        [SerializeField] private RectTransform feedIcon;
-        [SerializeField] private TMP_Text feedText;
+        [SerializeField] private RectTransform goldIcon;
+        [SerializeField] private TMP_Text goldText;
 
         [Header("무기")]
         [SerializeField] private WeaponStyle[] weapons;
@@ -125,10 +125,10 @@ namespace Kimmin.UI
             if (urgent && total > 0) Punch(timeText.rectTransform, 0.18f);
         }
 
-        public void SetFeed(int amount)
+        public void SetGold(int amount)
         {
-            feedText.text = amount.ToString("N0");
-            Punch(feedIcon, 0.16f);
+            goldText.text = amount.ToString("N0");
+            Punch(goldIcon, 0.16f);
         }
 
         /// <summary>

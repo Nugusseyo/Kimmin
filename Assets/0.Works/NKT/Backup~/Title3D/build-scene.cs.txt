@@ -1,0 +1,60 @@
+using System; using System.IO; using System.Linq; using UnityEngine; using UnityEditor; using UnityEditor.SceneManagement; using UnityEngine.Rendering; using UnityEngine.Rendering.Universal; using TMPro;
+const string N="Assets/0.Works/NKT/", T=N+"03_Assets/Title/", UI=N+"03_Assets/UI/";
+if(Application.isPlaying) return "playing"; if(EditorSceneManager.GetActiveScene().isDirty) return "dirty";
+foreach(var (n,ppu) in new[]{("hero_back",680f),("title_sky",100f),("title_bone",200f)}){ var ti=(TextureImporter)AssetImporter.GetAtPath(T+n+".png"); ti.textureType=TextureImporterType.Sprite; ti.spriteImportMode=SpriteImportMode.Single; ti.spritePixelsPerUnit=ppu; ti.mipmapEnabled=true; ti.alphaIsTransparency=true; ti.maxTextureSize=4096; ti.wrapMode=TextureWrapMode.Clamp; ti.textureCompression=TextureImporterCompression.CompressedHQ; ti.SaveAndReimport(); }
+Color H(string h){ ColorUtility.TryParseHtmlString("#"+h,out var c); return c; }
+Material M(string n,string lit,string shade,float w=.012f){ var p=T+"Materials/"+n+".mat"; var m=AssetDatabase.LoadAssetAtPath<Material>(p); if(!m){ m=new Material(Shader.Find("Kimmin/Toon")); AssetDatabase.CreateAsset(m,p);} m.SetColor("_BaseColor",H(lit)); m.SetColor("_ShadeColor",H(shade)); m.SetFloat("_LineWidth",w); EditorUtility.SetDirty(m); return m; }
+var floor=M("Floor","ffd98f","6b4d78"); var wall=M("Wall","c9a9bd","5f4f80"); var board=M("Board","4a4257","261f40"); var box=M("Box","f2b46a","b0765c"); var box2=M("Box2","e39a55","996050"); var tape=M("Tape","fff0c4","b78f8c",.004f); var steel=M("Steel","ffb51c","a8562e"); var dark=M("Dark","554a6e","2a2340"); var pinkM=M("Pink","ff4d86","a02562");
+var scene=EditorSceneManager.NewScene(NewSceneSetup.EmptyScene,NewSceneMode.Single);
+Transform Grp(string n,Transform p=null){ var g=new GameObject(n).transform; g.SetParent(p,false); return g; }
+var env=Grp("Environment"); var menu=Grp("Menu"); var props=Grp("Props",env);
+GameObject Cube(string n,Vector3 c,Vector3 s,Material m,Transform p,Vector3 rot=default){ var g=GameObject.CreatePrimitive(PrimitiveType.Cube); UnityEngine.Object.DestroyImmediate(g.GetComponent<Collider>()); g.name=n; g.transform.SetParent(p,false); g.transform.localPosition=c; g.transform.localScale=s; g.transform.localEulerAngles=rot; g.GetComponent<MeshRenderer>().sharedMaterial=m; return g; }
+// 바닥, 벽, 천장
+for(int i=0;i<7;i++) Cube("Floor"+i,new(-5.4f+i*1.8f,-.05f,-2.5f),new(1.79f,.1f,6.4f),floor,env);
+Cube("Beam",new(0,3.42f,.1f),new(13,.5f,.4f),wall,env); Cube("Ceiling",new(0,3.75f,-2.6f),new(13,.1f,6f),wall,env);
+foreach(var x in new[]{-5.6f,-2.35f,.62f,2.35f,4.15f}) Cube("Post",new(x,1.6f,.1f),new(.22f,3.3f,.3f),wall,env);
+Cube("WindowBar",new(-.9f,2.98f,.1f),new(6.4f,.08f,.12f),wall,env); Cube("Sill",new(-1.7f,1.22f,.02f),new(8.1f,.1f,.5f),wall,env);
+Cube("LowWall",new(-1.7f,.6f,.15f),new(8.1f,1.2f,.2f),wall,env); Cube("RightWall",new(5.3f,1.7f,-2.2f),new(.2f,3.5f,5f),wall,env,new(0,0,0)); Cube("DoorStep",new(3.25f,.05f,.1f),new(1.6f,.1f,.4f),steel,env);
+Cube("WallRight",new(4.8f,1.6f,.1f),new(1.2f,3.3f,.2f),wall,env);
+// 글자가 붙는 판
+var bd=Cube("MenuBoard",new(-1.55f,.6f,-.36f),new(6.7f,1.12f,.07f),board,env,new(-7,0,0));
+// 택배 상자
+void Box(Vector3 c,Vector3 s,float yaw,int k){ var b=Cube("Parcel",c,s,k%2==0?box:box2,props,new(0,yaw,0)); var r=b.transform; var t=Cube("Tape",Vector3.zero,Vector3.one,tape,props,new(0,yaw,0)); t.transform.localPosition=c; t.transform.localScale=new(s.x*.18f,s.y+.006f,s.z+.006f); }
+Box(new(-5.0f,.4f,-.8f),new(.9f,.8f,.8f),8,0); Box(new(-5.0f,1.08f,-.75f),new(.7f,.55f,.6f),-9,1);
+Box(new(2.12f,.33f,-.62f),new(.66f,.66f,.62f),-10,0); Box(new(2.08f,.87f,-.55f),new(.5f,.42f,.48f),12,1);
+Box(new(4.55f,.42f,-.75f),new(.95f,.84f,.85f),6,1); Box(new(4.7f,1.16f,-.7f),new(.72f,.62f,.66f),-7,0); Box(new(4.62f,1.66f,-.72f),new(.5f,.38f,.46f),10,1); Box(new(4.75f,.36f,-1.85f),new(.8f,.72f,.75f),-14,0); Box(new(4.8f,.98f,-1.8f),new(.6f,.5f,.55f),8,1);
+// 천장 레일과 고리
+Cube("Rail",new(-.4f,3.02f,-1.3f),new(11,.07f,.07f),steel,env); for(int i=0;i<9;i++){ float x=-4.6f+i*1.05f; float sw=(i%3-1)*5; Cube("Strap",new(x,2.86f,-1.3f),new(.07f,.3f,.02f),dark,env,new(0,0,sw)); var tag=Cube("Hook",new(x+sw*.004f,2.62f,-1.3f),new(.22f,.2f,.035f),steel,env,new(0,0,sw)); }
+// 스프라이트
+SpriteRenderer Sp(string n,string path,Vector3 p,float h,Vector3 rot,Transform par,int ord,Color? c=null){ var s=AssetDatabase.LoadAssetAtPath<Sprite>(path)??throw new Exception(path); var g=new GameObject(n); g.transform.SetParent(par,false); g.transform.localPosition=p; g.transform.localEulerAngles=rot; g.transform.localScale=Vector3.one*(h/s.bounds.size.y); var r=g.AddComponent<SpriteRenderer>(); r.sprite=s; r.sortingOrder=ord; r.color=c??Color.white; return r; }
+Sp("Sky",T+"title_sky.png",new(10,8.3f,16),19,new(0,20,0),env,-20);
+Sp("Robot1",UI+"Sprites/head_foe.png",new(-.2f,1.75f,3.2f),.36f,new(0,12,-8),env,-10); Sp("Robot2",UI+"Sprites/head_foe.png",new(6.0f,2.75f,6),.8f,new(0,12,6),env,-11); Sp("Robot3",UI+"Sprites/head_foe.png",new(9.2f,3.9f,9f),.6f,new(0,12,10),env,-12);
+var hero=Grp("Hero (3D 모델로 교체)"); hero.localPosition=new(3.02f,0,-1.05f); Sp("Placeholder",T+"hero_back.png",new(0,.9f,0),1.86f,new(0,24,0),hero,5); Sp("Shadow",T+"hero_back.png",new(-.22f,.012f,-.95f),1.86f,new(90,14,180),hero,1,new Color(.2f,.12f,.3f,.55f));
+Sp("DogInBox",UI+"Sprites/head_dog.png",new(2.06f,1.25f,-.62f),.52f,new(0,24,5),props,4); Sp("HedgehogOnBox",UI+"Sprites/head_hedgehog.png",new(4.42f,2.05f,-.8f),.5f,new(0,24,-6),props,4);
+// 글자
+var black=AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(AssetDatabase.FindAssets("BlackHanSans t:TMP_FontAsset",new[]{N}).Select(AssetDatabase.GUIDToAssetPath).First()); var dohy=AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(AssetDatabase.FindAssets("DoHyeon t:TMP_FontAsset",new[]{N}).Select(AssetDatabase.GUIDToAssetPath).First());
+TextMeshPro Tx(string n,string t,Transform p,Vector3 pos,float size,Color c,TMP_FontAsset f,float w){ var g=new GameObject(n,typeof(RectTransform)); g.transform.SetParent(p,false); var x=g.AddComponent<TextMeshPro>(); x.rectTransform.pivot=new(0,.5f); x.rectTransform.sizeDelta=new(w,1); g.transform.localPosition=pos; x.font=f; x.text=t; x.fontSize=size; x.color=c; x.alignment=TextAlignmentOptions.Left; x.textWrappingMode=TextWrappingModes.NoWrap; x.GetComponent<MeshRenderer>().sortingOrder=8; return x; }
+var ink=H("17131f"); var white=H("f8f7f4"); var pink=H("ff3d7f");
+Tx("Title","제목 미정",menu,new(-2.12f,2.4f,-.1f),5.9f,ink,black,5); Tx("Subtitle","[ 진짜 제목이 들어갈 자리 ]",menu,new(-2.08f,1.96f,-.1f),1.8f,ink,dohy,5);
+var on=Grp("OnBoard",menu); on.localPosition=new(-1.55f,.6f,-.405f); on.localEulerAngles=new(-7,0,0);
+Tx("Quit","나가기",on,new(-.98f,.2f,0),4f,white,black,2); Tx("Settings","설정",on,new(.34f,.2f,0),4f,white,black,2); Tx("Play","게임 시작",on,new(1.24f,.2f,0),4f,pink,black,2.5f);
+var bone=Sp("Cursor",T+"title_bone.png",new(1.96f,-.045f,-.01f),.16f,Vector3.zero,on,9); bone.transform.localScale=new(.34f,.24f,1);
+Tx("Hint1","이동   ← →  /  A D",on,new(-.98f,-.2f,0),1.6f,pink,dohy,3); Tx("Hint2","고르기   Enter  /  클릭",on,new(-.98f,-.37f,0),1.6f,pink,dohy,3);
+// 빛
+var lg=new GameObject("Sun"); var l=lg.AddComponent<Light>(); l.type=LightType.Directional; l.color=H("fff0cf"); l.intensity=1.05f; l.shadows=LightShadows.Soft; lg.transform.eulerAngles=new(56,200,0); RenderSettings.sun=l; RenderSettings.ambientMode=AmbientMode.Flat; RenderSettings.ambientLight=H("5d4f7a");
+// 햇살: 창에서 빛 방향으로 얇은 판을 겹쳐 내린다
+var ray=T+"Materials/SunRay.mat"; var rm=AssetDatabase.LoadAssetAtPath<Material>(ray); if(!rm){ rm=new Material(Shader.Find("Sprites/Default")); AssetDatabase.CreateAsset(rm,ray); }
+var dir=lg.transform.forward; var mv=new System.Collections.Generic.List<Vector3>(); var mc=new System.Collections.Generic.List<Color>(); var mt=new System.Collections.Generic.List<int>();
+foreach(var (x0,x1,y0,y1) in new[]{(-5.4f,-2.5f,1.35f,2.9f),(-2.2f,.45f,1.35f,2.9f),(.8f,2.2f,1.35f,2.9f),(2.5f,4.0f,.4f,3.1f)}) for(int k=0;k<6;k++){ float y=Mathf.Lerp(y0,y1,k/5f); float len=(y-.02f)/-dir.y; int b=mv.Count; var a0=new Vector3(x0,y,-.1f); var a1=new Vector3(x1,y,-.1f); mv.AddRange(new[]{a0,a1,a1+dir*len,a0+dir*len}); var c0=new Color(1,.82f,.5f,.03f); var c1=new Color(1,.8f,.5f,.004f); mc.AddRange(new[]{c0,c0,c1,c1}); mt.AddRange(new[]{b,b+1,b+2,b,b+2,b+3}); }
+var mesh=new Mesh{name="SunRays"}; mesh.SetVertices(mv); mesh.SetColors(mc); mesh.SetTriangles(mt,0); mesh.RecalculateBounds(); var rg=new GameObject("SunRays",typeof(MeshFilter),typeof(MeshRenderer)); rg.transform.SetParent(env,false); rg.GetComponent<MeshFilter>().sharedMesh=mesh; var rr=rg.GetComponent<MeshRenderer>(); rr.sharedMaterial=rm; rr.shadowCastingMode=ShadowCastingMode.Off; rr.sortingOrder=3;
+// 떠다니는 먼지
+var ps=new GameObject("Dust").AddComponent<ParticleSystem>(); ps.transform.SetParent(env,false); ps.transform.localPosition=new(.6f,1.5f,-1.8f); var mn=ps.main; mn.prewarm=true; mn.loop=true; mn.startLifetime=9; mn.startSpeed=.06f; mn.startSize=new ParticleSystem.MinMaxCurve(.012f,.034f); mn.startRotation=new ParticleSystem.MinMaxCurve(0,3); mn.startColor=new Color(1,.92f,.7f,.9f); mn.maxParticles=90; mn.gravityModifier=0; mn.duration=9; var em=ps.emission; em.rateOverTime=7; var sh=ps.shape; sh.shapeType=ParticleSystemShapeType.Box; sh.scale=new(7,2.6f,2.6f); var no=ps.noise; no.enabled=true; no.strength=.08f; no.frequency=.4f; var cl=ps.colorOverLifetime; cl.enabled=true; var gd=new Gradient(); gd.SetKeys(new[]{new GradientColorKey(Color.white,0),new GradientColorKey(Color.white,1)},new[]{new GradientAlphaKey(0,0),new GradientAlphaKey(1,.2f),new GradientAlphaKey(1,.8f),new GradientAlphaKey(0,1)}); cl.color=gd; var pr=ps.GetComponent<ParticleSystemRenderer>(); pr.sharedMaterial=rm; pr.sortingOrder=6;
+// 앞쪽 흐린 기둥
+Cube("NearPost",new(1.16f,1.4f,-3.0f),new(.14f,4,.14f),steel,env,new(0,30,0));
+// 카메라
+var cg=new GameObject("Main Camera"){tag="MainCamera"}; var cam=cg.AddComponent<Camera>(); cg.AddComponent<AudioListener>(); cg.transform.position=new(-2.55f,1.38f,-4.55f); cg.transform.eulerAngles=new(-1.5f,31,2.2f); cam.fieldOfView=44; cam.nearClipPlane=.1f; cam.farClipPlane=60; cam.clearFlags=CameraClearFlags.SolidColor; cam.backgroundColor=H("62cfe0"); var ad=cam.GetUniversalAdditionalCameraData(); ad.renderPostProcessing=true; ad.antialiasing=AntialiasingMode.SubpixelMorphologicalAntiAliasing;
+// 후처리
+var pp=T+"TitleVolume.asset"; AssetDatabase.DeleteAsset(pp); var prof=ScriptableObject.CreateInstance<VolumeProfile>(); AssetDatabase.CreateAsset(prof,pp); X Add<X>() where X:VolumeComponent { var c=prof.Add<X>(true); c.SetAllOverridesTo(false); AssetDatabase.AddObjectToAsset(c,prof); return c; }
+var bl=Add<Bloom>(); bl.threshold.Override(.9f); bl.intensity.Override(.55f); bl.scatter.Override(.72f); bl.tint.Override(H("ffe3c0")); var ca=Add<ChromaticAberration>(); ca.intensity.Override(.1f); var vg=Add<Vignette>(); vg.intensity.Override(.34f); vg.smoothness.Override(.5f); vg.color.Override(H("1a0f2a")); var gr=Add<FilmGrain>(); gr.type.Override(FilmGrainLookup.Medium1); gr.intensity.Override(.22f); var dof=Add<DepthOfField>(); dof.mode.Override(DepthOfFieldMode.Bokeh); dof.focusDistance.Override(5.2f); dof.focalLength.Override(70); dof.aperture.Override(7f); var col=Add<ColorAdjustments>(); col.contrast.Override(10); col.saturation.Override(12); col.postExposure.Override(.38f);
+var vo=new GameObject("PostProcess").AddComponent<Volume>(); vo.isGlobal=true; vo.sharedProfile=prof; EditorUtility.SetDirty(prof); AssetDatabase.SaveAssets();
+foreach(var t in UnityEngine.Object.FindObjectsByType<TextMeshPro>()) t.ForceMeshUpdate(); EditorSceneManager.SaveScene(scene,N+"00_Scenes/Title.unity"); ps.Simulate(8,true,true); return "ok";
