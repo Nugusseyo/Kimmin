@@ -13,6 +13,7 @@ namespace JYG.Weapons
 
         [field: Header("Prefab")]
         [field: SerializeField] public Weapon WeaponPrefab { get; private set; }
+        [field: Tooltip("투사체를 쏘지 않는 무기는 비워 둔다")]
         [field: SerializeField] public Projectile ProjectilePrefab { get; private set; }
 
         [field: Header("Stat")]
@@ -31,5 +32,15 @@ namespace JYG.Weapons
         [field: SerializeField, Range(0f, MaxSpreadAngle)] public float SpreadAngle { get; private set; } = 2f;
         [field: Tooltip("투사체 하나가 적중할 때 차는 스킬 게이지")]
         [field: SerializeField, Min(0f)] public float GaugePerHit { get; private set; } = 2f;
+
+        [field: Header("연사")]
+        [field: Tooltip("켜면 공격 버튼을 누르고 있는 동안 계속 쏜다")]
+        [field: SerializeField] public bool IsAutomatic { get; private set; }
+        [field: Tooltip("1초에 쏠 수 있는 최대 횟수. 0이면 제한이 없다")]
+        [field: SerializeField, Min(0f)] public float FireRate { get; private set; }
+
+        [field: Header("연출")]
+        [field: Tooltip("쏠 때 캐릭터가 받는 반동의 세기. 조준에는 영향이 없다")]
+        [field: SerializeField, Min(0f)] public float Recoil { get; private set; } = 1f;
     }
 }

@@ -8,7 +8,7 @@ namespace JYG.Weapons
 
         private WeaponAim _aim;
 
-        private void Awake()
+        protected virtual void Awake()
         {
             _aim = GetComponentInParent<WeaponAim>();
         }
@@ -21,12 +21,13 @@ namespace JYG.Weapons
             if (canExecute) Shoot(_aim.Target);
         }
 
-        /// <summary>투사체를 발사한다. 대상이 있으면 투사체가 따라간다. 발사 시점이나 연출이 다른 총은 override한다.</summary>
+        /// <summary>발사한다. 한 번에 여러 발이면 퍼뜨린다. 발사 시점이나 연출이 다른 총은 override한다.</summary>
         protected virtual void Shoot(AimTarget target)
         {
             Vector3 origin = firePoint.position;
             Vector3 toAim = (target.IsValid ? target.Position : _aim.AimPoint) - origin;
-            Quaternion aimRotation = target.IsValid ? Quaternion.LookRotation(toAim) : firePoint.rotation;
+            // 반동으로 총이 흔들리는 중에도 조준한 곳으로 나가도록, 총구 방향 대신 조준점을 향한다.
+            Quaternion aimRotation = Quaternion.LookRotation(toAim);
             float distance = toAim.magnitude;
 
             int count = ProjectileCount;
@@ -35,11 +36,20 @@ namespace JYG.Weapons
                 // 대상을 잡았으면 첫 발은 정확히 맞히고, 나머지는 대상 둘레로 퍼뜨린다.
                 bool isExact = target.IsValid && i == 0;
                 Quaternion rotation = isExact ? aimRotation : aimRotation * GetSpreadRotation();
-                AimTarget projectileTarget = target.IsValid ? target.MovedTo(origin + rotation * Vector3.forward * distance) : target;
+                AimTarget shotTarget = target.IsValid ? target.MovedTo(origin + rotation * Vector3.forward * distance) : target;
 
-                Projectile projectile = Instantiate(Data.ProjectilePrefab, origin, rotation);
-                projectile.Init(Damage, ProjectileSpeed, projectileTarget, distance, RaiseHit);
+                ShootOne(origin, rotation, shotTarget, distance);
             }
+
+            RaiseFired();
+        }
+
+        /// <summary>한 발을 내보낸다. 기본은 투사체이고, 대상이 있으면 따라간다. 투사체가 아닌 것을 쏘는 총은 override한다.</summary>
+        /// <param name="distance">조준한 지점까지의 거리</param>
+        protected virtual void ShootOne(Vector3 origin, Quaternion rotation, AimTarget target, float distance)
+        {
+            Projectile projectile = Instantiate(Data.ProjectilePrefab, origin, rotation);
+            projectile.Init(Damage, ProjectileSpeed, target, distance, RaiseHit);
         }
 
         /// <summary>조준 방향 1m 앞에 SpreadAngle 크기의 원을 두고, 그 안의 랜덤 좌표를 향하는 회전을 구한다.</summary>

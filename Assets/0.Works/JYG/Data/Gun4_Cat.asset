@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fac0955c2651fbe4da7eed3525c265f8, type: 3}
+  m_Name: Gun4_Cat
+  m_EditorClassIdentifier: Assembly-CSharp::JYG.Weapons.WeaponDataSO
+  <DisplayName>k__BackingField: "\uACE0\uC591\uC774 \uC5F0\uBC1C"
+  <WeaponPrefab>k__BackingField: {fileID: 2723334413110750488, guid: edc4e870b6133964fb83293b63a961ab, type: 3}
+  <ProjectilePrefab>k__BackingField: {fileID: 0}
+  <Damage>k__BackingField: 10
+  <ProjectileCount>k__BackingField: 1
+  <MagazineSize>k__BackingField: 18
+  <ReloadCount>k__BackingField: 2
+  <ReloadTime>k__BackingField: 1.4
+  <ProjectileSpeed>k__BackingField: 20
+  <SpreadAngle>k__BackingField: 1.5
+  <GaugePerHit>k__BackingField: 2
+  <IsAutomatic>k__BackingField: 1
+  <FireRate>k__BackingField: 7
+  <Recoil>k__BackingField: 0.35
