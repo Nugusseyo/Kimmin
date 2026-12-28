@@ -24,6 +24,7 @@ namespace JCJ.Integration
         {
             EnemyEvents.Killed += OnKilled;
             shop.Upgraded += OnUpgraded;
+            shop.BalanceChanged += ShowGold;
             director.Failed += OnFailed;
         }
 
@@ -31,6 +32,7 @@ namespace JCJ.Integration
         {
             EnemyEvents.Killed -= OnKilled;
             shop.Upgraded -= OnUpgraded;
+            shop.BalanceChanged -= ShowGold;
             director.Failed -= OnFailed;
         }
 
