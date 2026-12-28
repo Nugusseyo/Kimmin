@@ -8,6 +8,7 @@ namespace Kimmin.UI
     public class AimMeters : MonoBehaviour
     {
         [Header("차징 (벌 스나이퍼)")]
+        [SerializeField, Tooltip("평소의 하얀 조준점. 모으는 동안에는 테두리가 대신한다")] private Image crosshair;
         [SerializeField] private Image chargeTrack;
         [SerializeField] private Image chargeFill;
         [SerializeField] private Image chargeFull;
@@ -15,17 +16,20 @@ namespace Kimmin.UI
 
         [Header("가스 (스컹크)")]
         [SerializeField, Tooltip("막대 전체. 끄고 켠다")] private RectTransform gauge;
+        [SerializeField] private Image gaugeTrack;
         [SerializeField] private Image gaugeFill;
         [SerializeField, Tooltip("조준점 가운데를 축으로 도는 눈금")] private RectTransform gaugeMark;
         [SerializeField, Tooltip("막대가 차지하는 각도. 그림과 맞춘다")] private float gaugeArc = 87.2f;
         [SerializeField] private Color gaugeNormal = Color.green;
         [SerializeField] private Color gaugeLow = Color.red;
+        [SerializeField, Tooltip("거의 없을 때 빈 막대에 입히는 색")] private Color gaugeTrackLow = new(1f, 0.42f, 0.46f);
         [SerializeField, Range(0f, 1f)] private float gaugeLowRatio = 0.2f;
 
         private bool full, low;
 
         private void Awake()
         {
+            chargeBurst.enabled = false;
             SetCharge(0f);
             HideGauge();
         }
@@ -35,6 +39,7 @@ namespace Kimmin.UI
         {
             bool nowFull = ratio >= 1f;
             bool charging = ratio > 0f && !nowFull;
+            crosshair.enabled = ratio <= 0f;
             chargeTrack.enabled = charging;
             chargeFill.enabled = charging;
             chargeFull.enabled = nowFull;
@@ -68,6 +73,7 @@ namespace Kimmin.UI
 
             bool nowLow = ratio <= Mathf.Max(gaugeLowRatio, minRatio);
             gaugeFill.color = nowLow ? gaugeLow : gaugeNormal;
+            gaugeTrack.color = nowLow ? gaugeTrackLow : Color.white;
             if (nowLow && !low)
             {
                 gauge.DOKill(true);

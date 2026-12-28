@@ -88,7 +88,7 @@ namespace JCJ.Integration
         }
 
         private static int AmmoOf(Weapon weapon) =>
-            weapon is IGaugeWeapon gauge ? Mathf.CeilToInt(gauge.Gauge) : weapon.CurrentAmmo;
+            weapon is IGaugeWeapon gauge ? Mathf.CeilToInt(gauge.Gauge) : weapon != null ? weapon.CurrentAmmo : 0;
 
         // 장전하는 동안 조준점이 한 바퀴 돈다. HUD에는 장전 중이라는 표시가 따로 없다.
         private void TurnCrosshair()

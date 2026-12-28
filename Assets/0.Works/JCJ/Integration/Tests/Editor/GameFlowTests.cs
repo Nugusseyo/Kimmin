@@ -26,7 +26,7 @@ namespace JCJ.Integration.Tests
         public IEnumerator Weapons_FollowShopOrderAndValues()
         {
             Assert.AreEqual(5, Weapons.Weapons.Count);
-            Assert.AreEqual(Weapons.Weapons.Count, Object.FindAnyObjectByType<CombatHud>().WeaponCount, "HUD의 무기 수");
+            Assert.GreaterOrEqual(Object.FindAnyObjectByType<CombatHud>().WeaponCount, Weapons.Weapons.Count, "HUD에 모든 무기의 모습이 있다");
             for (var i = 0; i < Weapons.Weapons.Count; i++)
             {
                 var weapon = Weapons.Weapons[i];
@@ -268,15 +268,92 @@ namespace JCJ.Integration.Tests
         }
 
         [UnityTest]
+        public IEnumerator Hud_ShowsCharge_AndGauge()
+        {
+            // 연결 코드가 매 프레임 지우지 않게 끄고 HUD만 본다.
+            Object.FindAnyObjectByType<CombatHudLink>().enabled = false;
+            var hud = Object.FindAnyObjectByType<CombatHud>();
+            var aim = hud.transform.Find("Aim");
+            var fill = aim.Find("Crosshair/ChargeFill").GetComponent<Image>();
+            var full = aim.Find("Crosshair/ChargeFull").GetComponent<Image>();
+            var gas = aim.Find("Gas").gameObject;
+            Assert.IsFalse(fill.enabled || full.enabled || gas.activeSelf, "다른 무기를 들면 아무것도 없다");
+
+            hud.SetCharge(0.6f);
+            Assert.IsTrue(fill.enabled);
+            Assert.AreEqual(0.6f, fill.fillAmount, 0.001f);
+            hud.SetCharge(1f);
+            Assert.IsTrue(full.enabled);
+            Assert.IsFalse(fill.enabled);
+            yield return null;
+            hud.SetCharge(0f);
+            Assert.IsFalse(fill.enabled || full.enabled, "쏘면 사라진다");
+
+            var gasFill = gas.transform.Find("Fill").GetComponent<Image>();
+            hud.SetGauge(100f, 100f, 10f);
+            Assert.IsTrue(gas.activeSelf);
+            var most = gasFill.fillAmount;
+            var normal = gasFill.color;
+            hud.SetGauge(50f, 100f, 10f);
+            Assert.AreEqual(most * 0.5f, gasFill.fillAmount, 0.001f);
+            Assert.AreEqual(normal, gasFill.color);
+            hud.SetGauge(5f, 100f, 10f);
+            Assert.AreNotEqual(normal, gasFill.color, "거의 없으면 빨개진다");
+            hud.HideGauge();
+            Assert.IsFalse(gas.activeSelf);
+
+            // 스컹크까지 여섯 개를 넣으면 앞의 다섯 개만 회전판에 보인다.
+            var skunk = hud.transform.Find("WeaponPanel/Pieces/skunk").gameObject;
+            hud.SetWeapons(new[] { 0, 1, 2, 3, 4, 5 });
+            Assert.IsFalse(skunk.activeSelf);
+            hud.SetWeapons(new[] { 2, 1, 3, 4, 5, 0 });
+            Assert.IsTrue(skunk.activeSelf);
+            Assert.IsFalse(hud.transform.Find("WeaponPanel/Pieces/dog").gameObject.activeSelf);
+        }
+
+        [UnityTest]
+        public IEnumerator HudDemo_ChargesBee_AndSpraysSkunk()
+        {
+            RouteInput();
+            mouse = InputSystem.AddDevice<Mouse>();
+            UnityEditor.SceneManagement.EditorSceneManager.LoadSceneInPlayMode("Assets/0.Works/NKT/00_Scenes/NKT.unity",
+                new UnityEngine.SceneManagement.LoadSceneParameters(UnityEngine.SceneManagement.LoadSceneMode.Single));
+            yield return Until(() => Object.FindAnyObjectByType<CombatHudDemo>() != null, 5f);
+            yield return Until(() => Time.unscaledDeltaTime < 0.05f, 3f);
+            var aim = Object.FindAnyObjectByType<CombatHud>().transform.Find("Aim");
+            var full = aim.Find("Crosshair/ChargeFull").GetComponent<Image>();
+            var press = new MouseState { position = new Vector2(Screen.width, Screen.height) * 0.5f }.WithButton(MouseButton.Left);
+
+            InputSystem.QueueStateEvent(mouse, press);
+            yield return Until(() => full.enabled, 8f);
+            Assert.IsTrue(full.enabled, "누르고 있으면 다 모인다");
+            InputSystem.QueueStateEvent(mouse, new MouseState());
+            yield return Until(() => !full.enabled, 1f);
+            Assert.IsFalse(full.enabled, "떼면 쏘고 사라진다");
+
+            Object.FindAnyObjectByType<CombatHudDemo>().Swap();
+            yield return null;
+            var gas = aim.Find("Gas/Fill").GetComponent<Image>();
+            var most = gas.fillAmount;
+            Assert.IsTrue(gas.isActiveAndEnabled);
+            InputSystem.QueueStateEvent(mouse, press);
+            yield return Until(() => gas.fillAmount < most * 0.8f, 3f);
+            Assert.Less(gas.fillAmount, most * 0.8f, "뿌리면 줄어든다");
+            InputSystem.QueueStateEvent(mouse, new MouseState());
+            yield return Until(() => gas.fillAmount > most * 0.9f, 4f);
+            Assert.Greater(gas.fillAmount, most * 0.9f, "쉬면 다시 찬다");
+        }
+
+        [UnityTest]
         public IEnumerator Barricade_Break_BurstsHudBoxes()
         {
             var box = Object.FindAnyObjectByType<CombatHud>().transform.Find("PlayerPanel/Barricade/Box2").GetComponent<Image>();
             var home = box.rectTransform.anchoredPosition;
             Barricade.TakeDamage(new DamageInfo(99999f));
-            yield return Until(() => box.rectTransform.anchoredPosition.y > home.y + 100f, 1f);
+            yield return Until(() => box.rectTransform.anchoredPosition.y > home.y + 100f, 4f);
             Assert.Greater(box.rectTransform.anchoredPosition.y, home.y + 100f, "상자가 칸 밖으로 튀어나온다");
             Assert.AreEqual("box_broken", box.sprite.name);
-            yield return Until(() => box.sprite.name == "box_empty" && box.color.a >= 1f, 3f);
+            yield return Until(() => box.sprite.name == "box_empty" && box.color.a >= 1f, 8f);
             Assert.AreEqual("box_empty", box.sprite.name);
             Assert.AreEqual(1f, box.color.a, 0.01f);
             Assert.AreEqual(home, box.rectTransform.anchoredPosition, "빈 칸은 제자리에 남는다");

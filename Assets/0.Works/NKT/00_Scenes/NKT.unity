@@ -504,7 +504,7 @@ MonoBehaviour:
     max: 8
   - left: 8
     max: 8
-  order: 0300000001000000000000000200000004000000i
+  order: 0400000005000000000000000100000002000000
 --- !u!4 &1375403052
 Transform:
   m_ObjectHideFlags: 0

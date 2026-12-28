@@ -60,9 +60,10 @@ namespace Kimmin.UI
             if (GameKeys.Swap.WasPressed) Swap();
             // 톱니 같은 버튼을 누를 때는 쏘지 않는다
             bool pressed = GameKeys.Fire.WasPressed && !EventSystem.current.IsPointerOverGameObject();
+            bool sprays = pressed && order[0] == Skunk; // 마지막 탄을 쏜 클릭으로 바로 뿌리지 않게 먼저 본다
             if (order[0] == Bee) Charge(pressed);
             else if (order[0] != Skunk && pressed) Fire();
-            Spray(pressed);
+            Spray(sprays);
 
             Keyboard keys = Keyboard.current;
             if (keys != null)
