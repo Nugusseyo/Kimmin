@@ -12,7 +12,6 @@ namespace Kimmin.Settings
         public static readonly SettingValue MasterVolume = new("settings.volume.master", 8, 0, 10);
         public static readonly SettingValue MusicVolume = new("settings.volume.music", 7, 0, 10);
         public static readonly SettingValue SfxVolume = new("settings.volume.sfx", 8, 0, 10);
-        public static readonly SettingValue VoiceVolume = new("settings.volume.voice", 8, 0, 10);
         public static readonly SettingValue PlayInBackground = new("settings.sound.background", 0, 0, 1);
 
         // 화면. 화면 모드와 해상도는 유니티 플레이어가 스스로 기억하므로 여기서 저장하지 않는다

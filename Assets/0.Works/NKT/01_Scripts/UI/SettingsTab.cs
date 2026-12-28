@@ -9,9 +9,7 @@ namespace Kimmin.UI
     {
         [SerializeField] private Image card;
         [SerializeField] private TMP_Text label;
-        [SerializeField] private Color cardOn = Color.red;
-        [SerializeField] private Color cardOff = Color.gray;
-        [SerializeField] private Color textOn = Color.white;
+        [SerializeField, Tooltip("고르지 않은 탭")] private Sprite cardOff;
         [SerializeField] private Color textOff = Color.gray;
         [SerializeField] private float offScale = 0.86f;
 
@@ -24,10 +22,10 @@ namespace Kimmin.UI
             index = tabIndex;
         }
 
-        public void SetSelected(bool value)
+        public void SetSelected(bool value, SettingsTheme theme)
         {
-            card.color = value ? cardOn : cardOff;
-            label.color = value ? textOn : textOff;
+            card.sprite = value ? theme.card : cardOff;
+            label.color = value ? theme.cardText : textOff;
             transform.localScale = Vector3.one * (value ? 1f : offScale);
         }
 

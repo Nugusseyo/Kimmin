@@ -12,6 +12,7 @@ namespace Kimmin.UI
         private readonly Action<int> set;
         private readonly Func<int, string> format;
         private readonly int min, max, defaultValue;
+        private readonly Action preview;
 
         public string Label { get; }
         public SettingsOptionKind Kind { get; }
@@ -21,9 +22,10 @@ namespace Kimmin.UI
         public string Text => format != null ? TextAt(Value) : Kind == SettingsOptionKind.Toggle ? (Value != 0 ? "켬" : "끔") : (Value * 10).ToString();
 
         /// <summary>저장되는 설정. 0~1이면 켬/끔, 아니면 10칸 게이지가 된다.</summary>
-        public SettingsOption(string label, SettingValue value)
+        /// <param name="preview">값을 바꾼 순간 세기를 확인시켜 주는 동작</param>
+        public SettingsOption(string label, SettingValue value, Action preview = null)
             : this(label, value.Min == 0 && value.Max == 1 ? SettingsOptionKind.Toggle : SettingsOptionKind.Gauge,
-                value.Min, value.Max, value.Default, () => value.Value, v => value.Value = v, null) { }
+                value.Min, value.Max, value.Default, () => value.Value, v => value.Value = v, null) => this.preview = preview;
 
         /// <summary>여러 개 중 하나를 고르는 설정. Choice는 하나씩 넘기고 List는 전부 펼쳐 보여준다.</summary>
         public SettingsOption(string label, SettingsOptionKind kind, int count, int defaultIndex, Func<int> get, Action<int> set, Func<int, string> format)
@@ -59,6 +61,8 @@ namespace Kimmin.UI
             set(next);
             return true;
         }
+
+        public void Preview() => preview?.Invoke();
 
         public void Reset() => SetValue(defaultValue);
     }

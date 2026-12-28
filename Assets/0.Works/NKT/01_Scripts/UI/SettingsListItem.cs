@@ -12,7 +12,6 @@ namespace Kimmin.UI
         [SerializeField] private TMP_Text label;
         [SerializeField] private Color paper = Color.white;
         [SerializeField] private Color ink = Color.black;
-        [SerializeField] private Color accent = Color.red;
 
         private SettingsList list;
         private int index;
@@ -26,10 +25,11 @@ namespace Kimmin.UI
 
         /// <param name="current">지금 쓰는 값</param>
         /// <param name="focused">가리키고 있는 칸</param>
-        public void SetState(bool current, bool focused)
+        /// <param name="accent">지금 쓰는 값의 바탕색</param>
+        public void SetState(bool current, bool focused, Color accent)
         {
             card.color = focused ? paper : current ? accent : Color.clear;
-            label.color = focused ? ink : paper;
+            label.color = focused || current ? ink : paper;
         }
 
         public void OnPointerMove(PointerEventData e) => list.Focus(index);

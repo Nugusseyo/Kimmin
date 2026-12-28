@@ -17,7 +17,6 @@ namespace Kimmin.Settings
             GameSettings.MasterVolume.Changed += ApplyMaster;
             GameSettings.MusicVolume.Changed += ApplyMusic;
             GameSettings.SfxVolume.Changed += ApplySfx;
-            GameSettings.VoiceVolume.Changed += ApplyVoice;
             GameSettings.PlayInBackground.Changed += ApplyBackground;
             GameSettings.VSync.Changed += ApplyVSync;
         }
@@ -27,7 +26,6 @@ namespace Kimmin.Settings
             GameSettings.MasterVolume.Changed -= ApplyMaster;
             GameSettings.MusicVolume.Changed -= ApplyMusic;
             GameSettings.SfxVolume.Changed -= ApplySfx;
-            GameSettings.VoiceVolume.Changed -= ApplyVoice;
             GameSettings.PlayInBackground.Changed -= ApplyBackground;
             GameSettings.VSync.Changed -= ApplyVSync;
             GameSettings.Save();
@@ -39,7 +37,6 @@ namespace Kimmin.Settings
             ApplyMaster(GameSettings.MasterVolume.Value);
             ApplyMusic(GameSettings.MusicVolume.Value);
             ApplySfx(GameSettings.SfxVolume.Value);
-            ApplyVoice(GameSettings.VoiceVolume.Value);
             ApplyBackground(GameSettings.PlayInBackground.Value);
             ApplyVSync(GameSettings.VSync.Value);
         }
@@ -47,7 +44,6 @@ namespace Kimmin.Settings
         private void ApplyMaster(int value) => SetVolume("MasterVolume", value);
         private void ApplyMusic(int value) => SetVolume("MusicVolume", value);
         private void ApplySfx(int value) => SetVolume("SfxVolume", value);
-        private void ApplyVoice(int value) => SetVolume("VoiceVolume", value);
 
         // 끄면 다른 창으로 갔을 때 게임이 멈추면서 소리도 함께 멎는다
         private static void ApplyBackground(int value) => Application.runInBackground = value != 0;

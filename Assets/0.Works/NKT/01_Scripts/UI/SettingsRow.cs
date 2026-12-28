@@ -30,21 +30,25 @@ namespace Kimmin.UI
         [Header("색")]
         [SerializeField] private Color ink = Color.black;
         [SerializeField] private Color paper = Color.white;
-        [SerializeField] private Color accent = Color.red;
-        [SerializeField] private Color cardOff = Color.gray;
-        [SerializeField] private Color blockOff = Color.gray;
-        [SerializeField] private Color blockOffSelected = Color.gray;
+        [SerializeField, Tooltip("고른 줄의 빈 게이지 칸에 곱하는 색")] private Color blockOffSelected = Color.gray;
+
+        [Header("그림 (켜진 쪽은 SettingsTheme에서)")]
+        [SerializeField] private Sprite cardOff;
+        [SerializeField] private Sprite blockOff;
 
         private SettingsScreen screen;
+        private SettingsTheme theme;
         private int index;
         private bool selected;
+        private Matrix4x4 gaugeAtPress;
         private SettingsOption pressed; // 누른 순간의 항목. 끄는 중에 탭이 바뀌면 달라진다
 
         public SettingsOption Option { get; private set; }
 
-        public void Bind(SettingsScreen owner, int rowIndex, SettingsOption option)
+        public void Bind(SettingsScreen owner, int rowIndex, SettingsOption option, SettingsTheme tabTheme)
         {
             screen = owner;
+            theme = tabTheme;
             index = rowIndex;
             Option = option;
             gameObject.SetActive(option != null);
@@ -78,11 +82,16 @@ namespace Kimmin.UI
                     number.text = Option.Text;
                     number.color = front;
                     for (int i = 0; i < blocks.Length; i++)
-                        blocks[i].color = i < Option.Value ? (selected ? accent : paper) : (selected ? blockOffSelected : blockOff);
+                    {
+                        bool on = i < Option.Value;
+                        blocks[i].sprite = on ? theme.block : blockOff;
+                        blocks[i].color = !on && selected ? blockOffSelected : Color.white;
+                    }
                     break;
                 case SettingsOptionKind.Toggle:
                     toggleText.text = Option.Text;
-                    toggleCard.color = Option.Value != 0 ? accent : cardOff;
+                    toggleText.color = Option.Value != 0 ? theme.cardText : paper;
+                    toggleCard.sprite = Option.Value != 0 ? theme.card : cardOff;
                     break;
                 default:
                     choiceText.text = Option.Text;
@@ -116,6 +125,9 @@ namespace Kimmin.UI
             if (e.button != PointerEventData.InputButton.Left) return;
             pressed = Option;
             screen.Select(index);
+            // 끄는 동안 화면이 흔들려도 값이 튀지 않도록 누른 순간의 위치를 기준으로 잰다
+            screen.StopShake();
+            gaugeAtPress = gauge.worldToLocalMatrix;
             switch (Option.Kind)
             {
                 case SettingsOptionKind.Gauge:
@@ -142,16 +154,16 @@ namespace Kimmin.UI
         private void DragGauge(PointerEventData e)
         {
             // 이름을 눌러 줄만 고를 때 값이 0이 되지 않도록, 게이지 근처에서 시작한 조작만 받는다
-            if (LocalX(gauge, e.pressPosition, e.pressEventCamera) < -0.08f) return;
-            screen.SetSelectedValue(Mathf.CeilToInt(LocalX(gauge, e) * blocks.Length));
+            if (GaugeX(e.pressPosition) < -0.08f) return;
+            screen.SetSelectedValue(Mathf.CeilToInt(GaugeX(e.position) * blocks.Length));
         }
 
-        private static float LocalX(RectTransform area, PointerEventData e) => LocalX(area, e.position, e.pressEventCamera);
+        // 왼쪽 끝이 0, 오른쪽 끝이 1. Overlay 캔버스라 화면 좌표가 곧 월드 좌표다
+        private float GaugeX(Vector2 position) => (gaugeAtPress.MultiplyPoint3x4(position).x - gauge.rect.xMin) / gauge.rect.width;
 
-        // 영역의 왼쪽 끝이 0, 오른쪽 끝이 1
-        private static float LocalX(RectTransform area, Vector2 position, Camera camera)
+        private static float LocalX(RectTransform area, PointerEventData e)
         {
-            RectTransformUtility.ScreenPointToLocalPointInRectangle(area, position, camera, out Vector2 local);
+            RectTransformUtility.ScreenPointToLocalPointInRectangle(area, e.position, e.pressEventCamera, out Vector2 local);
             return (local.x - area.rect.xMin) / area.rect.width;
         }
     }

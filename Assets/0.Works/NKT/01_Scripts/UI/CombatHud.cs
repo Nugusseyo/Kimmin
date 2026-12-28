@@ -33,8 +33,8 @@ namespace Kimmin.UI
         [SerializeField] private Image hpFill;
         [SerializeField] private TMP_Text hpText;
         [SerializeField] private RectTransform portrait;
-        [SerializeField] private Color hpNormal = Color.white;
-        [SerializeField] private Color hpLow = Color.red;
+        [SerializeField] private Sprite hpNormal;
+        [SerializeField] private Sprite hpLow;
         [SerializeField, Range(0f, 1f)] private float hpLowRatio = 0.3f;
 
         [Header("바리케이드")]
@@ -62,9 +62,9 @@ namespace Kimmin.UI
         [Header("무기")]
         [SerializeField] private WeaponStyle[] weapons;
         [SerializeField] private WeaponSlot[] slots;
-        [SerializeField] private Color cardNormal = Color.white;
-        [SerializeField] private Color cardSelected = Color.red;
-        [SerializeField] private Color cardLocked = Color.gray;
+        [SerializeField] private Sprite cardNormal;
+        [SerializeField] private Sprite cardSelected;
+        [SerializeField] private Sprite cardLocked;
         [SerializeField] private Color headLocked = Color.black;
         [SerializeField] private Image currentHead;
         [SerializeField] private TMP_Text weaponName;
@@ -94,7 +94,7 @@ namespace Kimmin.UI
             float ratio = Ratio(current, max);
             bool hurt = ratio < hpFill.fillAmount - 0.001f;
             hpFill.fillAmount = ratio;
-            hpFill.color = ratio <= hpLowRatio ? hpLow : hpNormal;
+            hpFill.sprite = ratio <= hpLowRatio ? hpLow : hpNormal;
             hpText.SetText("{0}", Mathf.CeilToInt(Mathf.Max(0f, current)));
             if (hurt && !DOTween.IsTweening(portrait)) Punch(portrait, 0.14f); // 지속 피해에도 연출이 끊기지 않게
         }
@@ -217,7 +217,7 @@ namespace Kimmin.UI
             WeaponSlot slot = slots[index];
             bool has = Owned[index];
             slot.head.color = has ? Color.white : headLocked; // 못 얻은 무기는 실루엣만 보인다
-            slot.card.color = index == selected ? cardSelected : has ? cardNormal : cardLocked;
+            slot.card.sprite = index == selected ? cardSelected : has ? cardNormal : cardLocked;
         }
 
         private void LayoutPips(int count)

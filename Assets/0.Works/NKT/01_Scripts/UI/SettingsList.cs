@@ -19,14 +19,16 @@ namespace Kimmin.UI
 
         private readonly List<SettingsListItem> items = new();
         private Action chosen;
+        private Color accent;
         private SettingsOption option;
         private int rowsPerColumn, focus;
 
         public bool IsOpen => gameObject.activeSelf;
 
         /// <param name="onChosen">다른 값을 골랐을 때만 불린다.</param>
-        public void Open(SettingsOption target, Action onChosen)
+        public void Open(SettingsOption target, Color currentColor, Action onChosen)
         {
+            accent = currentColor;
             option = target;
             chosen = onChosen;
             title.text = target.Label;
@@ -89,7 +91,7 @@ namespace Kimmin.UI
 
         private void Refresh()
         {
-            for (int i = 0; i < option.Count; i++) items[i].SetState(i == option.Value, i == focus);
+            for (int i = 0; i < option.Count; i++) items[i].SetState(i == option.Value, i == focus, accent);
         }
     }
 }

@@ -1,4 +1,5 @@
 using System;
+using Kimmin.Settings;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -6,7 +7,7 @@ namespace Kimmin.UI
 {
     /// <summary>
     /// 전투 로직이 붙기 전까지 HUD를 눌러 보는 용도. 실제 게임 연결 후 이 컴포넌트는 지운다.
-    /// 1~6 무기, 좌클릭 발사, R 재장전, H 플레이어 피격, B 바리케이드 피격, F 사료 획득, G 무기 획득
+    /// 무기, 발사, 재장전은 세팅의 키 설정을 따른다. H 플레이어 피격, B 바리케이드 피격, F 사료 획득, G 무기 획득
     /// </summary>
     public class CombatHudDemo : MonoBehaviour
     {
@@ -49,18 +50,19 @@ namespace Kimmin.UI
             }
             hud.SetTimeLeft(timeLeft);
 
+            for (int i = 0; i < hud.WeaponCount; i++)
+                if (GameKeys.Weapons[i].WasPressed) Select(i);
+            if (GameKeys.Reload.WasPressed) Reload();
+            if (GameKeys.Fire.WasPressed) Fire();
+
             Keyboard keys = Keyboard.current;
             if (keys != null)
             {
-                for (int i = 0; i < hud.WeaponCount; i++)
-                    if (keys[Key.Digit1 + i].wasPressedThisFrame) Select(i);
-                if (keys.rKey.wasPressedThisFrame) Reload();
                 if (keys.hKey.wasPressedThisFrame) hud.SetHealth(health = health > 0f ? health - 12f : 100f, 100f);
                 if (keys.bKey.wasPressedThisFrame) hud.SetBaseHealth(baseHealth = baseHealth > 0f ? baseHealth - 6f : 100f, 100f);
                 if (keys.fKey.wasPressedThisFrame) hud.SetFeed(feed += 50);
                 if (keys.gKey.wasPressedThisFrame) UnlockNext();
             }
-            if (Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame) Fire();
         }
 
         public void Select(int index)

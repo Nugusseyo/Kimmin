@@ -5,6 +5,7 @@ using Kimmin.Settings;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.Controls;
+using UnityEngine.UI;
 
 namespace Kimmin.UI
 {
@@ -19,8 +20,15 @@ namespace Kimmin.UI
         [SerializeField] private RectTransform side;
         [SerializeField] private SettingsTab[] tabs;
         [SerializeField] private SettingsRow[] rows;
-        [SerializeField, Tooltip("조작 탭에서만 보이는 키 안내")] private GameObject keyGuide;
+        [SerializeField, Tooltip("조작 탭에서만 보이는 키 설정")] private SettingsKeys keyGrid;
+        [SerializeField] private SettingsPreview preview;
         [SerializeField, Tooltip("선택지를 전부 펼치는 목록")] private SettingsList list;
+
+
+        [Header("탭마다 바뀌는 색")]
+        [SerializeField, Tooltip("탭 순서대로")] private SettingsTheme[] themes;
+        [SerializeField] private Image slab;
+        [SerializeField] private Image claw;
 
         private SettingsOption[][] pages;
         private readonly List<Vector2Int> resolutions = new();
@@ -41,6 +49,8 @@ namespace Kimmin.UI
             plateHome = plate.anchoredPosition;
             sideHome = side.anchoredPosition;
             for (int i = 0; i < tabs.Length; i++) tabs[i].Bind(this, i);
+            keyGrid.Bind(this);
+            keyGrid.Cancel();
             list.Close();
             window.SetActive(false);
         }
@@ -51,6 +61,11 @@ namespace Kimmin.UI
         private void Update()
         {
             Keyboard keys = Keyboard.current;
+            if (keyGrid.IsBusy)
+            {
+                keyGrid.Tick();
+                return;
+            }
             if (keys == null) return;
             if (keys.escapeKey.wasPressedThisFrame)
             {
@@ -74,8 +89,18 @@ namespace Kimmin.UI
             if (keys.qKey.wasPressedThisFrame) ShowTab(tab - 1);
             if (keys.eKey.wasPressedThisFrame) ShowTab(tab + 1);
             if (keys.rKey.wasPressedThisFrame) ResetTab();
+            if (row < 0) // 키 설정 칸을 고르고 있다
+            {
+                if (confirm) ListenKey();
+                else if (vertical != 0 || horizontal != 0)
+                {
+                    int left = keyGrid.Move(horizontal, vertical);
+                    if (left != 0) Select(left > 0 ? 0 : pages[tab].Length - 1);
+                }
+                return;
+            }
             if (vertical != 0) Select(row + vertical);
-            if (horizontal != 0) StepSelected(horizontal);
+            else if (horizontal != 0) StepSelected(horizontal);
             else if (confirm && rows[row].Option.Kind != SettingsOptionKind.Gauge) StepSelected(1);
         }
 
@@ -89,6 +114,7 @@ namespace Kimmin.UI
             previousLock = Cursor.lockState;
             previousCursor = Cursor.visible;
             Time.timeScale = 0f;
+            GameKeys.SetEnabled(false);
             Cursor.lockState = CursorLockMode.None;
             Cursor.visible = true;
 
@@ -110,6 +136,9 @@ namespace Kimmin.UI
             if (!IsOpen) return;
             IsOpen = false;
             GameSettings.Save();
+            GameKeys.SetEnabled(true);
+            keyGrid.Cancel();
+            preview.StopAll();
             list.Close();
             window.SetActive(false);
             Time.timeScale = previousTimeScale;
@@ -121,9 +150,12 @@ namespace Kimmin.UI
         public void ShowTab(int index)
         {
             tab = (index + pages.Length) % pages.Length;
-            for (int i = 0; i < tabs.Length; i++) tabs[i].SetSelected(i == tab);
-            for (int i = 0; i < rows.Length; i++) rows[i].Bind(this, i, i < pages[tab].Length ? pages[tab][i] : null);
-            keyGuide.SetActive(tab == pages.Length - 1);
+            slab.sprite = Theme.slab;
+            claw.color = Theme.accent;
+            keyGrid.SetTheme(Theme);
+            for (int i = 0; i < tabs.Length; i++) tabs[i].SetSelected(i == tab, Theme);
+            for (int i = 0; i < rows.Length; i++) rows[i].Bind(this, i, i < pages[tab].Length ? pages[tab][i] : null, Theme);
+            keyGrid.gameObject.SetActive(HasKeys);
             row = -1;
             Select(0);
         }
@@ -131,16 +163,39 @@ namespace Kimmin.UI
         public void Select(int index)
         {
             int count = pages[tab].Length;
+            if (HasKeys && (index < 0 || index >= count))
+            {
+                FocusKey(index < 0 ? keyGrid.LastRow : 0);
+                return;
+            }
             index = (index + count) % count;
             if (index == row) return;
             row = index;
+            if (HasKeys) keyGrid.SetFocus(-1);
             for (int i = 0; i < rows.Length; i++) rows[i].SetSelected(i == row);
         }
+
+        private SettingsTheme Theme => themes[tab];
+
+        // 키 설정은 마지막 탭(조작)에만 있다
+        private bool HasKeys => tab == pages.Length - 1;
+
+        public void FocusKey(int index)
+        {
+            if (row < 0 && keyGrid.Focus == index) return;
+            if (row >= 0) rows[row].SetSelected(false);
+            row = -1;
+            keyGrid.SetFocus(index);
+        }
+
+        public void ListenKey() => keyGrid.Listen();
+
+        public void StopShake() => preview.StopShake();
 
         public void StepSelected(int direction)
         {
             SettingsOption option = rows[row].Option;
-            if (option.Kind == SettingsOptionKind.List) list.Open(option, ShowChange);
+            if (option.Kind == SettingsOptionKind.List) list.Open(option, Theme.accent, ShowChange);
             else if (option.Step(direction)) ShowChange();
         }
 
@@ -151,8 +206,20 @@ namespace Kimmin.UI
 
         public void ResetTab()
         {
-            foreach (SettingsOption option in pages[tab]) option.Reset();
+            SettingsOption firstChanged = null;
+            foreach (SettingsOption option in pages[tab])
+            {
+                int before = option.Value;
+                option.Reset();
+                if (option.Value != before) firstChanged ??= option;
+            }
+            firstChanged?.Preview(); // 여러 개가 바뀌어도 소리가 겹치지 않게 하나만
             for (int i = 0; i < pages[tab].Length; i++) rows[i].Refresh();
+            if (HasKeys)
+            {
+                GameKeys.ResetAll();
+                keyGrid.Refresh();
+            }
             Punch(plate, 0.02f);
         }
 
@@ -160,16 +227,16 @@ namespace Kimmin.UI
         {
             rows[row].Refresh();
             rows[row].PlayChange();
+            rows[row].Option.Preview();
         }
 
         private SettingsOption[][] BuildPages() => new[]
         {
             new SettingsOption[]
             {
-                new("전체", GameSettings.MasterVolume),
-                new("배경음", GameSettings.MusicVolume),
-                new("효과음", GameSettings.SfxVolume),
-                new("울음소리", GameSettings.VoiceVolume),
+                new("전체", GameSettings.MasterVolume, preview.PlayMaster),
+                new("배경음", GameSettings.MusicVolume, preview.PlayMusic),
+                new("효과음", GameSettings.SfxVolume, preview.PlaySfx),
                 new("다른 창에서도 소리", GameSettings.PlayInBackground),
             },
             new SettingsOption[]
@@ -177,7 +244,7 @@ namespace Kimmin.UI
                 new("화면 모드", SettingsOptionKind.Choice, 2, 0, () => windowMode, SetWindowMode, i => i == 0 ? "전체 화면" : "창 모드"),
                 new("해상도", SettingsOptionKind.List, resolutions.Count, 0, () => resolutionIndex, SetResolution,
                     i => $"{resolutions[i].x} × {resolutions[i].y}"),
-                new("화면 흔들림", GameSettings.ScreenShake),
+                new("화면 흔들림", GameSettings.ScreenShake, preview.PlayShake),
                 new("데미지 숫자", GameSettings.DamageNumbers),
                 new("수직 동기화", GameSettings.VSync),
             },
