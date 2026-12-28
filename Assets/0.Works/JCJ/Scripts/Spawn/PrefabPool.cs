@@ -24,19 +24,18 @@ namespace JCJ
         public int ActiveCount => active.Count;
         public Dictionary<T, ObjectPool<T>>.KeyCollection Active => active.Keys;
 
+        /// <summary>전투 중에 처음 만들며 끊기지 않도록 미리 만들어 둔다.</summary>
+        public void Prewarm(T prefab, int count)
+        {
+            var pool = PoolOf(prefab);
+            for (var i = 0; i < count; i++) buffer.Add(pool.Get());
+            foreach (var instance in buffer) pool.Release(instance);
+            buffer.Clear();
+        }
+
         public T Get(T prefab, Vector3 position, Quaternion rotation)
         {
-            if (!pools.TryGetValue(prefab, out var pool))
-            {
-                pool = new ObjectPool<T>(
-                    () => Object.Instantiate(prefab, parent),
-                    actionOnRelease: item => item.gameObject.SetActive(false),
-                    actionOnDestroy: Destroy,
-                    defaultCapacity: 8,
-                    maxSize: maxPooled);
-                pools.Add(prefab, pool);
-            }
-
+            var pool = PoolOf(prefab);
             var instance = pool.Get();
             active.Add(instance, pool);
             instance.transform.SetPositionAndRotation(position, rotation);
@@ -63,6 +62,19 @@ namespace JCJ
             active.Clear();
             foreach (var pool in pools.Values) pool.Dispose();
             pools.Clear();
+        }
+
+        private ObjectPool<T> PoolOf(T prefab)
+        {
+            if (pools.TryGetValue(prefab, out var pool)) return pool;
+            pool = new ObjectPool<T>(
+                () => Object.Instantiate(prefab, parent),
+                actionOnRelease: item => item.gameObject.SetActive(false),
+                actionOnDestroy: Destroy,
+                defaultCapacity: 8,
+                maxSize: maxPooled);
+            pools.Add(prefab, pool);
+            return pool;
         }
 
         private static void Destroy(T instance)

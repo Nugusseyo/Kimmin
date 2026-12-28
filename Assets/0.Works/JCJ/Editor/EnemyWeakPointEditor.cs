@@ -65,14 +65,26 @@ namespace JCJ.Editor
 
                 if (GUILayout.Button("복제", GUILayout.Width(44)))
                 {
-                    Duplicate(weakPoint);
+                    Select(WeakPointPlacer.Duplicate(Enemy, weakPoint));
                     GUIUtility.ExitGUI();
                 }
                 if (GUILayout.Button("삭제", GUILayout.Width(44)))
                 {
-                    Undo.DestroyObjectImmediate(weakPoint.gameObject);
+                    WeakPointPlacer.Delete(Enemy, weakPoint);
                     GUIUtility.ExitGUI();
                 }
+            }
+
+            foreach (var weakPoint in Enemy.GetComponentsInChildren<EnemyWeakPoint>(true))
+            {
+                if (WeakPointPlacer.IsBuried(Enemy, weakPoint))
+                    EditorGUILayout.HelpBox(
+                        $"'{weakPoint.label}'은 정면에서 쏘면 Hitbox에 먼저 막힙니다. 앞으로 옮기거나 반지름을 키우세요.",
+                        MessageType.Warning);
+                if (WeakPointPlacer.NeverOpens(Enemy, weakPoint))
+                    EditorGUILayout.HelpBox(
+                        $"'{weakPoint.label}'은 게임에서 열리지 않습니다. Always Exposed를 켜거나 ChargePattern의 " +
+                        "Weak Points에 넣으세요.", MessageType.Warning);
             }
         }
 
@@ -111,15 +123,12 @@ namespace JCJ.Editor
             }
 
             var ray = HandleUtility.GUIPointToWorldRay(current.mousePosition);
-            var found = WeakPointPlacer.TryPickSurface(Enemy, ray, out var point);
-            if (found)
-            {
-                DrawReticle(point, WeakPointPlacer.DefaultRadius, SelectedColor);
-            }
+            var found = WeakPointPlacer.TryPickSurface(Enemy, ray, out var point, out var bone);
+            if (found) DrawReticle(point, WeakPointPlacer.DefaultRadius, SelectedColor);
             if (current.type == EventType.MouseMove) SceneView.RepaintAll();
 
             if (!found || current.type != EventType.MouseDown || current.button != 0 || current.alt) return;
-            Select(WeakPointPlacer.Create(Enemy, point));
+            Select(WeakPointPlacer.Create(Enemy, point, bone));
             placing = false;
             current.Use();
         }
@@ -141,10 +150,7 @@ namespace JCJ.Editor
             EditorGUI.BeginChangeCheck();
             var moved = Handles.PositionHandle(position, Quaternion.identity);
             if (EditorGUI.EndChangeCheck())
-            {
-                Undo.RecordObject(weakPoint.transform, "약점 이동");
-                weakPoint.transform.position = moved;
-            }
+                WeakPointPlacer.Move(Enemy, weakPoint, moved);
 
             EditorGUI.BeginChangeCheck();
             var radius = Handles.RadiusHandle(Quaternion.identity, position, weakPoint.radius);
@@ -171,16 +177,6 @@ namespace JCJ.Editor
                 var direction = facing * Quaternion.Euler(0f, 0f, i * 90f) * Vector3.right;
                 Handles.DrawLine(center + direction * (radius * 0.45f), center + direction * (radius * 0.75f), 2f);
             }
-        }
-
-        private void Duplicate(EnemyWeakPoint source)
-        {
-            var copy = Instantiate(source, source.transform.parent);
-            copy.name = source.name + " Copy";
-            copy.label = source.label + " 복사";
-            copy.transform.position += Vector3.right * (source.radius * 2f);
-            Undo.RegisterCreatedObjectUndo(copy.gameObject, "약점 복제");
-            Select(copy);
         }
 
         private void Select(EnemyWeakPoint weakPoint)

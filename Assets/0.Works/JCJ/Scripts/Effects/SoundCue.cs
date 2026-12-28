@@ -17,7 +17,10 @@ namespace JCJ
         private int lastClip = -1;
         private float lastTime = float.NegativeInfinity;
 
-        internal bool TryNext(float now, out AudioClip clip, out float pitch)
+        public float Volume => volume;
+
+        /// <returns>지금 낼 소리가 없거나 너무 잇달아 부르면 false</returns>
+        public bool TryNext(float now, out AudioClip clip, out float pitch)
         {
             clip = null;
             pitch = 1f;

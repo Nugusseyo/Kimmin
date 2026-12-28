@@ -1,5 +1,7 @@
+using System;
 using UnityEngine;
 using UnityEngine.UI;
+using Random = UnityEngine.Random;
 
 namespace JCJ
 {
@@ -8,48 +10,60 @@ namespace JCJ
     [RequireComponent(typeof(Text))]
     public sealed class DamageNumber : MonoBehaviour
     {
+        [Serializable]
+        private struct Look
+        {
+            public Color color;
+            [Min(0.1f)] public float scale;
+        }
+
+        // 글자를 두 배 크기로 만들어 줄여 그려야 4K에서도 흐려지지 않는다.
+        private const float TextScale = 0.5f;
         private static readonly string[] CachedNumbers = new string[1000];
 
-        [SerializeField] private Color hitColor = new Color(1f, 0.85f, 0.25f);
-        [SerializeField] private Color finishColor = new Color(1f, 0.35f, 0.25f);
+        [SerializeField] private Look blocked = new Look { color = new Color(0.7f, 0.76f, 0.85f), scale = 0.6f };
+        [SerializeField] private Look body = new Look { color = Color.white, scale = 0.68f };
+        [SerializeField] private Look weakPoint = new Look { color = new Color(1f, 0.85f, 0.25f), scale = 1f };
+        [SerializeField] private Look finish = new Look { color = new Color(1f, 0.35f, 0.25f), scale = 1.35f };
         [SerializeField, Min(0.05f)] private float duration = 0.65f;
         [SerializeField, Min(0)] private float popTime = 0.12f;
         [SerializeField, Min(1)] private float popScale = 1.8f;
-        [SerializeField, Min(1)] private float finishScale = 1.45f;
         [Header("1080p 기준 픽셀")]
-        [SerializeField, Min(0)] private float startHeight = 50f;
+        [SerializeField, Min(0)] private float startHeight = 80f;
         [SerializeField, Min(0)] private float rise = 140f;
         [SerializeField, Min(0)] private float spread = 60f;
 
         private Text text;
+        private object source;
         private Vector3 worldPosition;
+        private HitStyle style;
         private float amount;
         private float age;
         private float side;
-        private bool finish;
-        private EnemyWeakPoint source;
         private int frame;
 
+        /// <param name="hitSource">맞은 대상. 같은 대상의 피해를 합칠 때 쓴다</param>
         /// <param name="direction">좌우 방향(-1 또는 1). 번갈아 넣으면 연사해도 겹치지 않는다</param>
-        internal void Show(in WeakPointHitInfo info, float direction)
+        internal void Show(object hitSource, Vector3 position, float direction)
         {
             if (!text) text = GetComponent<Text>();
-            source = info.WeakPoint;
+            source = hitSource;
             frame = Time.frameCount;
-            worldPosition = info.Position;
+            worldPosition = position;
+            style = HitStyle.Blocked;
             amount = age = 0f;
             side = direction * Random.Range(0.6f, 1f);
-            finish = false;
             text.enabled = false;
             transform.SetAsLastSibling();
-            Add(info);
         }
 
-        /// <summary>샷건처럼 같은 프레임에 같은 약점을 맞힌 피해는 하나로 합친다.</summary>
-        internal bool TryMerge(in WeakPointHitInfo info)
+        /// <summary>샷건처럼 같은 프레임에 같은 대상을 맞힌 피해는 하나로 합친다.</summary>
+        internal bool TryAdd(object hitSource, float damage, HitStyle hitStyle)
         {
-            if (frame != Time.frameCount || source != info.WeakPoint) return false;
-            Add(info);
+            if (frame != Time.frameCount || source != hitSource) return false;
+            amount += damage;
+            if (hitStyle > style) style = hitStyle;
+            text.text = Format(Mathf.Max(1, Mathf.RoundToInt(amount)));
             return true;
         }
 
@@ -71,24 +85,24 @@ namespace JCJ
             screen.z = 0f;
             transform.position = screen;
 
+            var look = LookOf(style);
             var pop = popTime > 0f ? Mathf.Clamp01(age / popTime) : 1f;
             transform.localScale = Vector3.one *
-                                   (Mathf.Lerp(popScale, 1f, pop) * (finish ? finishScale : 1f) * resolution);
-
-            var tint = finish ? finishColor : hitColor;
-            tint.a *= Mathf.Clamp01((1f - progress) * 2.5f);
-            text.color = tint;
+                                   (Mathf.Lerp(popScale, 1f, pop) * look.scale * TextScale * resolution);
+            look.color.a *= Mathf.Clamp01((1f - progress) * 2.5f);
+            text.color = look.color;
             return true;
         }
 
         private void OnDisable() => source = null;
 
-        private void Add(in WeakPointHitInfo info)
+        private Look LookOf(HitStyle value) => value switch
         {
-            amount += info.Damage;
-            finish |= info.Broke || info.Killed;
-            text.text = Format(Mathf.Max(1, Mathf.RoundToInt(amount)));
-        }
+            HitStyle.Blocked => blocked,
+            HitStyle.Body => body,
+            HitStyle.WeakPoint => weakPoint,
+            _ => finish,
+        };
 
         // 연사 중 문자열이 계속 할당되지 않도록 자주 쓰는 숫자를 보관한다.
         private static string Format(int value)

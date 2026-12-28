@@ -7,13 +7,15 @@ namespace JCJ.Testing
     public sealed class EnemyTestHud : MonoBehaviour
     {
         private const float RefreshInterval = 0.2f;
+        // C 키를 누른 뒤 클리어까지 남기는 시간.
+        private const float ClearDelay = 3f;
 
         [SerializeField] internal SurvivalDirector director;
         [SerializeField] internal EnemySpawner spawner;
         [SerializeField] internal TestPlayer player;
         [SerializeField] internal TestGun gun;
         [Tooltip("숫자 키 1번부터 순서대로 소환")]
-        [SerializeField] internal Enemy[] spawnPrefabs;
+        [SerializeField] internal Enemy[] spawnPrefabs = System.Array.Empty<Enemy>();
 
         private string text = "";
         private float refreshTimer;
@@ -42,10 +44,14 @@ namespace JCJ.Testing
             refreshTimer -= Time.unscaledDeltaTime;
             if (refreshTimer > 0f) return;
             refreshTimer = RefreshInterval;
-            text = $"{director.State}  {director.Elapsed:0.0}s (남은 시간 {director.Remaining:0})  x{Time.timeScale:0}\n" +
-                   $"HP {player.Health:0}{(player.Invincible ? " (무적)" : "")}   골드 {Gold}   처치 {Kills}\n" +
-                   $"적 {spawner.AliveCount}   투사체 {spawner.ProjectileCount}\n\n" +
-                   "좌클릭 발사 | 1~5 소환 | T 배속 | G 무적 | F 자동 사격 | B 보스 시간으로 | R 재시작";
+            text = $"{director.State}  웨이브 {director.Wave}  {director.Elapsed:0.0}s " +
+                   $"(남은 시간 {director.Remaining:0})  x{Time.timeScale:0}\n" +
+                   $"HP {player.Health:0}{(player.Invincible ? " (무적)" : "")}   탄약 {gun.Ammo}   " +
+                   $"골드 {Gold}   처치 {Kills}\n" +
+                   $"적 {spawner.AliveCount}   투사체 {spawner.ProjectileCount}\n" +
+                   $"좌클릭 발사 | 1~{spawnPrefabs.Length} 소환 | Shift+숫자 정예 소환 | K 모두 처치 | N 다음 웨이브 | B 보스 | " +
+                   "C 클리어 직전\n" +
+                   "T 배속 | G 무적 | F 자동 사격 | R 재시작";
         }
 
         private void HandleKeys()
@@ -54,12 +60,15 @@ namespace JCJ.Testing
             if (keyboard == null) return;
 
             for (var i = 0; i < spawnPrefabs.Length && i < 9; i++)
-                if (keyboard[Key.Digit1 + i].wasPressedThisFrame) spawner.Spawn(spawnPrefabs[i], ignoreLimit: true);
+                if (keyboard[Key.Digit1 + i].wasPressedThisFrame) Summon(i, keyboard.shiftKey.isPressed);
 
             if (keyboard.tKey.wasPressedThisFrame) Time.timeScale = Time.timeScale >= 4f ? 1f : Time.timeScale * 2f;
             if (keyboard.gKey.wasPressedThisFrame) player.Invincible = !player.Invincible;
             if (keyboard.fKey.wasPressedThisFrame) gun.AutoFire = !gun.AutoFire;
             if (keyboard.bKey.wasPressedThisFrame) director.SkipTo(director.config.BossTime);
+            if (keyboard.nKey.wasPressedThisFrame) SkipToNextWave();
+            if (keyboard.cKey.wasPressedThisFrame) director.SkipTo(director.config.Duration - ClearDelay);
+            if (keyboard.kKey.wasPressedThisFrame) KillAll();
 #if UNITY_EDITOR
             // 빌드 설정을 건드리지 않고 씬을 다시 불러온다.
             if (keyboard.rKey.wasPressedThisFrame)
@@ -68,10 +77,31 @@ namespace JCJ.Testing
 #endif
         }
 
+        internal void Summon(int index, bool isElite) => spawner.SpawnAt(spawnPrefabs[index],
+            spawner.spawnPoints[index % spawner.spawnPoints.Length].position,
+            isElite ? spawner.Difficulty.AsElite(spawner.elite) : spawner.Difficulty);
+
+        /// <summary>마지막 웨이브면 그대로 둔다.</summary>
+        internal void SkipToNextWave()
+        {
+            var next = float.MaxValue;
+            foreach (var phase in director.config.phases)
+                if (phase.startTime > director.Elapsed) next = Mathf.Min(next, phase.startTime);
+            if (next < float.MaxValue) director.SkipTo(next);
+        }
+
+        internal void KillAll()
+        {
+            foreach (var enemy in spawner.ActiveEnemies)
+                if (enemy.IsAlive) enemy.Health.TakeDamage(new DamageInfo(enemy.Health.Current));
+        }
+
         private void OnGUI()
         {
-            style ??= new GUIStyle(GUI.skin.label) { fontSize = 20 };
-            GUI.Label(new Rect(16, 12, 1200, 200), text, style);
+            style ??= new GUIStyle(GUI.skin.label) { alignment = TextAnchor.LowerLeft };
+            // 위쪽의 보스 체력바와 겹치지 않게 왼쪽 아래에 둔다.
+            style.fontSize = Mathf.RoundToInt(Screen.height * 0.022f);
+            GUI.Label(new Rect(16, 0, Screen.width, Screen.height - 10), text, style);
         }
     }
 }

@@ -1,0 +1,40 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9e19906d388826c4a9ae87b91d7500cc, type: 3}
+  m_Name: Worker
+  m_EditorClassIdentifier: JCJ.Enemy::JCJ.EnemyData
+  <DisplayName>k__BackingField: "\uCCA0\uAC70 \uC778\uBD80"
+  <MaxHealth>k__BackingField: 45
+  <Gold>k__BackingField: 8
+  <IsBoss>k__BackingField: 0
+  <MoveSpeed>k__BackingField: 3.8
+  <KnockbackResistance>k__BackingField: 0.25
+  <HoverHeight>k__BackingField: 0
+  <BobAmplitude>k__BackingField: 0
+  <BobFrequency>k__BackingField: 2
+  <StrafeWidth>k__BackingField: 0
+  <StrafeSpeed>k__BackingField: 2
+  <Damage>k__BackingField: 6
+  <AttackRange>k__BackingField: 3
+  <AttackInterval>k__BackingField: 1.4
+  <TelegraphTime>k__BackingField: 0.8
+  <SpawnDuration>k__BackingField: 0.4
+  <DeathDuration>k__BackingField: 1.1
+  <Tip>k__BackingField: "\uB9DD\uCE58\uB85C \uBC14\uB9AC\uCF00\uC774\uB4DC\uB97C \uB450 \uBC30\uB85C \uBD80\uC229\uB2C8\uB2E4. \uBA3C\uC800 \uCC98\uB9AC\uD558\uC138\uC694!"
+  <Shouts>k__BackingField:
+  - "\uCCA0\uAC70\uD569\uB2C8\uB2E4!"
+  - "\uC0C1\uC790 \uCE58\uC6CC!"
+  - "\uACF5\uC0AC \uC2DC\uC791!"
+  <LastWords>k__BackingField:
+  - "\uC624\uB298\uC740 \uD1F4\uADFC\uC774\uB2E4..."
+  - "\uC0B0\uC7AC \uCC98\uB9AC \uB418\uB098\uC694..."
+  - "\uC548\uC804\uBAA8 \uC4F8\uAC78..."

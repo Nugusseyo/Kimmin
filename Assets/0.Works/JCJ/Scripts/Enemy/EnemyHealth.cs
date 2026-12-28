@@ -6,27 +6,74 @@ namespace JCJ
     [DisallowMultipleComponent]
     public sealed class EnemyHealth : MonoBehaviour, IDamageable
     {
-        public event Action<DamageInfo> Damaged;
-        public event Action Died;
+        // 풀에서 재사용되므로 밖에서는 구독이 정리되는 Enemy.Died나 EnemyEvents를 쓴다.
+        internal event Action<DamageInfo> Damaged;
+        internal event Action Died;
 
         public float Max { get; private set; }
         public float Current { get; private set; }
+        public float ShieldMax { get; private set; }
+        public float ShieldCurrent { get; private set; }
         public bool IsAlive => Current > 0f;
         public float Ratio => Max > 0f ? Current / Max : 0f;
+        public float ShieldRatio => ShieldMax > 0f ? ShieldCurrent / ShieldMax : 0f;
+        public bool HasShield => ShieldMax > 0f;
+        /// <summary>이번 피해가 쉴드에 들어갔는지. 체력바가 잔상을 고를 때 쓴다.</summary>
+        public bool LastHitAbsorbedByShield { get; private set; }
+        /// <summary>이번 피해로 쉴드가 다 깨졌는지.</summary>
+        public bool LastHitBrokeShield { get; private set; }
+        /// <summary>맞기 직전의 체력 비율. 체력바 잔상의 시작점.</summary>
+        public float RatioBeforeHit { get; private set; } = 1f;
+        /// <summary>맞기 직전의 쉴드 비율.</summary>
+        public float ShieldRatioBeforeHit { get; private set; }
 
-        public void ResetTo(float max)
+        internal void ResetTo(float max, float shield = 0f)
         {
             Max = max;
             Current = max;
+            ShieldMax = Mathf.Max(0f, shield);
+            ShieldCurrent = ShieldMax;
+            LastHitAbsorbedByShield = LastHitBrokeShield = false;
+            RatioBeforeHit = 1f;
+            ShieldRatioBeforeHit = ShieldMax > 0f ? 1f : 0f;
+        }
+
+        /// <summary>물러나는 적이 더는 조준되지 않게 한다. 죽은 것이 아니므로 알리지 않는다.</summary>
+        internal void Retire()
+        {
+            Current = 0f;
+            ShieldCurrent = 0f;
         }
 
         public void TakeDamage(in DamageInfo info)
         {
-            if (!IsAlive || info.Amount <= 0f) return;
+            // NaN도 걸러지도록 부정으로 비교한다.
+            if (!IsAlive || !(info.Amount > 0f)) return;
 
-            Current = Mathf.Max(0f, Current - info.Amount);
-            Damaged?.Invoke(info);
-            if (Current <= 0f) Died?.Invoke();
+            RatioBeforeHit = Ratio;
+            ShieldRatioBeforeHit = ShieldRatio;
+            LastHitBrokeShield = false;
+
+            var remaining = info.Amount;
+            LastHitAbsorbedByShield = ShieldCurrent > 0f;
+            if (LastHitAbsorbedByShield)
+            {
+                var absorbed = Mathf.Min(ShieldCurrent, remaining);
+                ShieldCurrent -= absorbed;
+                remaining -= absorbed;
+                LastHitBrokeShield = ShieldCurrent <= 0f;
+            }
+
+            if (remaining > 0f) Current = Mathf.Max(0f, Current - remaining);
+            try
+            {
+                Damaged?.Invoke(info);
+            }
+            finally
+            {
+                // 피격 이벤트를 듣는 다른 코드가 예외를 내도, 체력이 0인 적이 죽지 않고 남지 않게 한다.
+                if (Current <= 0f) Died?.Invoke();
+            }
         }
     }
 }

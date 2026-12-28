@@ -11,16 +11,14 @@ namespace JCJ
     [RequireComponent(typeof(CanvasRenderer))]
     public sealed class CrosshairGraphic : MaskableGraphic
     {
-        private const float ReferenceHeight = 1080f;
-
         [SerializeField] private bool hideSystemCursor = true;
         [Header("1080p 기준 픽셀")]
         [SerializeField, Min(0)] private float dotRadius = 4f;
         [SerializeField, Min(0)] private float gap = 14f;
         [SerializeField, Min(1)] private float length = 13f;
         [SerializeField, Min(0.5f)] private float width = 3.5f;
-        [SerializeField, Min(0)] private float outlineWidth = 1.5f;
-        [SerializeField] private Color outlineColor = new Color(0f, 0f, 0f, 0.7f);
+        [SerializeField, Min(0)] private float outlineWidth = 2.75f;
+        [SerializeField] private Color outlineColor = new Color(0f, 0f, 0f, 0.9f);
 
         private WeakPointHud hud;
         private float lineScale = 1f;
@@ -44,7 +42,7 @@ namespace JCJ
             if (!hud || !hud.ViewCamera) return;
             transform.position = hud.AimPoint;
 
-            var resolution = hud.ViewCamera.pixelHeight / ReferenceHeight;
+            var resolution = HudScale.Follow(hud.ViewCamera);
             if (Mathf.Approximately(resolution, lineScale)) return;
             lineScale = resolution;
             SetVerticesDirty();

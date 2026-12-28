@@ -1,9 +1,10 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
 namespace JCJ
 {
-    /// <summary>조준 UI가 함께 쓰는 선, 호, 마름모 메시 생성 함수.</summary>
+    /// <summary>조준 UI가 함께 쓰는 선, 호, 마름모, 볼록 다각형 메시 생성 함수.</summary>
     internal static class UiShape
     {
         private const float Feather = 1.2f;
@@ -77,6 +78,31 @@ namespace JCJ
                 var a = center + 1 + i * 2;
                 var b = center + 1 + (i + 1) % 4 * 2;
                 vh.AddTriangle(center, a, b);
+                vh.AddTriangle(a, a + 1, b + 1);
+                vh.AddTriangle(a, b + 1, b);
+            }
+        }
+
+        /// <param name="points">시계 반대 방향으로 이은 꼭짓점</param>
+        public static void AddConvex(VertexHelper vh, List<Vector2> points, Color tint)
+        {
+            var clear = tint;
+            clear.a = 0f;
+            var count = points.Count;
+            var first = vh.currentVertCount;
+            for (var i = 0; i < count; i++)
+            {
+                var before = (points[i] - points[(i + count - 1) % count]).normalized;
+                var after = (points[(i + 1) % count] - points[i]).normalized;
+                var outward = -Vector2.Perpendicular(before + after).normalized;
+                AddVertex(vh, points[i], tint);
+                AddVertex(vh, points[i] + outward * Feather, clear);
+            }
+            for (var i = 0; i < count; i++)
+            {
+                var a = first + i * 2;
+                var b = first + (i + 1) % count * 2;
+                if (i > 0 && i < count - 1) vh.AddTriangle(first, a, b);
                 vh.AddTriangle(a, a + 1, b + 1);
                 vh.AddTriangle(a, b + 1, b);
             }

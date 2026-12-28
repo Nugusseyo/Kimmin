@@ -48,12 +48,12 @@ namespace Kimmin.UI
 
         public RectTransform HeadOf(int weapon) => pieces[weapon].head.rectTransform;
 
-        /// <summary>순서대로 자리에 놓는다. 모든 무기가 한 번씩 들어 있어야 한다.</summary>
+        /// <summary>순서대로 자리에 놓는다. 자리마다 다른 무기가 하나씩 있어야 하고, 자리에 들지 못한 무기는 차례가 올 때까지 숨긴다.</summary>
         public bool Show(IReadOnlyList<int> next)
         {
             if (!IsValid(next))
             {
-                Debug.LogWarning($"[WeaponWheel] 무기 {pieces.Length}개가 한 번씩 들어 있어야 한다: {(next == null ? "null" : string.Join(", ", next))}", this);
+                Debug.LogWarning($"[WeaponWheel] 무기가 {places.Length}개 이상, 겹치지 않게 들어 있어야 한다: {(next == null ? "null" : string.Join(", ", next))}", this);
                 return false;
             }
 
@@ -67,6 +67,7 @@ namespace Kimmin.UI
 
             if (!first && !dressed) Dress(); // 연타로 회전이 끊겨도 카드는 따라가게 한다
             for (int i = 0; i < order.Length; i++) order[i] = next[i];
+            for (int weapon = 0; weapon < pieces.Length; weapon++) ShowPiece(pieces[weapon].root, Array.IndexOf(order, weapon) >= 0);
             turn?.Kill();
             if (first)
             {
@@ -84,6 +85,16 @@ namespace Kimmin.UI
             dressed = false;
             turn = DOVirtual.Float(0f, 1f, turnTime, Pull).SetEase(Ease.InOutCubic).SetLink(gameObject);
             return true;
+        }
+
+        // 숨어 있던 말은 마지막 자리에서 커지며 나온다
+        private void ShowPiece(RectTransform root, bool visible)
+        {
+            if (root.gameObject.activeSelf == visible) return;
+            root.gameObject.SetActive(visible);
+            if (!visible) return;
+            root.anchoredPosition = places[^1].position;
+            root.localScale = Vector3.zero;
         }
 
         private void Pull(float t)
@@ -123,13 +134,12 @@ namespace Kimmin.UI
 
         private bool IsValid(IReadOnlyList<int> next)
         {
-            if (next == null || next.Count != pieces.Length || places.Length != pieces.Length) return false;
-            for (int weapon = 0; weapon < pieces.Length; weapon++)
+            if (next == null || next.Count < places.Length) return false;
+            for (int i = 0; i < next.Count; i++)
             {
-                int found = 0;
-                for (int i = 0; i < next.Count; i++)
-                    if (next[i] == weapon) found++;
-                if (found != 1) return false;
+                if (next[i] < 0 || next[i] >= pieces.Length) return false;
+                for (int k = 0; k < i; k++)
+                    if (next[k] == next[i]) return false;
             }
             return true;
         }

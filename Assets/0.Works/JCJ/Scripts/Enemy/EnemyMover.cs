@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace JCJ
 {
-    /// <summary>NavMesh 없이 배정된 공격 위치까지 직접 이동한다.</summary>
+    /// <summary>NavMesh 없이 배정된 공격 위치까지 직접 이동한다. 다른 적은 EnemyCrowd로 비켜 간다.</summary>
     [DisallowMultipleComponent]
     public sealed class EnemyMover : MonoBehaviour
     {
@@ -11,53 +11,71 @@ namespace JCJ
         private const float KnockbackDamping = 8f;
         private const float MaxKnockbackSpeed = 15f;
         private const float TurnSpeed = 8f;
+        private const float StuckTime = 0.5f;
+        private const float StuckDistance = 0.1f;
 
         private EnemyData data;
-        private Transform target;
-        private AttackSlots slots;
+        private EnemyContext context;
         private Vector3 destination;
         private Vector3 knockback;
+        private Vector3 fleeDirection;
         private float groundY;
         private float bobTime;
+        private float strafeTime;
         private float retryTimer;
+        private float progressTimer;
+        private float lastDistance;
         private bool hasAttackSlot;
+        private bool squeezing;
+        private bool active;
 
         public bool InAttackPosition { get; private set; }
         public bool IsMoving { get; private set; }
+        internal float MoveSpeed { get; private set; }
+        internal Footprint Footprint { get; private set; }
         internal float HeightAboveGround => transform.position.y - groundY;
 
-        public void Begin(EnemyData enemyData, Transform targetPoint, AttackSlots attackSlots)
+        internal void Begin(EnemyData enemyData, in EnemyContext enemyContext, float radius)
         {
             data = enemyData;
-            target = targetPoint;
-            slots = attackSlots;
+            context = enemyContext;
+            MoveSpeed = data.MoveSpeed * (1f + data.SpeedVariation * Random.Range(-1f, 1f));
+            Footprint = new Footprint(radius, data.HoverHeight > 0f);
             knockback = Vector3.zero;
-            InAttackPosition = false;
+            InAttackPosition = IsMoving = squeezing = false;
             groundY = transform.position.y;
             bobTime = Random.value * 10f;
+            strafeTime = 0f;
+            lastDistance = float.MaxValue;
+            progressTimer = 0f;
+            active = true;
+            context.Crowd.Add(this);
             RequestSlot();
             ApplyHeight(transform.position);
         }
 
-        public void End()
+        /// <summary>자리를 반납하고 멈춘다. 여러 번 호출해도 안전하다.</summary>
+        internal void End()
         {
-            slots?.Release(this);
-            slots = null;
-            target = null;
+            if (!active) return;
+            active = false;
+            context.Slots.Release(this);
+            context.Crowd.Remove(this);
+            context = default;
+            fleeDirection = Horizontal(-transform.forward).normalized;
             InAttackPosition = IsMoving = false;
         }
 
-        public void AddKnockback(Vector3 direction, float speed)
+        internal void AddKnockback(Vector3 direction, float speed)
         {
-            if (!data || speed <= 0f) return;
-            direction.y = 0f;
-            knockback += direction.normalized * (speed * (1f - data.KnockbackResistance));
+            if (!active || speed <= 0f) return;
+            knockback += Horizontal(direction).normalized * (speed * (1f - data.KnockbackResistance));
             knockback = Vector3.ClampMagnitude(knockback, MaxKnockbackSpeed);
         }
 
-        public void Tick(float deltaTime)
+        internal void Tick(float deltaTime)
         {
-            if (slots == null || !target) return;
+            if (!active || !context.TargetPoint) return;
 
             if (!hasAttackSlot)
             {
@@ -65,23 +83,75 @@ namespace JCJ
                 if (retryTimer <= 0f) RequestSlot();
             }
 
-            var position = transform.position;
-            destination.y = position.y;
-            IsMoving = HorizontalDistance(position, destination) > ArriveDistance;
-            position = Vector3.MoveTowards(position, destination, data.MoveSpeed * deltaTime);
-            position += knockback * deltaTime;
-            knockback *= Mathf.Exp(-KnockbackDamping * deltaTime);
+            var position = WalkTo(Goal(deltaTime), transform.position, deltaTime);
+            // 줄어드는 속도를 적분해, 프레임이 길어도 같은 거리만 밀린다.
+            var damping = Mathf.Exp(-KnockbackDamping * deltaTime);
+            position += knockback * ((1f - damping) / KnockbackDamping);
+            knockback *= damping;
 
             bobTime += deltaTime;
             ApplyHeight(position);
-            InAttackPosition = hasAttackSlot && HorizontalDistance(position, destination) <= ArriveDistance;
-            FaceTarget(deltaTime);
+            InAttackPosition = hasAttackSlot
+                && Horizontal(position - destination).magnitude <= ArriveDistance + data.StrafeWidth;
+            Face(context.TargetPoint.position - transform.position, deltaTime);
+        }
+
+        /// <summary>End로 자리를 반납한 뒤, 오던 길로 달아난다.</summary>
+        internal void Flee(float deltaTime)
+        {
+            IsMoving = true;
+            transform.position += fleeDirection * (MoveSpeed * deltaTime);
+            Face(fleeDirection, deltaTime);
+        }
+
+        private Vector3 WalkTo(Vector3 goal, Vector3 position, float deltaTime)
+        {
+            var offset = Horizontal(goal - position);
+            var distance = offset.magnitude;
+            var step = Mathf.Min(MoveSpeed * deltaTime, distance);
+            IsMoving = distance > ArriveDistance;
+            if (!IsMoving) return position + Vector3.ClampMagnitude(offset, step);
+
+            // 서 있는 둘의 틈이 몸보다 좁으면 밀려나기만 되풀이한다. 제자리걸음보다는 잠깐 겹치며 지나가는 편이 낫다.
+            squeezing |= IsStuck(distance, deltaTime);
+            var direction = offset / distance;
+            var next = position + (squeezing ? direction : context.Crowd.Steer(this, direction)) * step;
+            var pushed = context.Crowd.PushOut(this, next, step * 2f);
+            if (!squeezing) return pushed;
+            squeezing = pushed != next;
+            return next;
+        }
+
+        /// <summary>잠깐씩 끊어 보며, 그동안 목적지에 다가가지 못했으면 true.</summary>
+        private bool IsStuck(float distance, float deltaTime)
+        {
+            progressTimer += deltaTime;
+            // 총에 맞아 밀려난 것은 막힌 것이 아니다.
+            var pushedBack = knockback.sqrMagnitude > 0.01f;
+            if (progressTimer < StuckTime && !pushedBack) return false;
+            var stuck = !pushedBack && distance > lastDistance - StuckDistance;
+            lastDistance = distance;
+            progressTimer = 0f;
+            return stuck;
+        }
+
+        // 나는 적은 공격 위치에 도착한 뒤에도 좌우로 오가며 조준을 피한다.
+        private Vector3 Goal(float deltaTime)
+        {
+            if (!InAttackPosition || data.StrafeWidth <= 0f) return destination;
+            strafeTime += deltaTime;
+            var side = Vector3.Cross(Vector3.up, Horizontal(context.TargetPoint.position - destination).normalized);
+            return destination + side * (Mathf.Sin(strafeTime * data.StrafeSpeed / data.StrafeWidth) * data.StrafeWidth);
         }
 
         private void RequestSlot()
         {
             retryTimer = SlotRetryInterval;
-            hasAttackSlot = slots.Reserve(this, data.AttackRange, transform.position, out destination);
+            var previous = destination;
+            // 좌우로 오가는 적은 그 폭까지 자리로 잡아야 옆의 적과 부딪히지 않는다.
+            hasAttackSlot = context.Slots.Reserve(this, data.AttackRange, Footprint.Widen(data.StrafeWidth),
+                transform.position, out destination);
+            if (destination != previous) lastDistance = float.MaxValue;
         }
 
         private void ApplyHeight(Vector3 position)
@@ -90,19 +160,15 @@ namespace JCJ
             transform.position = position;
         }
 
-        private void FaceTarget(float deltaTime)
+        private void Face(Vector3 direction, float deltaTime)
         {
-            var direction = target.position - transform.position;
-            direction.y = 0f;
+            // 나는 적은 몸을 숙여 총구가 플레이어를 향하게 한다.
+            if (!Footprint.Airborne) direction = Horizontal(direction);
             if (direction.sqrMagnitude < 0.01f) return;
             transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(direction),
                 1f - Mathf.Exp(-TurnSpeed * deltaTime));
         }
 
-        private static float HorizontalDistance(Vector3 a, Vector3 b)
-        {
-            a.y = b.y = 0f;
-            return Vector3.Distance(a, b);
-        }
+        private static Vector3 Horizontal(Vector3 value) => new Vector3(value.x, 0f, value.z);
     }
 }

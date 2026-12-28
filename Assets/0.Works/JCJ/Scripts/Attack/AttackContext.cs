@@ -9,6 +9,7 @@ namespace JCJ
         public readonly float Damage;
         public readonly Transform TargetPoint;
         public readonly IDamageable Target;
+        private readonly IDamageable cover;
         public readonly ProjectileLauncher Projectiles;
         public readonly Action<Enemy, Vector3> Summon;
         public readonly EnemyHealth Health;
@@ -20,10 +21,14 @@ namespace JCJ
             Damage = damage;
             TargetPoint = context.TargetPoint;
             Target = context.Target;
+            cover = context.Cover;
             Projectiles = context.Projectiles;
             Summon = context.Summon;
             Health = health;
             View = view;
         }
+
+        /// <summary>근접 공격이 닿는 대상. 엄폐물이 서 있으면 엄폐물, 없거나 부서졌으면 플레이어.</summary>
+        public IDamageable MeleeTarget => cover != null && cover.IsAlive ? cover : Target;
     }
 }
