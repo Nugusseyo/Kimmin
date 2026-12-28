@@ -85,7 +85,7 @@ namespace JJM.Shop
             if (Page == ShopPage.Items && reroll)
             {
                 reroll.interactable = run.CanRoll;
-                rollLabel.text = $"리롤  {run.Price:N0}";
+                rollLabel.text = run.CanRoll ? $"{run.Price:N0} G" : $"<color=#FFB4A2>{run.Price:N0} G</color>";
             }
             for (int i = 0; i < rows.Length; i++)
             {
