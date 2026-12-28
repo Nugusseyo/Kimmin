@@ -50,8 +50,7 @@ const stage = `<defs><pattern id="ht" width="16" height="16" patternUnits="userS
 
 const grad = (id, a, b, x2 = 1, y2 = 1) => `<linearGradient id="${id}" x1="0" y1="0" x2="${x2}" y2="${y2}"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`;
 const arts = {
-  title_bg: [1920, 1080, `${grad('b', '#e8107f', '#ff6a26')}<path d="M0 0H1920V1080H0Z" fill="url(#b)"/><path d="M700 1080L1240 0H1600L1500 1080Z" fill="#ff8a2e" opacity=".35"/>`],
-  title_beam: [700, 1500, `${grad('bm', '#ffc928', '#ff9d1a', 0, 1)}<path d="M330 0H370L700 1500H0Z" fill="url(#bm)"/>`],
+  title_beam: [700, 1500, `${grad('bm', '#ffffff', '#ffe6d0', 0, 1)}<path d="M330 0H370L700 1500H0Z" fill="url(#bm)"/>`],
   title_doodles: [1920, 1080, doodles],
   title_hill: [1920, 1080, hill],
   title_stage: [800, 760, stage],
@@ -66,7 +65,7 @@ const browser = ['C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Pr
 if (!browser) throw new Error('크롬이나 엣지를 찾지 못했습니다.');
 const tmp = mkdtempSync(join(tmpdir(), 'title-'));
 for (const [name, [w, h, svg]] of Object.entries(arts)) {
-  const html = join(tmp, `${name}.html`), scale = w >= 1920 ? (name === 'title_bg' || name === 'title_cover' ? 1 : 2) : 2;
+  const html = join(tmp, `${name}.html`), scale = w >= 1920 ? (name === 'title_cover' ? 1 : 2) : 2;
   writeFileSync(html, `<!doctype html><meta charset="utf-8"><style>body{margin:0}svg{display:block}</style><svg width="${w}" height="${h}">${svg}</svg>`);
   execFileSync(browser, ['--headless', '--disable-gpu', '--hide-scrollbars', `--user-data-dir=${join(tmp, 'profile')}`, '--default-background-color=00000000', `--force-device-scale-factor=${scale}`, `--window-size=${w},${h}`, `--screenshot=${join(out, `${name}.png`)}`, pathToFileURL(html).href], { stdio: 'ignore' });
 }

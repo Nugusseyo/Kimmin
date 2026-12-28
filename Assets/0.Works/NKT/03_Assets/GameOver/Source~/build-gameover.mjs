@@ -10,8 +10,7 @@ const here = dirname(fileURLToPath(import.meta.url)), out = join(here, '..');
 const head = pathToFileURL(join(here, '../../UI/Sprites/head_player.png')).href;
 // [너비, 높이, 배율, 그림]
 const arts = {
-  over_bg: [1920, 1080, 1, `<linearGradient id="b" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#e8107f"/><stop offset="1" stop-color="#ff6a26"/></linearGradient><path d="M0 0H1920V1080H0Z" fill="url(#b)"/>`],
-  over_rays: [2048, 2048, 1, Array.from({ length: 10 }, (_, i) => `<path transform="translate(1024 1024) rotate(${i * 36})" d="M0 0L-145 -1448H145Z" fill="#ffb51c"/>`).join('')],
+  over_rays: [2048, 2048, 1, Array.from({ length: 10 }, (_, i) => `<path transform="translate(1024 1024) rotate(${i * 36})" d="M0 0L-145 -1448H145Z" fill="#ffffff"/>`).join('')],
   over_band: [3000, 520, 1, `<path d="M0 100L3000 8V520H0Z" fill="${INK}"/><path d="M0 296L3000 204" stroke="#ffb51c" stroke-width="8"/>`],
   over_badge: [330, 110, 2, `<path d="M22 8H316L300 88H8Z" fill="${INK}" transform="translate(-5 11)"/><path d="M22 8H316L300 88H8Z" fill="#35dcf0"/>`],
   // 눈만 X로 덮은 임시 얼굴. 모델이 나오면 바꾼다
