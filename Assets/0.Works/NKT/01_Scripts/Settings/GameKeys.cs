@@ -7,28 +7,16 @@ namespace Kimmin.Settings
 {
     /// <summary>
     /// 바꿀 수 있는 조작키 모음. 세팅 화면이 열려 있는 동안에는 눌리지 않은 것으로 처리된다.
-    /// 예) if (GameKeys.Reload.WasPressed) ...   if (GameKeys.Fire.IsHeld) ...
+    /// 예) if (GameKeys.Swap.WasPressed) ...   if (GameKeys.Fire.IsHeld) ...
     /// </summary>
     public static class GameKeys
     {
         public static readonly GameKey Fire = new("fire", "발사", "<Mouse>/leftButton");
         public static readonly GameKey Aim = new("aim", "조준", "<Mouse>/rightButton");
-        public static readonly GameKey Reload = new("reload", "재장전", "<Keyboard>/r");
-        public static readonly GameKey[] Weapons =
-        {
-            new("weapon1", "무기 1", "<Keyboard>/1"),
-            new("weapon2", "무기 2", "<Keyboard>/2"),
-            new("weapon3", "무기 3", "<Keyboard>/3"),
-            new("weapon4", "무기 4", "<Keyboard>/4"),
-            new("weapon5", "무기 5", "<Keyboard>/5"),
-            new("weapon6", "무기 6", "<Keyboard>/6"),
-        };
+        public static readonly GameKey Swap = new("swap", "무기 교체", "<Keyboard>/q");
 
         /// <summary>세팅 화면에 나오는 순서. 키를 새로 만들면 여기에도 넣는다.</summary>
-        public static readonly IReadOnlyList<GameKey> All = new[]
-        {
-            Fire, Aim, Reload, Weapons[0], Weapons[1], Weapons[2], Weapons[3], Weapons[4], Weapons[5],
-        };
+        public static readonly IReadOnlyList<GameKey> All = new[] { Fire, Aim, Swap };
 
         /// <summary>어느 키든 바뀌면 불린다.</summary>
         public static event Action Changed;

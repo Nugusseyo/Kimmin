@@ -7,34 +7,31 @@ namespace Kimmin.UI
 {
     /// <summary>
     /// 전투 로직이 붙기 전까지 HUD를 눌러 보는 용도. 실제 게임 연결 후 이 컴포넌트는 지운다.
-    /// 무기, 발사, 재장전은 세팅의 키 설정을 따른다. H 플레이어 피격, B 바리케이드 피격, F 사료 획득, G 무기 획득
+    /// 발사와 무기 교체는 세팅의 키 설정을 따른다. H 플레이어 피격, B 바리케이드 피격, F 사료 획득
     /// </summary>
     public class CombatHudDemo : MonoBehaviour
     {
         [Serializable]
         public struct Ammo
         {
-            public int magazine;
-            public int size;
-            public int reserve;
+            public int left;
+            public int max;
         }
 
         [SerializeField] private CombatHud hud;
-        [SerializeField] private Ammo[] ammo;
-        [SerializeField] private int ownedAtStart = 4;
-        [SerializeField] private int startWeapon = 3;
+        [SerializeField, Tooltip("무기 번호 순서")] private Ammo[] ammo;
+        [SerializeField, Tooltip("든 무기, 바꿔 들 무기, 대기 순서")] private int[] order = { 0, 1, 2, 3, 4 };
 
         private float health = 84f, baseHealth = 74f, timeLeft = 42f;
         private int feed = 1240, wave = 7;
 
         private void Start()
         {
-            for (int i = 0; i < hud.WeaponCount; i++) hud.SetWeaponOwned(i, i < ownedAtStart);
             hud.SetHealth(health, 100f);
             hud.SetBaseHealth(baseHealth, 100f);
             ShowWave();
             hud.SetFeed(feed);
-            Select(startWeapon);
+            ShowWeapons();
         }
 
         private void Update()
@@ -50,9 +47,7 @@ namespace Kimmin.UI
             }
             hud.SetTimeLeft(timeLeft);
 
-            for (int i = 0; i < hud.WeaponCount; i++)
-                if (GameKeys.Weapons[i].WasPressed) Select(i);
-            if (GameKeys.Reload.WasPressed) Reload();
+            if (GameKeys.Swap.WasPressed) Swap();
             if (GameKeys.Fire.WasPressed) Fire();
 
             Keyboard keys = Keyboard.current;
@@ -61,42 +56,30 @@ namespace Kimmin.UI
                 if (keys.hKey.wasPressedThisFrame) hud.SetHealth(health = health > 0f ? health - 12f : 100f, 100f);
                 if (keys.bKey.wasPressedThisFrame) hud.SetBaseHealth(baseHealth = baseHealth > 0f ? baseHealth - 6f : 100f, 100f);
                 if (keys.fKey.wasPressedThisFrame) hud.SetFeed(feed += 50);
-                if (keys.gKey.wasPressedThisFrame) UnlockNext();
             }
         }
 
-        public void Select(int index)
+        public void Swap()
         {
-            if (hud.SelectWeapon(index)) ShowAmmo();
+            (order[0], order[1]) = (order[1], order[0]);
+            ShowWeapons();
         }
 
+        /// <summary>다 쓴 무기는 탄약을 채워 맨 뒤로 보내고 첫 번째 대기 무기를 든다.</summary>
         public void Fire()
         {
-            int i = hud.SelectedWeapon;
-            if (i < 0 || ammo[i].magazine <= 0) return;
-            ammo[i].magazine--;
+            int weapon = order[0];
             hud.PlayFire();
-            ShowAmmo();
-        }
-
-        public void Reload()
-        {
-            int i = hud.SelectedWeapon;
-            if (i < 0) return;
-            int take = Mathf.Min(ammo[i].size - ammo[i].magazine, ammo[i].reserve);
-            ammo[i].magazine += take;
-            ammo[i].reserve -= take;
-            ShowAmmo();
-        }
-
-        public void UnlockNext()
-        {
-            for (int i = 0; i < hud.WeaponCount; i++)
+            if (--ammo[weapon].left > 0)
             {
-                if (hud.IsWeaponOwned(i)) continue;
-                hud.SetWeaponOwned(i, true);
+                ShowAmmo();
                 return;
             }
+            ammo[weapon].left = ammo[weapon].max;
+            order[0] = order[2];
+            for (int i = 2; i < order.Length - 1; i++) order[i] = order[i + 1];
+            order[^1] = weapon;
+            ShowWeapons();
         }
 
         private void ShowWave()
@@ -105,10 +88,16 @@ namespace Kimmin.UI
             hud.SetBossProgress(((wave - 1) % 10 + 1) / 10f); // 10웨이브마다 보스라고 가정
         }
 
+        private void ShowWeapons()
+        {
+            hud.SetWeapons(order);
+            ShowAmmo();
+        }
+
         private void ShowAmmo()
         {
-            Ammo a = ammo[hud.SelectedWeapon];
-            hud.SetAmmo(a.magazine, a.size, a.reserve);
+            Ammo main = ammo[order[0]];
+            hud.SetAmmo(main.left, main.max, ammo[order[1]].left);
         }
     }
 }

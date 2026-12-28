@@ -85,6 +85,12 @@ const cross = {
 };
 for (const k of Object.keys(cross)) add(`cross_${k}`, 140, 140, `<g transform="translate(70 70)">${cross[k]}${k === 'cat' ? '' : `<circle r="4" fill="${k === 'bee' ? RED : WHITE}" ${line(3)}/>`}</g>`);
 
+// ---- 무기 회전판 ----
+add('wheel_disc', 484, 484, `<circle cx="242" cy="242" r="240" fill="${INK}"/>`);
+add('wheel_ring', 400, 400, `<circle cx="200" cy="200" r="186" fill="none" stroke="#4b4a55" stroke-width="9" stroke-linecap="round" pathLength="720" stroke-dasharray="5 19"/>`);
+add('plate_wheel', 400, 140, `<path d="${shape([[6, 6], [396, 12], [396, 134], [32, 128]])}" fill="${INK}"/>`);
+add('icon_swap', 60, 56, `<g transform="translate(30 27)" fill="none" stroke="${WHITE}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M-22 -9H18M8 -20L20 -9L8 2"/><path d="M22 11H-18M-8 0L-20 11L-8 22"/></g>`);
+
 // ---- 세팅 화면 ----
 add('set_plate', 1200, 770, `<path d="${shape([[30, 22], [1184, 16], [1162, 748], [12, 744]], 1.6)}" fill="${INK}"/>`);
 for (const c of ['pink', 'cyan', 'yellow']) add('slab_' + c, 860, 1130, `<linearGradient id="sl${c}" x1="0" y1="0" x2=".5" y2="1"><stop offset="0" stop-color="${GRAD[c][0]}"/><stop offset="1" stop-color="${GRAD[c][1]}"/></linearGradient><path d="M262 0H860V1130H16Z" fill="url(#sl${c})"/>`);
