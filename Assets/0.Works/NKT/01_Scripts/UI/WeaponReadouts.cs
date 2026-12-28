@@ -1,6 +1,6 @@
 namespace Kimmin.UI
 {
-    /// <summary>눌러서 모았다가 쏘는 무기(벌 스나이퍼). 무기 스크립트에 붙이면 조준점 테두리가 차오른다.</summary>
+    /// <summary>눌러서 모았다가 쏘는 무기(벌 스나이퍼). 무기 스크립트에 붙이면 확대 조준경과 차징 표시가 나온다.</summary>
     public interface IChargeWeapon
     {
         /// <summary>모은 정도(0~1). 누르지 않을 때는 0.</summary>

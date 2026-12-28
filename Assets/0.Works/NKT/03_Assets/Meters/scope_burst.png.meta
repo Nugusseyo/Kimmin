@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: 69a810a3464769644a367a770abf01b2
+guid: 65ec3a1f18483f6418df68273fadd449
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: 7582216967689467253
-    second: charge_full_0
+      213: 6439926078645395934
+    second: scope_burst_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -102,13 +102,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: charge_full_0
+      name: scope_burst_0
       rect:
         serializedVersion: 2
         x: 0
         y: 0
-        width: 280
-        height: 280
+        width: 880
+        height: 880
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -117,8 +117,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 575f119e822793960800000000000000
-      internalID: 7582216967689467253
+      spriteID: ed1ee69f5a63f5950800000000000000
+      internalID: 6439926078645395934
       vertices: []
       indices: 
       edges: []

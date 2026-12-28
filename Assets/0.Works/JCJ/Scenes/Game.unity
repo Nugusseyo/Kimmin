@@ -464,6 +464,7 @@ GameObject:
   - component: {fileID: 596903027}
   - component: {fileID: 596903026}
   - component: {fileID: 596903025}
+  - component: {fileID: 596903029}
   m_Layer: 0
   m_Name: GameLinks
   m_TagString: Untagged
@@ -542,6 +543,21 @@ Transform:
   - {fileID: 463364108}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &596903029
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 596903024}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9139466966c552b4dab7873b029ac416, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::JCJ.Integration.ScopeMarks
+  scope: {fileID: 946414472}
+  worldLayer: {fileID: 1583873836}
+  rings: {fileID: 1914162448}
 --- !u!1001 &685122198
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -2156,6 +2172,17 @@ RectTransform:
   m_CorrespondingSourceObject: {fileID: 4671748237519290411, guid: e943e0ab48fa7f0469c04e59c40da01d, type: 3}
   m_PrefabInstance: {fileID: 946414469}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &946414472 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 392446541651349876, guid: e943e0ab48fa7f0469c04e59c40da01d, type: 3}
+  m_PrefabInstance: {fileID: 946414469}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 88bf9791536c14148a09c458ded616af, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Kimmin.UI.ScopeView
 --- !u!114 &1021018976
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2593,6 +2620,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6a7377f13651b3a4cb2f5472802f9a50, type: 3}
   m_Name: 
   m_EditorClassIdentifier: JCJ.Enemy::JCJ.SurvivalDirector
+--- !u!224 &1583873836 stripped
+RectTransform:
+  m_CorrespondingSourceObject: {fileID: 5337124623120501079, guid: 11ef99b5187a81d42ac870c950bcfe74, type: 3}
+  m_PrefabInstance: {fileID: 1583873831}
+  m_PrefabAsset: {fileID: 0}
 --- !u!114 &1752132038
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2733,6 +2765,17 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: df5fa6e5c957c494192bcf80d01dcb83, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Kimmin.UI.GameOverScreen
+--- !u!114 &1914162448 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 4304685143916322589, guid: 11ef99b5187a81d42ac870c950bcfe74, type: 3}
+  m_PrefabInstance: {fileID: 1583873831}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 48c8af8c78165e64ea16fd0014e124eb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: JCJ.Enemy::JCJ.ProjectileRingGraphic
 --- !u!1001 &1944200911
 PrefabInstance:
   m_ObjectHideFlags: 0

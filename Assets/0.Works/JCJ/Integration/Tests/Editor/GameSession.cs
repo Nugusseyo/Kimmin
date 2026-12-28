@@ -36,7 +36,7 @@ namespace JCJ.Integration.Tests
             problems.Clear();
             Application.logMessageReceived += OnLog;
             EditorSceneManager.LoadSceneInPlayMode(ScenePath, new LoadSceneParameters(LoadSceneMode.Single));
-            for (var i = 0; i < 3; i++) yield return null;
+            yield return SceneReady(ScenePath);
             // 설정 기본값은 다른 창으로 가면 게임을 멈춘다. 에디터가 뒤에 있어도 시험이 흐르게 한다.
             Application.runInBackground = true;
             FindParts();
@@ -50,6 +50,15 @@ namespace JCJ.Integration.Tests
             Application.logMessageReceived -= OnLog;
             yield return new ExitPlayMode();
             Assert.IsEmpty(problems, "플레이 중에 경고나 오류가 나왔다");
+        }
+
+        // 에디터에 다른 씬이 열려 있으면 바뀌기 전의 물건을 집을 수 있으므로 다 바뀔 때까지 기다린다.
+        protected static IEnumerator SceneReady(string path)
+        {
+            var limit = Time.realtimeSinceStartup + 20f;
+            while (SceneManager.GetActiveScene().path != path && Time.realtimeSinceStartup < limit) yield return null;
+            Assert.AreEqual(path, SceneManager.GetActiveScene().path, "씬이 열리지 않았다");
+            for (var i = 0; i < 3; i++) yield return null;
         }
 
         private void OnLog(string message, string stack, LogType type)

@@ -6,25 +6,32 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const here = dirname(fileURLToPath(import.meta.url)), out = join(here, '..');
-const INK = '#121114', YELLOW = '#ffb51c', GRAY = '#5b5965', RED = '#f0263c';
-const HEX = 'M0 -45H26L52 0L26 45H-26L-52 0L-26 -45Z'; // cross_bee와 같은 자리
-const hex = (color, width, ink) => (ink ? `<path d="${HEX}" fill="none" stroke="${INK}" stroke-width="${width + ink}" stroke-linejoin="round"/>` : '')
-  + `<path d="${HEX}" fill="none" stroke="${color}" stroke-width="${width}" stroke-linejoin="round"/>`;
+const INK = '#121114', GRAY = '#5b5965', RED = '#f0263c', WHITE = '#ffffff'; // 하얀 곳은 유니티에서 색을 입힌다
 const center = (size, body) => `<g transform="translate(${size / 2} ${size / 2})">${body}</g>`;
-const dot = `<circle r="4.5" fill="${RED}" stroke="${INK}" stroke-width="3"/>`;
-const rays = [...Array(6)].map((_, i) => {
-  const a = (i + 0.5) * Math.PI / 3, at = r => `${r * Math.cos(a)} ${r * Math.sin(a)}`;
-  return `<path d="M${at(72)}L${at(86)}" stroke="${INK}" stroke-width="12" stroke-linecap="round"/><path d="M${at(72)}L${at(86)}" stroke="${YELLOW}" stroke-width="6" stroke-linecap="round"/>`;
+const twice = (d, ink, color, width) => `<path d="${d}" fill="none" stroke="${INK}" stroke-width="${ink}" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${color}" stroke-width="${width}" stroke-linecap="round"/>`;
+// 조준경
+const SCOPE = 142; // 테두리 가운데 선의 반지름
+const ring = `<circle r="${SCOPE}" fill="none" stroke="${INK}" stroke-width="24"/><circle r="${SCOPE}" fill="none" stroke="${WHITE}" stroke-width="12"/>`;
+const hairs = twice('M-112 0H-34M34 0H112M0 34V112', 7, '#f8f7f4', 3) + `<circle r="6" fill="${RED}" stroke="${INK}" stroke-width="4"/>`;
+const rays = [232, 257.3, 282.7, 308].map(angle => {
+  const a = angle * Math.PI / 180, at = r => `${r * Math.cos(a)} ${r * Math.sin(a)}`;
+  return twice(`M${at(178)}L${at(200)}`, 18, '#ffb51c', 8);
 }).join('');
+// 차징 화살표. 아래쪽일수록 넓다
+const arrow = half => `<path d="M${-half} 1L0 -19L${half} 1V19L0 -1L${-half} 19Z" fill="${WHITE}" stroke="${INK}" stroke-width="6" stroke-linejoin="round"/>`;
 // 가스 막대. 아래(6시)에서 반시계로 87.2도. 둥근 끝까지 채워지도록 가운데 선은 4.8도 안쪽에서 시작한다
 const point = degrees => `${84 * Math.sin(degrees * Math.PI / 180)} ${84 * Math.cos(degrees * Math.PI / 180)}`;
 const arc = (color, width) => `<path d="M${point(4.8)}A84 84 0 0 0 ${point(82.4)}" fill="none" stroke="${color}" stroke-width="${width}" stroke-linecap="round"/>`;
 // [너비, 높이, 배율, 그림]
 const arts = {
-  charge_track: [140, 140, 2, center(140, hex(GRAY, 8, 7) + dot)],
-  charge_fill: [140, 140, 2, center(140, hex(YELLOW, 8, 0))],
-  charge_full: [140, 140, 2, center(140, hex(YELLOW, 11, 7) + dot)],
-  charge_burst: [200, 200, 2, center(200, rays)],
+  scope_mask: [300, 300, 2, center(300, `<circle r="${SCOPE}" fill="${WHITE}"/>`)],
+  scope_ring: [320, 320, 2, center(320, ring)],
+  scope_hairs: [240, 240, 2, center(240, hairs)],
+  scope_burst: [440, 440, 2, center(440, rays)],
+  charge_arrow_0: [140, 50, 2, `<g transform="translate(70 25)">${arrow(59)}</g>`],
+  charge_arrow_1: [140, 50, 2, `<g transform="translate(70 25)">${arrow(48)}</g>`],
+  charge_arrow_2: [140, 50, 2, `<g transform="translate(70 25)">${arrow(37)}</g>`],
+  charge_arrow_3: [140, 50, 2, `<g transform="translate(70 25)">${arrow(26)}</g>`],
   gas_track: [200, 200, 2, center(200, arc(INK, 23) + arc(GRAY, 14))],
   gas_fill: [200, 200, 2, center(200, arc('#ffffff', 14))], // 색은 유니티에서 입힌다
 };
