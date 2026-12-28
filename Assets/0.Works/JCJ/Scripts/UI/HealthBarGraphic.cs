@@ -10,6 +10,9 @@ namespace JCJ
         [SerializeField] internal Color trailColor = new Color(1f, 0.95f, 0.8f);
         [SerializeField] internal Color backgroundColor = new Color(0.05f, 0.04f, 0.06f, 0.75f);
         [SerializeField, Min(0)] internal float border = 2f;
+        [Tooltip("테두리 바깥에 한 번 더 두르는 색. 투명하면 그리지 않는다")]
+        [SerializeField] internal Color frameColor = Color.clear;
+        [SerializeField, Min(0)] private float frame = 3f;
         [Tooltip("위쪽을 오른쪽으로 기울이는 정도(픽셀)")]
         [SerializeField] internal float skew;
         [SerializeField, Min(0)] private float trailDelay = 0.25f;
@@ -46,6 +49,8 @@ namespace JCJ
         {
             vh.Clear();
             var half = size * 0.5f;
+            var outer = border + frame;
+            if (frameColor.a > 0f) AddQuad(vh, -half.x - outer, half.x + outer, half.y + outer, frameColor);
             AddQuad(vh, -half.x - border, half.x + border, half.y + border, backgroundColor);
             AddQuad(vh, -half.x, -half.x + size.x * trail, half.y, trailColor);
             AddQuad(vh, -half.x, -half.x + size.x * ratio, half.y, color);

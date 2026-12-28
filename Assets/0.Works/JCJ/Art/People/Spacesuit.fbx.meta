@@ -3,32 +3,7 @@ guid: 4b8a7af26619f5743b6444ac241b7d8a
 ModelImporter:
   serializedVersion: 24600
   internalIDToNameTable: []
-  externalObjects:
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
-      name: Grey
-    second: {fileID: 2100000, guid: 54d56561177848b41999d04d0c7389ba, type: 2}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
-      name: SciFi_Light
-    second: {fileID: 2100000, guid: 9649ed53a7da6a14a976ea127ad05ab8, type: 2}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
-      name: SciFi_Light_Accent
-    second: {fileID: 2100000, guid: 55dcc095d6c814949b21deed017c08fe, type: 2}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
-      name: SciFi_Main
-    second: {fileID: 2100000, guid: ae4472859a3035f4eba1680ae44d88ad, type: 2}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
-      name: SciFi_MainDark
-    second: {fileID: 2100000, guid: 1bf0072d6035f384a888007f45d646a8, type: 2}
+  externalObjects: {}
   materials:
     materialImportMode: 2
     materialName: 0

@@ -5,7 +5,7 @@ namespace JCJ.Testing
     /// <summary>플레이어 담당 작업이 합쳐지기 전까지 쓰는 임시 체력.</summary>
     public sealed class TestPlayer : MonoBehaviour, IDamageable
     {
-        [SerializeField, Min(1)] private float maxHealth = 500f;
+        [SerializeField, Min(1)] private float maxHealth = 100f;
 
         public float Health { get; private set; }
         public bool Invincible { get; set; }

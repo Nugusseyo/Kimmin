@@ -3,47 +3,7 @@ guid: 4a3aeb551108afb4d8916fb37111d470
 ModelImporter:
   serializedVersion: 24600
   internalIDToNameTable: []
-  externalObjects:
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
-      name: Beige
-    second: {fileID: 2100000, guid: 7f1940aaef1ae854685276aaec306271, type: 2}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
-      name: Brown
-    second: {fileID: 2100000, guid: ca120d90618990f4a91e2867b8bc2cae, type: 2}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
-      name: Brown2
-    second: {fileID: 2100000, guid: a707006a9db1f2d438bfb93900bbab65, type: 2}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
-      name: Eye
-    second: {fileID: 2100000, guid: 17c0e25967354c34b91e5d9706a69d58, type: 2}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
-      name: Eyebrows
-    second: {fileID: 2100000, guid: 690c811e930cc6349a4d962f8fdae499, type: 2}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
-      name: LightBlue
-    second: {fileID: 2100000, guid: 0cc807b6da12c9f4fb10638f886ccfb5, type: 2}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
-      name: Red
-    second: {fileID: 2100000, guid: 95302505db1df0a45909690b41af972d, type: 2}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
-      name: Skin
-    second: {fileID: 2100000, guid: 400bc8e598c071843b9381aba81ff3bd, type: 2}
+  externalObjects: {}
   materials:
     materialImportMode: 2
     materialName: 0

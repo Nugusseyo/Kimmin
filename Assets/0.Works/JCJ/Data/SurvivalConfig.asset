@@ -15,59 +15,71 @@ MonoBehaviour:
   <Duration>k__BackingField: 300
   <BossTime>k__BackingField: 240
   <BossPrefab>k__BackingField: {fileID: 7604553672625277621, guid: a81fa2829e88224448285ee0e4a034fb, type: 3}
+  <HealthScale>k__BackingField: 1
+  <DamageScale>k__BackingField: 0.2
   phases:
   - startTime: 0
-    spawnInterval: 2
+    openingCount: 2
+    spawnInterval: 2.4
     healthMultiplier: 1
     damageMultiplier: 1
+    eliteChance: 0
     entries:
     - prefab: {fileID: 3609943998270256391, guid: 5461ff762a36f23469cf4cfc7c8ded75, type: 3}
-      weight: 0.5
+      weight: 1
     - prefab: {fileID: 3609943998270256391, guid: cbe97f8f96267524ebd2bc11f4b077c2, type: 3}
-      weight: 0.5
+      weight: 1
   - startTime: 45
-    spawnInterval: 1.8
+    openingCount: 2
+    spawnInterval: 2.3
+    healthMultiplier: 1
+    damageMultiplier: 1
+    eliteChance: 0.04
+    entries:
+    - prefab: {fileID: 3609943998270256391, guid: 5461ff762a36f23469cf4cfc7c8ded75, type: 3}
+      weight: 1.5
+    - prefab: {fileID: 3609943998270256391, guid: cbe97f8f96267524ebd2bc11f4b077c2, type: 3}
+      weight: 1.5
+    - prefab: {fileID: 7006861551105780936, guid: 799669af8c3cc6d4ab866c4161f98a7d, type: 3}
+      weight: 1.5
+  - startTime: 90
+    openingCount: 3
+    spawnInterval: 2.1
     healthMultiplier: 1.1
     damageMultiplier: 1.1
+    eliteChance: 0.07
     entries:
     - prefab: {fileID: 3609943998270256391, guid: 5461ff762a36f23469cf4cfc7c8ded75, type: 3}
       weight: 1.5
     - prefab: {fileID: 3609943998270256391, guid: cbe97f8f96267524ebd2bc11f4b077c2, type: 3}
       weight: 1.5
     - prefab: {fileID: 7006861551105780936, guid: 799669af8c3cc6d4ab866c4161f98a7d, type: 3}
-      weight: 2
-  - startTime: 90
-    spawnInterval: 1.6
+      weight: 1.5
+    - prefab: {fileID: 6953705456341759278, guid: 78e7b3250d5c9a042a8ee927e684872e, type: 3}
+      weight: 1.5
+  - startTime: 150
+    openingCount: 3
+    spawnInterval: 2.1
     healthMultiplier: 1.2
     damageMultiplier: 1.2
+    eliteChance: 0.1
     entries:
     - prefab: {fileID: 3609943998270256391, guid: 5461ff762a36f23469cf4cfc7c8ded75, type: 3}
       weight: 1.5
     - prefab: {fileID: 3609943998270256391, guid: cbe97f8f96267524ebd2bc11f4b077c2, type: 3}
       weight: 1.5
     - prefab: {fileID: 7006861551105780936, guid: 799669af8c3cc6d4ab866c4161f98a7d, type: 3}
-      weight: 2
-    - prefab: {fileID: 6953705456341759278, guid: 78e7b3250d5c9a042a8ee927e684872e, type: 3}
-      weight: 2
-  - startTime: 150
-    spawnInterval: 1.5
-    healthMultiplier: 1.35
-    damageMultiplier: 1.35
-    entries:
-    - prefab: {fileID: 3609943998270256391, guid: 5461ff762a36f23469cf4cfc7c8ded75, type: 3}
       weight: 1.5
-    - prefab: {fileID: 3609943998270256391, guid: cbe97f8f96267524ebd2bc11f4b077c2, type: 3}
-      weight: 1.5
-    - prefab: {fileID: 7006861551105780936, guid: 799669af8c3cc6d4ab866c4161f98a7d, type: 3}
-      weight: 2
     - prefab: {fileID: 6953705456341759278, guid: 78e7b3250d5c9a042a8ee927e684872e, type: 3}
-      weight: 2
+      weight: 1.5
     - prefab: {fileID: 106356875231688744, guid: d290fdbacc7f98949bdf7fedf5a31daf, type: 3}
-      weight: 1
+      weight: 0.6
   - startTime: 240
-    spawnInterval: 3
-    healthMultiplier: 1.5
-    damageMultiplier: 1.5
+    openingCount: 0
+    spawnInterval: 3.2
+    healthMultiplier: 1.3
+    damageMultiplier: 1.3
+    eliteChance: 0.08
     entries:
     - prefab: {fileID: 3609943998270256391, guid: 5461ff762a36f23469cf4cfc7c8ded75, type: 3}
       weight: 1.5

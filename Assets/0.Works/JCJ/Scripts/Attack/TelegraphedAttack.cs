@@ -1,6 +1,6 @@
 namespace JCJ
 {
-    /// <summary>대기 → 예고 → 타격을 반복하는 일반 적 공격.</summary>
+    /// <summary>예고 → 타격 → 대기를 반복하는 일반 적 공격.</summary>
     public abstract class TelegraphedAttack : EnemyAttack
     {
         private float timer;
@@ -18,7 +18,7 @@ namespace JCJ
         public override void Tick(float deltaTime)
         {
             timer -= deltaTime;
-            if (telegraphing && Context.View && timer <= Context.View.AttackLead) Swing();
+            if (telegraphing) SwingInTime();
             if (timer > 0f) return;
 
             if (!telegraphing)
@@ -27,38 +27,40 @@ namespace JCJ
                 return;
             }
 
-            SetTelegraph(false);
+            EndTelegraph();
             timer = Context.Data.AttackInterval;
             Strike();
         }
 
         public override void Cancel()
         {
-            SetTelegraph(false);
+            EndTelegraph();
             Context = default;
         }
 
         protected abstract void Strike();
 
         // 타격 시점은 그대로 두고 애니메이션만 먼저 시작해 맞는 순간을 맞춘다.
-        private void Swing()
+        private void SwingInTime()
         {
-            if (swung) return;
+            if (swung || !Context.View || timer > Context.View.AttackLead) return;
             swung = true;
             Context.View.PlayAttack();
         }
 
         private void StartTelegraph()
         {
+            telegraphing = true;
             swung = false;
             timer = Context.Data.TelegraphTime;
-            SetTelegraph(true);
+            if (Context.View) Context.View.BeginTelegraph(timer);
         }
 
-        private void SetTelegraph(bool value)
+        private void EndTelegraph()
         {
-            telegraphing = value;
-            if (Context.View) Context.View.SetTelegraph(value);
+            if (!telegraphing) return;
+            telegraphing = false;
+            if (Context.View) Context.View.EndTelegraph();
         }
     }
 }
