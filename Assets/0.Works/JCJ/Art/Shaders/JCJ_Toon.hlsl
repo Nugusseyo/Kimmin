@@ -10,6 +10,7 @@ CBUFFER_START(UnityPerMaterial)
     half4 _BaseColor;
     half4 _ShadeColor;
     half4 _Overlay;
+    half4 _Edge;
     half4 _OutlineColor;
     half _RimStrength;
     float _PaletteRow;
@@ -90,7 +91,8 @@ half4 ToonFragment(ToonVaryings input) : SV_Target
     half rim = smoothstep(0.62, 0.7, 1.0 - saturate(dot(normalWS, viewWS))) * saturate(facing + 0.4) * _RimStrength;
 
     half3 ambient = SampleSH(half3(0.0, 1.0, 0.0)) * 0.45;
-    half3 light3 = light.color * light.distanceAttenuation * 0.82;
+    // Forward+에서는 거리 감쇠 값이 채워지지 않아, PropertyBlock으로 물들인 적이 통째로 어두워진다. 해는 줄어들지 않으므로 뺀다.
+    half3 light3 = light.color * 0.82;
     // 그늘은 색을 조금 더 진하게 해 살색이 회색으로 죽지 않게 한다.
     half3 shade = pow(albedo, 1.3) * _ShadeColor.rgb;
     half3 color = albedo * ambient + light3 * lerp(shade, albedo, lit);
@@ -126,6 +128,8 @@ OutlineVaryings OutlineVertex(ToonAttributes input)
     // 해상도가 달라도 1080p에서 본 굵기와 같게 한다.
     float unit = _ScreenParams.y / 1080.0;
     float pixels = clamp(_OutlineWidth * pixelsPerMeter, 1.1 * unit, _OutlineMaxPixels * unit);
+    // 정예와 공격 예고는 외곽선을 더 굵게 칠한다. 멀어서 작게 보일 때는 몸을 덮지 않을 만큼만 굵어진다.
+    pixels += _Edge.a * clamp(0.05 * pixelsPerMeter, 1.5 * unit, 4.0 * unit);
     positionCS.xy += normalCS * pixels * 2.0 / _ScreenParams.xy * positionCS.w;
     output.positionCS = positionCS;
     output.fogFactor = ComputeFogFactor(positionCS.z);
@@ -134,7 +138,7 @@ OutlineVaryings OutlineVertex(ToonAttributes input)
 
 half4 OutlineFragment(OutlineVaryings input) : SV_Target
 {
-    return half4(MixFog(_OutlineColor.rgb, input.fogFactor), 1.0);
+    return half4(MixFog(lerp(_OutlineColor.rgb, _Edge.rgb, _Edge.a), input.fogFactor), 1.0);
 }
 
 struct DepthVaryings

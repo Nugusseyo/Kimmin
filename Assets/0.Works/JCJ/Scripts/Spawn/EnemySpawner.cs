@@ -26,13 +26,15 @@ namespace JCJ
         [SerializeField, Min(0.5f)] private float slotSpacing = 1.6f;
         [Tooltip("동시에 공격할 수 있는 근접 적의 수. 줄이 긴 원거리 적에는 영향이 없다")]
         [SerializeField, Min(1)] private int meleeSlots = 5;
+        [SerializeField] internal EliteStats elite = new EliteStats { health = 3f, damage = 1.5f, gold = 4f, scale = 1.3f };
+        [Tooltip("동시에 살아 있을 수 있는 정예의 수. 가득 차면 보통 적으로 나온다")]
+        [SerializeField, Min(0)] internal int maxElites = 2;
 
         private PrefabPool<Enemy> enemies;
         private ProjectileLauncher projectiles;
         private EnemyContext context;
         private Action<Enemy> release;
-        private float healthMultiplier = 1f;
-        private float damageMultiplier = 1f;
+        private float eliteChance;
         private int lastPoint;
 
         public int AliveCount => enemies?.ActiveCount ?? 0;
@@ -40,6 +42,11 @@ namespace JCJ
         public bool IsTargetAlive => context.HasTarget;
         /// <summary>활성 적 목록(사망 연출 중 포함). 자동 조준 무기는 IsAlive를 함께 확인한다.</summary>
         public Dictionary<Enemy, UnityEngine.Pool.ObjectPool<Enemy>>.KeyCollection ActiveEnemies => enemies.Active;
+        /// <summary>날아오는 투사체 목록. 화면의 위험 표시가 쓴다.</summary>
+        public Dictionary<EnemyProjectile, UnityEngine.Pool.ObjectPool<EnemyProjectile>>.KeyCollection ActiveProjectiles =>
+            projectiles.Active;
+        /// <summary>지금 웨이브의 적에 곱하는 배율.</summary>
+        public EnemyPower Difficulty { get; private set; } = EnemyPower.Normal;
         /// <summary>보스가 떨어질 위치.</summary>
         public Vector3 BossPoint => spawnPoints[spawnPoints.Length / 2].position;
 
@@ -63,7 +70,7 @@ namespace JCJ
             center.y = 0f;
             context = new EnemyContext(targetPoint, target,
                 new AttackSlots(center, transform.forward, arcDegrees, slotSpacing, meleeSlots), new EnemyCrowd(),
-                projectiles, Summon, shelter);
+                projectiles, (prefab, position) => SpawnAt(prefab, position), shelter);
         }
 
         private void OnDestroy()
@@ -78,11 +85,11 @@ namespace JCJ
             if (prefab) enemies.Prewarm(prefab, count);
         }
 
-        /// <summary>이후에 나오는 일반 적과 보스의 졸개에 적용할 배율.</summary>
-        public void SetDifficulty(float health, float damage)
+        /// <summary>이후에 나오는 일반 적과 보스의 졸개에 적용할 배율. 졸개는 정예가 되지 않는다.</summary>
+        public void SetDifficulty(in EnemyPower enemyPower, float chanceOfElite = 0f)
         {
-            healthMultiplier = health;
-            damageMultiplier = damage;
+            Difficulty = enemyPower;
+            eliteChance = chanceOfElite;
         }
 
         /// <summary>무작위 스폰 지점에 생성한다. 최대 수를 넘으면 null.</summary>
@@ -94,15 +101,19 @@ namespace JCJ
             lastPoint %= spawnPoints.Length;
             var scatter = Random.insideUnitCircle * Scatter;
             return SpawnAt(prefab, spawnPoints[lastPoint].position + new Vector3(scatter.x, 0f, scatter.y),
-                healthMultiplier, damageMultiplier);
+                Random.value < eliteChance && CountElites() < maxElites
+                    ? Difficulty.AsElite(elite)
+                    : Difficulty);
         }
 
-        /// <summary>정해진 위치에 최대 수와 관계없이 생성한다.</summary>
-        public Enemy SpawnAt(Enemy prefab, Vector3 position, float health = 1f, float damage = 1f)
+        /// <summary>정해진 위치에 최대 수와 관계없이, 지금 웨이브의 난이도로 생성한다.</summary>
+        public Enemy SpawnAt(Enemy prefab, Vector3 position) => SpawnAt(prefab, position, Difficulty);
+
+        public Enemy SpawnAt(Enemy prefab, Vector3 position, in EnemyPower enemyPower)
         {
             if (!prefab || context.Target == null) return null;
             var enemy = enemies.Get(prefab, position, Quaternion.LookRotation(-transform.forward));
-            enemy.Spawn(context, health, damage);
+            enemy.Spawn(context, enemyPower);
             enemy.Finished += release;
             EnemyEvents.RaiseSpawned(new EnemySpawnedInfo(enemy, position));
             return enemy;
@@ -122,7 +133,12 @@ namespace JCJ
             projectiles?.ReleaseAll();
         }
 
-        private void Summon(Enemy prefab, Vector3 position) =>
-            SpawnAt(prefab, position, healthMultiplier, damageMultiplier);
+        private int CountElites()
+        {
+            var count = 0;
+            foreach (var enemy in enemies.Active)
+                if (enemy.IsElite && enemy.IsAlive) count++;
+            return count;
+        }
     }
 }

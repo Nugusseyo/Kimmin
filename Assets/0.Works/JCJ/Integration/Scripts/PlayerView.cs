@@ -27,7 +27,7 @@ namespace JCJ.Integration
 
         [Header("게임")]
         [SerializeField] private PlayerControls controls;
-        [SerializeField] private DefenseHealth health;
+        [SerializeField] private PlayerHealth health;
         [SerializeField] private SurvivalDirector director;
         [SerializeField] private Transform weaponHolder;
 
@@ -52,14 +52,14 @@ namespace JCJ.Integration
         private void OnEnable()
         {
             if (controls) controls.Fired += OnFired;
-            if (health) health.Damaged += OnDamaged;
+            if (health) health.Changed += OnDamaged;
             if (director) director.Cleared += Cheer;
         }
 
         private void OnDisable()
         {
             if (controls) controls.Fired -= OnFired;
-            if (health) health.Damaged -= OnDamaged;
+            if (health) health.Changed -= OnDamaged;
             if (director) director.Cleared -= Cheer;
         }
 

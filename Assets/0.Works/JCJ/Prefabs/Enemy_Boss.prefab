@@ -153,6 +153,37 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!1 &2706932603890683006
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2876322348818741065}
+  m_Layer: 0
+  m_Name: ChargePoint
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2876322348818741065
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2706932603890683006}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 4.6, z: 3.2}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2747810289544150137}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &2779395186558032523
 GameObject:
   m_ObjectHideFlags: 0
@@ -1071,6 +1102,8 @@ GameObject:
   - component: {fileID: 1561244493867161884}
   - component: {fileID: 5530535083670683396}
   - component: {fileID: 9192482766128715301}
+  - component: {fileID: 386829694178408234}
+  - component: {fileID: 5312773724984921027}
   m_Layer: 0
   m_Name: Enemy_Boss
   m_TagString: Untagged
@@ -1096,6 +1129,7 @@ Transform:
   - {fileID: 488876198060296867}
   - {fileID: 5797039803363357251}
   - {fileID: 6024098023767310366}
+  - {fileID: 2876322348818741065}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &2981173025487943517
@@ -1178,6 +1212,9 @@ MonoBehaviour:
   visual: {fileID: 4279774519619996111}
   attackLead: 0.08
   strideSpeed: 5.8
+  hitTwist: 1.5
+  idleHop: 0
+  deathSpeed: 0.7
   stunEffect: {fileID: 1433615320594959238}
   telegraphColor: {r: 1, g: 0.15, b: 0.05, a: 1}
   outfits: []
@@ -1194,6 +1231,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: JCJ.Enemy::JCJ.BarragePattern
   telegraphColor: {r: 1, g: 0.3, b: 0.75, a: 1}
+  warning: "\uACE0\uD568 \uD0C4\uB9C9! \uB0A0\uC544\uC624\uBA74 \uC3F4\uB77C"
   projectilePrefab: {fileID: 1914815440688751406, guid: 8d0979bb7366cd24ea7991e6d56e1485, type: 3}
   muzzle: {fileID: 6423643482805047352}
   waves: 3
@@ -1202,6 +1240,9 @@ MonoBehaviour:
   waveInterval: 0.8
   projectileSpeed: 8
   damageScale: 0.5
+  heavyPrefab: {fileID: 0}
+  heavySpeed: 5
+  heavyDamageScale: 2.5
 --- !u!114 &5679318617783661498
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1215,6 +1256,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: JCJ.Enemy::JCJ.SummonPattern
   telegraphColor: {r: 1, g: 0.85, b: 0.15, a: 1}
+  warning: "\uC9C0\uC6D0 \uC694\uCCAD! \uC2DC\uC704\uB300\uAC00 \uBAB0\uB824\uC628\uB2E4"
   minionPrefab: {fileID: 3609943998270256391, guid: 5461ff762a36f23469cf4cfc7c8ded75, type: 3}
   count: 4
   spacing: 2.5
@@ -1230,11 +1272,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f3f930289906e7647a2d26ae811b7b75, type: 3}
   m_Name: 
   m_EditorClassIdentifier: JCJ.Enemy::JCJ.ChargePattern
-  telegraphColor: {r: 1, g: 0.12, b: 0.05, a: 1}
+  telegraphColor: {r: 1, g: 0.45, b: 0.05, a: 1}
+  warning: 
   weakPoints:
   - {fileID: 6129663779115188275}
   - {fileID: 7094478658542816482}
-  muzzle: {fileID: 6423643482805047352}
+  muzzle: {fileID: 2876322348818741065}
   shockwave: {fileID: 6024098023767310366}
   chargeTime: 5
   damageScale: 6
@@ -1253,7 +1296,10 @@ MonoBehaviour:
   patterns:
   - {fileID: 663148125834299371}
   - {fileID: 5679318617783661498}
+  - {fileID: 386829694178408234}
   - {fileID: 6749028042463520766}
+  enragedPatterns:
+  - {fileID: 5312773724984921027}
   restTime: 1.5
   stunTime: 3
   enrageHealthRatio: 0.5
@@ -1291,7 +1337,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 153224d81c818e04ab69502e1d3c9780, type: 3}
   m_Name: 
   m_EditorClassIdentifier: JCJ.Enemy::JCJ.GroundImpact
-  delay: 0.7
+  delay: 1
   strength: 0.85
 --- !u!114 &1561244493867161884
 MonoBehaviour:
@@ -1305,8 +1351,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 09a8c2ca919c91c48892b965a44b3c12, type: 3}
   m_Name: 
   m_EditorClassIdentifier: JCJ.Enemy::JCJ.BossEntrance
-  fallHeight: 32
-  fallRatio: 0.55
+  fallHeight: 24
+  fallRatio: 0.7
   landStrength: 1
   squash: 0.22
 --- !u!114 &5530535083670683396
@@ -1341,6 +1387,56 @@ MonoBehaviour:
   m_EditorClassIdentifier: JCJ.Enemy::JCJ.MegaphoneShout
   kind: 4
   source: {fileID: 6423643482805047352}
+--- !u!114 &386829694178408234
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9007722136854439104}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eb7dbea9470a1d34591bb375839d1317, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: JCJ.Enemy::JCJ.BarragePattern
+  telegraphColor: {r: 0.45, g: 0.3, b: 1, a: 1}
+  warning: "\uD070 \uACE0\uD568! \uC9D1\uC911\uD574\uC11C \uC3F4\uB77C"
+  projectilePrefab: {fileID: 8796898501190854331, guid: eb44b54f74510c441a72311093c60e59, type: 3}
+  muzzle: {fileID: 6423643482805047352}
+  waves: 1
+  shotsPerWave: 1
+  shotSpacing: 0
+  waveInterval: 0.8
+  projectileSpeed: 5
+  damageScale: 2.5
+  heavyPrefab: {fileID: 0}
+  heavySpeed: 5
+  heavyDamageScale: 2.5
+--- !u!114 &5312773724984921027
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9007722136854439104}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eb7dbea9470a1d34591bb375839d1317, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: JCJ.Enemy::JCJ.BarragePattern
+  telegraphColor: {r: 0.9, g: 0, b: 1, a: 1}
+  warning: "\uC9D1\uC911 \uD3EC\uD654! \uD070 \uAC83\uBD80\uD130 \uC3F4\uB77C"
+  projectilePrefab: {fileID: 1914815440688751406, guid: 8d0979bb7366cd24ea7991e6d56e1485, type: 3}
+  muzzle: {fileID: 6423643482805047352}
+  waves: 4
+  shotsPerWave: 4
+  shotSpacing: 2
+  waveInterval: 0.6
+  projectileSpeed: 8
+  damageScale: 0.5
+  heavyPrefab: {fileID: 8796898501190854331, guid: eb44b54f74510c441a72311093c60e59, type: 3}
+  heavySpeed: 5
+  heavyDamageScale: 2.5
 --- !u!1001 &6052790523124806258
 PrefabInstance:
   m_ObjectHideFlags: 0

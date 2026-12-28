@@ -318,7 +318,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9c2ce2cac4c12a944a3763a1bef509ee, type: 3}
   m_Name: 
   m_EditorClassIdentifier: JCJ.Enemy::JCJ.Testing.TestPlayer
-  maxHealth: 500
+  maxHealth: 100
 --- !u!4 &941974954
 Transform:
   m_ObjectHideFlags: 0

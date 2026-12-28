@@ -24,11 +24,41 @@ namespace JCJ.Tests
         }
 
         [Test]
+        public void BreakHealth_FollowsHealthScale()
+        {
+            var enemy = CreateEnemy();
+            var weakPoint = AddWeakPoint(enemy, breakHealth: 5f);
+            Spawn(enemy, 10f);
+            enemy.Spawn(CreateContext(), new EnemyPower(3f));
+
+            weakPoint.TakeDamage(new DamageInfo(12f));
+            Assert.IsFalse(weakPoint.IsBroken, "체력이 3배면 부수는 데 드는 피해도 3배다");
+            Assert.AreEqual(0.2f, weakPoint.BreakRatio, 0.001f);
+            weakPoint.TakeDamage(new DamageInfo(3f));
+            Assert.IsTrue(weakPoint.IsBroken);
+        }
+
+        [Test]
+        public void OpenWeakPoint_CanBeHitOnlyOnceTheBodyCan()
+        {
+            var enemy = CreateEnemy(data => data.SpawnDuration = 1f);
+            var hitbox = AddWeakPoint(enemy).GetComponent<Collider>();
+            Spawn(enemy, 10f);
+            Assert.IsFalse(hitbox.enabled, "등장하는 동안에는 약점도 맞지 않는다");
+            Advance(1.1f, enemy);
+            Assert.IsTrue(hitbox.enabled);
+
+            enemy.Spawn(CreateContext());
+            Assert.IsFalse(hitbox.enabled, "풀에서 다시 나올 때도 마찬가지다");
+        }
+
+        [Test]
         public void HiddenWeakPoint_IgnoresDamageUntilOpened()
         {
             var enemy = CreateEnemy();
             var weakPoint = AddWeakPoint(enemy, alwaysExposed: false);
             Spawn(enemy, 10f);
+            AdvanceUntil(() => enemy.State == EnemyState.Approaching, "등장이 끝남", enemy);
             Assert.IsFalse(weakPoint.GetComponent<Collider>().enabled, "닫힌 약점이 총알을 막으면 안 된다");
 
             weakPoint.TakeDamage(new DamageInfo(5f));
@@ -74,6 +104,7 @@ namespace JCJ.Tests
 
             var hits = Events.WeakPointHits;
             Assert.AreEqual(3, hits.Count);
+            Assert.AreSame(enemy, hits[0].Enemy);
             Assert.AreEqual(8f, hits[0].Damage);
             Assert.AreEqual(weakPoint.transform.position, hits[0].Position, "맞은 위치를 모르면 약점의 위치를 쓴다");
             Assert.IsFalse(hits[0].Broke);

@@ -99,6 +99,45 @@ namespace JCJ.Tests
         }
 
         [Test]
+        public void ToughShot_ShrinksWithEachHitUntilShotDown()
+        {
+            Set(prefab, "maxHealth", 30f);
+            prefab.transform.localScale = Vector3.one * 2f;
+            var projectile = Fire();
+            projectile.TakeDamage(new DamageInfo(10f));
+            Assert.IsTrue(projectile.IsAlive, "체력이 남으면 계속 날아온다");
+            Assert.AreEqual(2f / 3f, projectile.HealthRatio, 0.001f);
+            var onceHit = projectile.transform.localScale.x;
+            Assert.Less(onceHit, 2f, "맞으면 작아져 깎인 것이 보인다");
+
+            projectile.TakeDamage(new DamageInfo(10f));
+            Assert.Less(projectile.transform.localScale.x, onceHit);
+            Assert.IsEmpty(Events.ShotDown);
+            projectile.TakeDamage(new DamageInfo(10f));
+            Assert.AreEqual(1, Events.ShotDown.Count, "체력만큼 맞아야 격추된다");
+            Assert.AreEqual(2f, Events.ShotDown[0].Size, "터지는 크기는 원래 크기를 따른다");
+
+            Assert.AreSame(projectile, Fire());
+            Assert.AreEqual(1f, projectile.HealthRatio);
+            Assert.AreEqual(2f, projectile.transform.localScale.x, "다시 나올 때는 원래 크기다");
+        }
+
+        [Test]
+        public void GiantShot_FlashesWhenHitThenLooksNormal()
+        {
+            prefab = AssetDatabase.LoadAssetAtPath<EnemyProjectile>(
+                "Assets/0.Works/JCJ/Prefabs/EnemyProjectile_Giant.prefab");
+            var projectile = Fire();
+            var visual = projectile.GetComponentInChildren<Renderer>();
+            projectile.TakeDamage(new DamageInfo(1f));
+            Assert.IsTrue(projectile.IsAlive, "약한 한 발로는 격추되지 않는다");
+            Advance(Frame);
+            Assert.IsTrue(visual.HasPropertyBlock(), "맞은 순간 번쩍인다");
+            Advance(0.2f);
+            Assert.IsFalse(visual.HasPropertyBlock(), "곧 원래 색으로 돌아온다");
+        }
+
+        [Test]
         public void PlayerDownBeforeImpact_TakesNoDamage()
         {
             Fire();
@@ -134,7 +173,7 @@ namespace JCJ.Tests
 
         [Test]
         public void ShotRadius_CoversVisibleMeshAndGrowsWithDistance(
-            [Values("EnemyProjectile", "EnemyProjectile_Sonic")] string name)
+            [Values("EnemyProjectile", "EnemyProjectile_Sonic", "EnemyProjectile_Giant")] string name)
         {
             var asset = AssetDatabase.LoadAssetAtPath<GameObject>($"Assets/0.Works/JCJ/Prefabs/{name}.prefab");
             float RadiusAt(float distance)

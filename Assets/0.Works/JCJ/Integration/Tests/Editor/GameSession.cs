@@ -16,7 +16,7 @@ namespace JCJ.Integration.Tests
     /// <summary>통합 씬을 실제로 플레이하는 테스트의 공통 준비. 적은 시험마다 직접 부른다.</summary>
     public abstract class GameSession
     {
-        protected const string ScenePath = "Assets/0.Works/JCJ/Scenes/Game.unity";
+        internal const string ScenePath = "Assets/0.Works/JCJ/Scenes/Game.unity";
 
         private readonly List<string> problems = new List<string>();
         private Camera view;
@@ -26,8 +26,8 @@ namespace JCJ.Integration.Tests
         protected WeaponController Weapons { get; private set; }
         protected WeaponUpgrades Upgrades { get; private set; }
         protected ShopInstaller Shop { get; private set; }
-        protected DefenseHealth Player { get; private set; }
-        protected DefenseHealth Barricade { get; private set; }
+        protected PlayerHealth Player { get; private set; }
+        protected BarricadeHealth Barricade { get; private set; }
 
         [UnitySetUp]
         public IEnumerator EnterGame()
@@ -64,8 +64,8 @@ namespace JCJ.Integration.Tests
             Weapons = Object.FindAnyObjectByType<WeaponController>();
             Upgrades = Object.FindAnyObjectByType<WeaponUpgrades>();
             Shop = Object.FindAnyObjectByType<ShopInstaller>(FindObjectsInactive.Include);
-            Player = Weapons.GetComponent<DefenseHealth>();
-            Barricade = Array.Find(Object.FindObjectsByType<DefenseHealth>(), item => item != Player);
+            Player = Weapons.GetComponent<PlayerHealth>();
+            Barricade = Object.FindAnyObjectByType<BarricadeHealth>();
             view = Camera.main;
         }
 
@@ -80,7 +80,7 @@ namespace JCJ.Integration.Tests
             var data = Object.Instantiate(template.Data);
             Write(data, "<MoveSpeed>k__BackingField", 0f);
             Write(template, "data", data);
-            return Spawner.SpawnAt(template, position, health);
+            return Spawner.SpawnAt(template, position, new EnemyPower(health));
         }
 
         protected static void Write(Object target, string field, object value)
@@ -97,6 +97,8 @@ namespace JCJ.Integration.Tests
         {
             Aim(point);
             Weapons.Weapons[weaponNumber].Execute();
+            // 발사 동작이 있는 무기는 탄환이 조금 뒤에 나온다.
+            yield return Until(() => Object.FindAnyObjectByType<Projectile>(), 0.5f);
             yield return Until(() => !Object.FindAnyObjectByType<Projectile>(), 4f);
             yield return null;
         }

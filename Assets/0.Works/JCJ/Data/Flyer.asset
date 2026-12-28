@@ -17,6 +17,7 @@ MonoBehaviour:
   <Gold>k__BackingField: 10
   <IsBoss>k__BackingField: 0
   <MoveSpeed>k__BackingField: 5
+  <SpeedVariation>k__BackingField: 0.1
   <KnockbackResistance>k__BackingField: 0
   <HoverHeight>k__BackingField: 4
   <BobAmplitude>k__BackingField: 0.5
@@ -29,3 +30,12 @@ MonoBehaviour:
   <TelegraphTime>k__BackingField: 0.5
   <SpawnDuration>k__BackingField: 0.4
   <DeathDuration>k__BackingField: 1.1
+  <Tip>k__BackingField: "\uD558\uB298\uC5D0\uC11C \uC88C\uC6B0\uB85C \uC6C0\uC9C1\uC774\uBA70 \uC3E9\uB2C8\uB2E4. \uD5EC\uBA67\uC744 \uB178\uB9AC\uC138\uC694!"
+  <Shouts>k__BackingField:
+  - "\uACF5\uC911 \uB2E8\uC18D!"
+  - "\uAC70\uAE30 \uADC0! \uB0B4\uB824!"
+  - "\uBC1C\uD1B1 \uC555\uC218!"
+  <LastWords>k__BackingField:
+  - "\uC5F0\uB8CC\uAC00..."
+  - "\uCD94\uB77D\uD55C\uB2E4!"
+  - "\uCC29\uB959 \uC2E4\uD328..."

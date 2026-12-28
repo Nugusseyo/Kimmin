@@ -1,5 +1,4 @@
 using System;
-using Unity.Collections;
 using UnityEditor;
 using UnityEngine;
 using Object = UnityEngine.Object;
@@ -66,83 +65,102 @@ namespace JCJ.Editor
             return false;
         }
 
+        /// <summary>약점을 옆에 복제한다. 차지 중에만 열리는 약점이면 복제본도 함께 열리게 한다.</summary>
+        internal static EnemyWeakPoint Duplicate(Enemy enemy, EnemyWeakPoint source)
+        {
+            var copy = Object.Instantiate(source, source.transform.parent);
+            copy.name = source.name + " Copy";
+            copy.label = source.label + " 복사";
+            Undo.RegisterCreatedObjectUndo(copy.gameObject, "약점 복제");
+
+            var position = source.transform.position + enemy.transform.right * (source.radius * 2f);
+            if (TryPickFront(enemy, position, out var point, out var bone))
+            {
+                position = point;
+                copy.followBone = bone;
+            }
+            copy.transform.position = position;
+
+            foreach (var pattern in enemy.GetComponents<ChargePattern>())
+            {
+                if (Array.IndexOf(pattern.weakPoints, source) < 0) continue;
+                Undo.RecordObject(pattern, "약점 복제");
+                ArrayUtility.Add(ref pattern.weakPoints, copy);
+                PrefabUtility.RecordPrefabInstancePropertyModifications(pattern);
+            }
+            return copy;
+        }
+
+        /// <summary>약점을 옮기고, 옮긴 자리의 본을 따라가게 한다.</summary>
+        internal static void Move(Enemy enemy, EnemyWeakPoint weakPoint, Vector3 position)
+        {
+            Undo.RecordObjects(new Object[] { weakPoint, weakPoint.transform }, "약점 이동");
+            weakPoint.transform.position = position;
+            // 앞에 표면이 없는 곳(머리 위 등)으로 옮기면 따라가던 본을 유지한다.
+            if (TryPickFront(enemy, position, out _, out var bone)) weakPoint.followBone = bone;
+            PrefabUtility.RecordPrefabInstancePropertyModifications(weakPoint);
+        }
+
+        /// <summary>차지 패턴이 열어 주지 않아 게임에서 한 번도 맞지 않는 약점인지 검사한다.</summary>
+        internal static bool NeverOpens(Enemy enemy, EnemyWeakPoint weakPoint) => !weakPoint.alwaysExposed
+            && !Array.Exists(enemy.GetComponents<ChargePattern>(),
+                pattern => Array.IndexOf(pattern.weakPoints, weakPoint) >= 0);
+
+        private static bool TryPickFront(Enemy enemy, Vector3 position, out Vector3 point, out Transform bone)
+        {
+            var forward = enemy.transform.forward;
+            return TryPickSurface(enemy, new Ray(position + forward * ViewDistance, -forward), out point, out bone);
+        }
+
         /// <summary>콜라이더 없이 보이는 메시와 직접 교차 검사한다. 스킨 메시도 현재 자세로 검사한다.</summary>
-        /// <param name="bone">맞은 자리에서 가장 가까운 본. 움직이지 않는 메시면 그 오브젝트</param>
+        /// <param name="bone">맞은 자리를 가장 크게 움직이는 본. 움직이지 않는 메시면 그 오브젝트</param>
         internal static bool TryPickSurface(Enemy enemy, Ray ray, out Vector3 point, out Transform bone)
         {
             var best = float.MaxValue;
-            point = default;
+            var vertex = 0;
             Renderer picked = null;
             foreach (var renderer in enemy.GetComponentsInChildren<Renderer>())
             {
-                if (!renderer.bounds.IntersectRay(ray)) continue;
-
-                Mesh baked = null;
-                Mesh mesh = null;
-                if (renderer is SkinnedMeshRenderer skinned && skinned.sharedMesh)
-                {
-                    mesh = baked = new Mesh();
-                    skinned.BakeMesh(baked, true);
-                }
-                else if (renderer.TryGetComponent<MeshFilter>(out var filter)) mesh = filter.sharedMesh;
-
-                if (mesh && RaycastMesh(mesh, renderer.transform.localToWorldMatrix, ray, out var hit))
-                {
-                    var distance = Vector3.Dot(hit - ray.origin, ray.direction);
-                    if (distance < best)
-                    {
-                        best = distance;
-                        point = hit;
-                        picked = renderer;
-                    }
-                }
-                if (baked) Object.DestroyImmediate(baked);
+                // 스킨 메시의 bounds는 자세나 체형을 바꾼 만큼 따라오지 않아 믿을 수 없다.
+                if (renderer is not SkinnedMeshRenderer && !renderer.bounds.IntersectRay(ray)) continue;
+                using var surface = new RendererSurface(renderer);
+                if (!Raycast(surface, ray, best, out var distance, out var hitVertex)) continue;
+                best = distance;
+                vertex = hitVertex;
+                picked = renderer;
             }
-            bone = picked ? NearestBone(picked, point) : null;
+            point = ray.GetPoint(picked ? best : 0f);
+            bone = !picked ? null : picked is SkinnedMeshRenderer skinned ? StrongestBone(skinned, vertex) : picked.transform;
             return picked;
         }
 
-        private static Transform NearestBone(Renderer renderer, Vector3 point)
+        private static Transform StrongestBone(SkinnedMeshRenderer renderer, int vertex)
         {
-            if (renderer is not SkinnedMeshRenderer skinned) return renderer.transform;
-            Transform nearest = null;
-            var best = float.MaxValue;
-            foreach (var bone in skinned.bones)
-            {
-                if (!bone) continue;
-                var distance = (bone.position - point).sqrMagnitude;
-                if (distance >= best) continue;
-                best = distance;
-                nearest = bone;
-            }
-            return nearest;
+            var weights = renderer.sharedMesh.boneWeights;
+            // 움직이는 본 없이 표정만 있는 메시
+            if (weights.Length == 0) return renderer.transform;
+            // 가중치는 큰 것부터 적혀 있다.
+            return renderer.bones[weights[vertex].boneIndex0];
         }
 
-        private static bool RaycastMesh(Mesh mesh, Matrix4x4 matrix, Ray worldRay, out Vector3 worldHit)
+        /// <param name="limit">이보다 먼 것은 무시한다</param>
+        private static bool Raycast(in RendererSurface surface, Ray ray, float limit, out float distance, out int vertex)
         {
-            var inverse = matrix.inverse;
-            var origin = inverse.MultiplyPoint3x4(worldRay.origin);
-            var direction = inverse.MultiplyVector(worldRay.direction);
-            var best = float.MaxValue;
-
-            // Read/Write가 꺼진 모델도 읽을 수 있는 에디터 전용 API.
-            using var dataArray = MeshUtility.AcquireReadOnlyMeshData(mesh);
-            var data = dataArray[0];
-            using var vertices = new NativeArray<Vector3>(data.vertexCount, Allocator.Temp);
-            data.GetVertices(vertices);
-            for (var sub = 0; sub < data.subMeshCount; sub++)
+            // 크기까지 되돌린 광선이므로 구한 거리는 월드 거리와 같다.
+            var toLocal = surface.ToWorld.inverse;
+            var origin = toLocal.MultiplyPoint3x4(ray.origin);
+            var direction = toLocal.MultiplyVector(ray.direction);
+            distance = limit;
+            vertex = -1;
+            for (var i = 0; i + 2 < surface.Triangles.Length; i += 3)
             {
-                var descriptor = data.GetSubMesh(sub);
-                if (descriptor.topology != MeshTopology.Triangles) continue;
-                using var indices = new NativeArray<int>(descriptor.indexCount, Allocator.Temp);
-                data.GetIndices(indices, sub);
-                for (var i = 0; i + 2 < indices.Length; i += 3)
-                    if (RayTriangle(origin, direction, vertices[indices[i]], vertices[indices[i + 1]],
-                            vertices[indices[i + 2]], out var t) && t < best) best = t;
+                var first = surface.Triangles[i];
+                if (!RayTriangle(origin, direction, surface.Vertices[first], surface.Vertices[surface.Triangles[i + 1]],
+                        surface.Vertices[surface.Triangles[i + 2]], out var t) || t >= distance) continue;
+                distance = t;
+                vertex = first;
             }
-
-            worldHit = matrix.MultiplyPoint3x4(origin + direction * best);
-            return best < float.MaxValue;
+            return vertex >= 0;
         }
 
         // Möller–Trumbore 교차 검사

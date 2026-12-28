@@ -17,7 +17,8 @@ namespace JCJ
         [Header("1080p 기준 픽셀")]
         [SerializeField] private Vector2 size = new Vector2(820f, 20f);
         [SerializeField] private Vector2 castSize = new Vector2(520f, 10f);
-        [SerializeField, Min(0)] internal float topMargin = 84f;
+        [Tooltip("화면 위에서 막대까지. 이름이 전투 HUD(위 145픽셀) 바로 아래에 오고, 막대는 보스 얼굴 위에서 끝난다")]
+        [SerializeField, Min(0)] internal float top = 204f;
         [SerializeField, Min(0.01f)] private float fadeTime = 0.4f;
         [Tooltip("등장할 때 체력바가 0에서 차오르는 시간. 실제 체력과는 무관하다")]
         [SerializeField, Min(0.01f)] private float fillTime = 1.2f;
@@ -43,33 +44,39 @@ namespace JCJ
             graphic.ResetTo(0f);
         }
 
-        internal void Tick(Camera view, float resolution, float deltaTime)
+        internal void Unbind()
+        {
+            boss = null;
+            controller = null;
+        }
+
+        internal void Tick(Camera view, float deltaTime)
         {
             if (boss && boss.IsAlive) ratio = boss.Health.Ratio;
             else if (boss)
             {
                 // 처치된 보스는 풀에서 재사용될 수 있으므로 더 이상 참조하지 않는다.
-                if (!boss.Health.IsAlive) ratio = 0f;
-                boss = null;
-                controller = null;
+                if (boss.State != EnemyState.Retreating) ratio = 0f;
+                Unbind();
             }
 
             group.alpha = Mathf.MoveTowards(group.alpha, boss ? 1f : 0f, deltaTime / fadeTime);
             if (group.alpha <= 0f) return;
 
-            transform.position = new Vector3(view.pixelWidth * 0.5f, view.pixelHeight - topMargin * resolution, 0f);
-            transform.localScale = Vector3.one * resolution;
+            var scale = HudScale.Fixed(view);
+            transform.position = new Vector3(view.pixelWidth * 0.5f, view.pixelHeight - top * scale, 0f);
+            transform.localScale = Vector3.one * scale;
             fill = Mathf.MoveTowards(fill, 1f, deltaTime / fillTime);
             graphic.color = controller && controller.IsEnraged ? enragedColor : normalColor;
             graphic.Tick(Mathf.Min(ratio, fill), size, deltaTime);
-            ShowPercent(Mathf.Min(ratio, fill));
+            ShowPercent();
             ShowStatus(deltaTime);
         }
 
-        private void ShowPercent(float shown)
+        private void ShowPercent()
         {
             // 1% 미만이 남아도 0%로 보이지 않게 올림한다.
-            var percent = Mathf.CeilToInt(shown * 100f);
+            var percent = Mathf.CeilToInt(ratio * 100f);
             if (percent == shownPercent) return;
             shownPercent = percent;
             percentText.text = $"{percent}%";
@@ -82,6 +89,8 @@ namespace JCJ
             if (cast > 0f) castBar.Tick(cast, castSize, deltaTime);
             if (cast > 0f) statusText.text = "약점을 모두 부숴라!";
             else if (controller && controller.IsStunned) statusText.text = "저지 성공! 기절했다";
+            else if (controller && controller.Warning.Length > 0) statusText.text = controller.Warning;
+            else if (controller && controller.IsEnraged) statusText.text = "분노! 공격이 빨라졌다";
             else statusText.text = "";
         }
 

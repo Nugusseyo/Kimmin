@@ -4,15 +4,20 @@ namespace JCJ
 {
     public readonly struct EnemyKilledInfo
     {
+        /// <summary>정예 보정까지 더한 골드.</summary>
         public readonly int Gold;
         public readonly Vector3 Position;
+        public readonly Vector3 HeadPosition;
         public readonly EnemyData Data;
+        public readonly bool IsElite;
 
-        public EnemyKilledInfo(int gold, Vector3 position, EnemyData data)
+        public EnemyKilledInfo(int gold, Vector3 position, Vector3 headPosition, EnemyData data, bool isElite)
         {
             Gold = gold;
             Position = position;
+            HeadPosition = headPosition;
             Data = data;
+            IsElite = isElite;
         }
     }
 
@@ -51,6 +56,7 @@ namespace JCJ
 
     public readonly struct WeakPointHitInfo
     {
+        public readonly Enemy Enemy;
         public readonly EnemyWeakPoint WeakPoint;
         /// <summary>약점 배율이 적용된 피해량.</summary>
         public readonly float Damage;
@@ -60,8 +66,10 @@ namespace JCJ
         /// <summary>이번 공격으로 적이 죽었는지.</summary>
         public readonly bool Killed;
 
-        public WeakPointHitInfo(EnemyWeakPoint weakPoint, float damage, Vector3 position, bool broke, bool killed)
+        public WeakPointHitInfo(Enemy enemy, EnemyWeakPoint weakPoint, float damage, Vector3 position, bool broke,
+            bool killed)
         {
+            Enemy = enemy;
             WeakPoint = weakPoint;
             Damage = damage;
             Position = position;
@@ -80,19 +88,27 @@ namespace JCJ
     public readonly struct ProjectileShotDownInfo
     {
         public readonly Vector3 Position;
+        /// <summary>투사체의 크기. 보통 1이고 보스의 대형 투사체는 더 크다.</summary>
+        public readonly float Size;
 
-        public ProjectileShotDownInfo(Vector3 position) => Position = position;
+        public ProjectileShotDownInfo(Vector3 position, float size)
+        {
+            Position = position;
+            Size = size;
+        }
     }
 
     public enum AttackKind { Swing, Slam, Shout, Blaster, BossShout }
 
     public readonly struct EnemyAttackInfo
     {
+        public readonly Enemy Enemy;
         public readonly AttackKind Kind;
         public readonly Vector3 Position;
 
-        public EnemyAttackInfo(AttackKind kind, Vector3 position)
+        public EnemyAttackInfo(Enemy enemy, AttackKind kind, Vector3 position)
         {
+            Enemy = enemy;
             Kind = kind;
             Position = position;
         }

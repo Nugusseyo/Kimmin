@@ -110,6 +110,13 @@ MonoBehaviour:
     volume: 0.42
     pitchVariation: 0.04
     minInterval: 0.08
+  dryFire:
+    clips:
+    - {fileID: 8300000, guid: 527266e31a0397549a85e5a7b48f74fa, type: 3}
+    - {fileID: 8300000, guid: f98554707f9a48a46b092e0af43ce83c, type: 3}
+    volume: 0.5
+    pitchVariation: 0.05
+    minInterval: 0.08
   reloadStart:
     clips:
     - {fileID: 8300000, guid: fa1d715d903244c9842a587e54b387f0, type: 3}

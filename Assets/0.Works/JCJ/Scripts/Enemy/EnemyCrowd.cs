@@ -38,20 +38,22 @@ namespace JCJ
             return (direction + side * Mathf.Clamp(steer * 4f, -MaxSteer, MaxSteer)).normalized;
         }
 
-        /// <summary>이미 겹쳤으면 겹친 만큼 밀려난 위치를 돌려준다.</summary>
-        internal Vector3 PushOut(EnemyMover self, Vector3 position)
+        /// <summary>이미 겹쳤으면 밀려난 위치를 돌려준다.</summary>
+        /// <param name="limit">한 번에 밀려날 수 있는 거리. 겹친 채 나타난 적이 튕겨 나가지 않게 한다</param>
+        internal Vector3 PushOut(EnemyMover self, Vector3 position, float limit)
         {
+            var pushed = position;
             foreach (var other in movers)
             {
                 if (!Collides(self, other)) continue;
-                var offset = Offset(other.transform.position, position);
+                var offset = Offset(other.transform.position, pushed);
                 var overlap = self.Footprint.Radius + other.Footprint.Radius - offset.magnitude;
                 if (overlap <= 0f) continue;
                 // 완전히 같은 자리면 좌우로 갈라지게 한다.
                 var away = offset.sqrMagnitude > 0.0001f ? offset.normalized : self.transform.right;
-                position += away * (overlap * (other.IsMoving ? 0.5f : 1f));
+                pushed += away * (overlap * (other.IsMoving ? 0.5f : 1f));
             }
-            return position;
+            return position + Vector3.ClampMagnitude(pushed - position, limit);
         }
 
         private static bool Collides(EnemyMover self, EnemyMover other) =>

@@ -495,6 +495,8 @@ MonoBehaviour:
   visual: {fileID: 8090935896369446764}
   attackLead: 0.42
   strideSpeed: 3
+  hitTwist: 12
+  idleHop: 0.25
   stunEffect: {fileID: 0}
   telegraphColor: {r: 1, g: 0.15, b: 0.05, a: 1}
   outfits:
@@ -515,6 +517,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: JCJ.Enemy::JCJ.MeleeAttack
   extraReach: 1
+  coverDamageScale: 1
 --- !u!114 &586766759248862425
 MonoBehaviour:
   m_ObjectHideFlags: 0

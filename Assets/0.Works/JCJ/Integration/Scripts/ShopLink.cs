@@ -24,12 +24,14 @@ namespace JCJ.Integration
         {
             EnemyEvents.Killed += OnKilled;
             shop.Upgraded += OnUpgraded;
+            director.Failed += OnFailed;
         }
 
         private void OnDisable()
         {
             EnemyEvents.Killed -= OnKilled;
             shop.Upgraded -= OnUpgraded;
+            director.Failed -= OnFailed;
         }
 
         // 지갑은 상점의 Awake에서 만들어지므로 켜진 채로 시작했다가 여기서 끈다.
@@ -66,6 +68,12 @@ namespace JCJ.Integration
             shop.gameObject.SetActive(false);
             tabs.gameObject.SetActive(false);
             GamePause.Set(false);
+        }
+
+        // 쓰러지는 순간에 연 상점이 결과 화면을 막지 않게 한다.
+        private void OnFailed()
+        {
+            if (isOpen) Close();
         }
 
         private void OnKilled(EnemyKilledInfo info)

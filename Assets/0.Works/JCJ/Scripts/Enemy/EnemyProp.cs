@@ -13,6 +13,7 @@ namespace JCJ
         private const float HopSpeed = 1.2f;
         private const float PushSpeed = 0.7f;
         private const float BackPushSpeed = 1.9f;
+        private const float LaunchShare = 0.6f;
 
         [Tooltip("들고 있는 동안만 켜지는 것(제트팩 불꽃 등). 비워도 된다")]
         [SerializeField] internal GameObject liveEffect;
@@ -34,7 +35,8 @@ namespace JCJ
 
         /// <param name="body">소품이 밀려날 방향의 기준이 되는 적</param>
         /// <param name="maxTime">이 시간 안에는 반드시 바닥에 닿는다</param>
-        public void Drop(Transform body, float groundY, float maxTime)
+        /// <param name="launch">몸이 날아가는 속도(m/s). 소품도 뒤처지며 함께 날아간다</param>
+        public void Drop(Transform body, float groundY, float maxTime, Vector3 launch = default)
         {
             Cache();
             dropped = true;
@@ -58,7 +60,8 @@ namespace JCJ
 
             // 거인의 소품이 몸보다 느리게 떨어지지 않도록 크기에 맞춰 빨라진다.
             var giant = Mathf.Max(1f, size);
-            push = body.TransformDirection(offset.normalized) * ((onBack ? BackPushSpeed : PushSpeed) * giant);
+            push = body.TransformDirection(offset.normalized) * ((onBack ? BackPushSpeed : PushSpeed) * giant)
+                   + launch * LaunchShare;
             hop = onBack ? 0f : HopSpeed * giant;
             var fall = Mathf.Max(0f, startCenter.y - landHeight);
             var pull = Gravity * giant;

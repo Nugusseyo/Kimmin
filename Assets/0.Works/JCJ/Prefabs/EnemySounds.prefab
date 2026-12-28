@@ -101,6 +101,12 @@ MonoBehaviour:
     volume: 0.85
     pitchVariation: 0.03
     minInterval: 0.1
+  bossDeath:
+    clips:
+    - {fileID: 8300000, guid: 9fac54615cacfb14c8ce902f7f2c00a0, type: 3}
+    volume: 0.85
+    pitchVariation: 0
+    minInterval: 1
   shout:
     clips:
     - {fileID: 8300000, guid: a878f35334d8584449eaf1234c4c1a65, type: 3}
@@ -115,14 +121,14 @@ MonoBehaviour:
     - {fileID: 8300000, guid: 8899261c4f67d594393778ea44bfa310, type: 3}
     - {fileID: 8300000, guid: ebc78b3ac18279b46a5bd94f9b0d0b5e, type: 3}
     - {fileID: 8300000, guid: ccee677253da839409ce7ce9c98eef90, type: 3}
-    volume: 0.5
+    volume: 0.42
     pitchVariation: 0.08
     minInterval: 0.08
   slam:
     clips:
     - {fileID: 8300000, guid: 555bd6b29a6b16944a56fa56d96181c9, type: 3}
     - {fileID: 8300000, guid: 089e02cd552538149ba165864eaa0a4b, type: 3}
-    volume: 0.7
+    volume: 0.74
     pitchVariation: 0.06
     minInterval: 0.08
   blaster:
@@ -133,13 +139,20 @@ MonoBehaviour:
     volume: 0.4
     pitchVariation: 0.08
     minInterval: 0.08
+  largeShot:
+    clips:
+    - {fileID: 8300000, guid: 09d487f7178b36d4fa2460612b124319, type: 3}
+    - {fileID: 8300000, guid: d55a741d599f2754298a33bbabdc0df3, type: 3}
+    volume: 0.8
+    pitchVariation: 0.05
+    minInterval: 0.12
   bodyHit:
     clips:
     - {fileID: 8300000, guid: 53f4c3cfc473824459f40dfac6e057b3, type: 3}
     - {fileID: 8300000, guid: 6842112e741743b4a9623fe7c38d3203, type: 3}
     - {fileID: 8300000, guid: 1f5b641276d88b2418831ce097040f67, type: 3}
     - {fileID: 8300000, guid: b1f0ee034a83fc74bb5e389d07cb25cc, type: 3}
-    volume: 0.32
+    volume: 0.55
     pitchVariation: 0.08
     minInterval: 0.05
   shieldHit:
@@ -147,7 +160,7 @@ MonoBehaviour:
     - {fileID: 8300000, guid: a80958da102a4fa4bb553c88daa4c9a4, type: 3}
     - {fileID: 8300000, guid: cd31018d664b82d46902af5ee0fd716c, type: 3}
     - {fileID: 8300000, guid: ca7deb1fc901d8d45b9618368c4b7c8d, type: 3}
-    volume: 0.45
+    volume: 0.6
     pitchVariation: 0.08
     minInterval: 0.05
   weakPointHit:
@@ -156,13 +169,13 @@ MonoBehaviour:
     - {fileID: 8300000, guid: 527f4525974a1f04d9c6c805d9fad1aa, type: 3}
     - {fileID: 8300000, guid: 499c1ac0674652342a384e604fe008a1, type: 3}
     - {fileID: 8300000, guid: b151dec8811b2dc46b66d36698a469bc, type: 3}
-    volume: 0.45
+    volume: 0.6
     pitchVariation: 0.06
     minInterval: 0.05
   weakPointBreak:
     clips:
     - {fileID: 8300000, guid: f42b340673673aa4b9dd54e7c35f1a75, type: 3}
-    volume: 0.85
+    volume: 1
     pitchVariation: 0.03
     minInterval: 0.05
   shotDown:
@@ -173,6 +186,13 @@ MonoBehaviour:
     volume: 0.5
     pitchVariation: 0.08
     minInterval: 0.05
+  largeShotDown:
+    clips:
+    - {fileID: 8300000, guid: 51eedffaef8dfb641a3090bbecbcd561, type: 3}
+    - {fileID: 8300000, guid: 36b6e768793bbbf43828f1ec8b0b92c5, type: 3}
+    volume: 0.6
+    pitchVariation: 0.05
+    minInterval: 0.08
   kill:
     clips:
     - {fileID: 8300000, guid: 374bf546d1b51cb45abd6e9ddd0d1502, type: 3}
@@ -181,3 +201,17 @@ MonoBehaviour:
     volume: 0.45
     pitchVariation: 0.05
     minInterval: 0.06
+  eliteSpawn:
+    clips:
+    - {fileID: 8300000, guid: 2d4c53304e267894581132a8fa175c20, type: 3}
+    volume: 0.72
+    pitchVariation: 0.03
+    minInterval: 0.3
+  goldBurst:
+    clips:
+    - {fileID: 8300000, guid: a3b2bbf7a5127ab4f9c359873a597653, type: 3}
+    - {fileID: 8300000, guid: d0b9d347754c6e649a1ee5e6a9936772, type: 3}
+    - {fileID: 8300000, guid: d32fa4057d1217544bb18db16e60976f, type: 3}
+    volume: 0.7
+    pitchVariation: 0.04
+    minInterval: 0.15

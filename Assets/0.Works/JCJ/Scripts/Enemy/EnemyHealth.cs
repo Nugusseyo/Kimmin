@@ -21,14 +21,24 @@ namespace JCJ
             Current = max;
         }
 
+        /// <summary>물러나는 적이 더는 조준되지 않게 한다. 죽은 것이 아니므로 알리지 않는다.</summary>
+        internal void Retire() => Current = 0f;
+
         public void TakeDamage(in DamageInfo info)
         {
             // NaN도 걸러지도록 부정으로 비교한다.
             if (!IsAlive || !(info.Amount > 0f)) return;
 
             Current = Mathf.Max(0f, Current - info.Amount);
-            Damaged?.Invoke(info);
-            if (Current <= 0f) Died?.Invoke();
+            try
+            {
+                Damaged?.Invoke(info);
+            }
+            finally
+            {
+                // 피격 이벤트를 듣는 다른 코드가 예외를 내도, 체력이 0인 적이 죽지 않고 남지 않게 한다.
+                if (Current <= 0f) Died?.Invoke();
+            }
         }
     }
 }

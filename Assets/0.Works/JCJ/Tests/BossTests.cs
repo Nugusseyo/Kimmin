@@ -128,6 +128,37 @@ namespace JCJ.Tests
         }
 
         [Test]
+        public void Enrage_WaitsUntilBossWakesUp()
+        {
+            var boss = CreateScriptedBoss(out var pattern);
+            Fight(boss);
+            pattern.Finish(false);
+            Assert.IsTrue(Controller(boss).IsStunned);
+            boss.Health.TakeDamage(new DamageInfo(600f));
+            boss.Tick(Frame);
+            Assert.IsFalse(Controller(boss).IsEnraged, "기절한 동안에는 분노 신호가 겹치지 않는다");
+
+            AdvanceTasks();
+            Assert.IsFalse(Controller(boss).IsStunned);
+            boss.Tick(Frame);
+            Assert.IsTrue(Controller(boss).IsEnraged, "깨어나면 바로 분노한다");
+        }
+
+        [Test]
+        public void Warning_ShowsOnlyWhileTelegraphing()
+        {
+            var boss = CreateBarrageBoss(out var barrage, waves: 1, shotsPerWave: 1);
+            barrage.warning = "고함 탄막!";
+            boss.Data.TelegraphTime = Never;
+            Assert.AreEqual("", Controller(boss).Warning);
+            Fight(boss);
+            Assert.AreEqual("고함 탄막!", Controller(boss).Warning);
+
+            boss.Health.TakeDamage(new DamageInfo(99999f));
+            Assert.AreEqual("", barrage.Warning, "풀에서 다시 나온 보스에 지난 문구가 남으면 안 된다");
+        }
+
+        [Test]
         public void Enrage_SpeedsUpFollowingPatterns()
         {
             var boss = CreateScriptedBoss(out var pattern);
@@ -142,6 +173,57 @@ namespace JCJ.Tests
             AdvanceTasks();
             Assert.AreEqual(3, pattern.Speeds.Count);
             Assert.Greater(pattern.Speeds[2], 1f, "분노하면 빨라진다");
+        }
+
+        [Test]
+        public void Enrage_AddsItsPatternsToTheCycle()
+        {
+            var boss = CreateScriptedBoss(out var usual);
+            var enraged = AddEnragedPattern(boss);
+            Fight(boss);
+            for (var i = 0; i < 3; i++)
+            {
+                Assert.AreSame(usual, Controller(boss).CurrentPattern, "분노하기 전에는 나오지 않는다");
+                usual.Finish(true);
+                AdvanceTasks();
+            }
+
+            Enrage(boss);
+            Assert.AreSame(usual, Controller(boss).CurrentPattern, "하던 공격은 마저 한다");
+            usual.Finish(true);
+            AdvanceTasks();
+            Assert.AreSame(enraged, Controller(boss).CurrentPattern, "분노하면 바로 다음 차례에 나온다");
+            enraged.Finish(true);
+            AdvanceTasks();
+            Assert.AreSame(usual, Controller(boss).CurrentPattern);
+            usual.Finish(true);
+            AdvanceTasks();
+            Assert.AreSame(enraged, Controller(boss).CurrentPattern, "그 뒤로는 순서에 끼어 되풀이된다");
+        }
+
+        [Test]
+        public void Stunned_StartsNoPattern()
+        {
+            var boss = CreateScriptedBoss(out var pattern);
+            Set(Controller(boss), "stunTime", Never);
+            Fight(boss);
+            pattern.Finish(false);
+            AdvanceTasks(10);
+            Assert.IsTrue(Controller(boss).IsStunned);
+            Assert.IsNull(Controller(boss).CurrentPattern);
+            Assert.AreEqual(1, pattern.Speeds.Count, "기절한 동안에는 공격하지 않는다");
+        }
+
+        [Test]
+        public void PlayerDown_EnragedBossStaysEnraged()
+        {
+            var boss = CreateScriptedBoss(out _);
+            Fight(boss);
+            Enrage(boss);
+            Player.health = 0f;
+            boss.Tick(Frame);
+            Assert.AreEqual(EnemyState.Celebrating, boss.State);
+            Assert.IsTrue(Controller(boss).IsEnraged, "몸은 붉은데 체력바만 평소 색으로 돌아가면 안 된다");
         }
 
         [Test]
@@ -210,13 +292,36 @@ namespace JCJ.Tests
             var spawner = CreateSpawner();
             var prefab = CreateScriptedBoss(out _);
             var boss = SpawnAndFight(spawner, prefab);
-            boss.Health.TakeDamage(new DamageInfo(600f));
-            boss.Tick(Frame);
-            Assert.IsTrue(Controller(boss).IsEnraged);
+            Enrage(boss);
 
             spawner.DespawnAll();
             Assert.AreSame(boss, spawner.SpawnAt(prefab, Vector3.forward * 5f));
             Assert.IsFalse(Controller(boss).IsEnraged, "걸어오는 동안 체력바가 분노한 색으로 보인다");
+        }
+
+        [Test]
+        public void PooledBoss_StartsItsCycleOver()
+        {
+            var spawner = CreateSpawner();
+            var prefab = CreateScriptedBoss(out var first);
+            var second = prefab.gameObject.AddComponent<ScriptedPattern>();
+            Controller(prefab).patterns = new BossPattern[] { first, second };
+            AddEnragedPattern(prefab);
+            var boss = SpawnAndFight(spawner, prefab);
+            var controller = Controller(boss);
+            Enrage(boss);
+            ((ScriptedPattern)controller.CurrentPattern).Finish(true);
+            AdvanceTasks();
+            Assert.AreSame(controller.enragedPatterns[0], controller.CurrentPattern);
+
+            spawner.DespawnAll();
+            Assert.AreSame(boss, SpawnAndFight(spawner, prefab));
+            foreach (var pattern in new[] { controller.patterns[0], controller.patterns[1], controller.patterns[0] })
+            {
+                Assert.AreSame(pattern, controller.CurrentPattern, "처음부터 다시, 분노 패턴 없이 돈다");
+                ((ScriptedPattern)pattern).Finish(true);
+                AdvanceTasks();
+            }
         }
 
         [Test]
@@ -229,6 +334,7 @@ namespace JCJ.Tests
             Set(summon, "count", 3);
             Set(summon, "spacing", 2.5f);
             Controller(boss).patterns = new BossPattern[] { summon };
+            Set(Controller(boss), "restTime", Never);
             boss.transform.SetPositionAndRotation(Vector3.forward * 5f, Quaternion.LookRotation(Vector3.back));
             EnableLifecycle(boss);
             boss.Spawn(CreateContext(summon: (prefab, position) =>
@@ -247,16 +353,7 @@ namespace JCJ.Tests
         [Test]
         public void Barrage_EveryShotHitsUnlessShotDown()
         {
-            var boss = CreateBoss();
-            var barrage = boss.gameObject.AddComponent<BarragePattern>();
-            barrage.projectilePrefab = CreateProjectile();
-            barrage.muzzle = CreateChild(boss.transform, "Muzzle");
-            Set(barrage, "waves", 2);
-            Set(barrage, "shotsPerWave", 4);
-            Set(barrage, "waveInterval", 0f);
-            Set(barrage, "damageScale", 0.5f);
-            Controller(boss).patterns = new BossPattern[] { barrage };
-            Spawn(boss, 5f);
+            var boss = CreateBarrageBoss(out _, waves: 2, shotsPerWave: 4);
             Fight(boss);
             AdvanceTasks(10);
             Assert.AreEqual(8, Events.Fired.Count);
@@ -265,6 +362,60 @@ namespace JCJ.Tests
             Advance(5f);
             Assert.AreEqual(7, Player.Hits.Count, "격추한 한 발만 빠지고 모두 맞는다");
             Assert.AreEqual(6f, Player.Hits[0].Amount, 0.01f);
+        }
+
+        [Test]
+        public void Barrage_NeighbouringWavesSpreadDifferently()
+        {
+            const int shots = 5;
+            var boss = CreateBarrageBoss(out _, waves: 5, shotsPerWave: shots);
+            Fight(boss);
+            AdvanceTasks(10);
+            Assert.AreEqual(5 * shots, Events.Fired.Count);
+            Advance(0.3f);
+
+            for (var i = shots; i < Events.Fired.Count; i += shots)
+            {
+                var moved = 0f;
+                for (var shot = 0; shot < shots; shot++)
+                    moved += Vector3.Distance(Events.Fired[i + shot].transform.position,
+                        Events.Fired[i + shot - shots].transform.position);
+                Assert.Greater(moved, 1f, "이어지는 두 물결이 같은 자리로 날아오면 같은 곳만 쏘면 된다");
+            }
+        }
+
+        [Test]
+        public void Barrage_HeavyShotComesOnceAndHurtsMore()
+        {
+            var boss = CreateBarrageBoss(out var barrage, waves: 2, shotsPerWave: 3);
+            barrage.heavyPrefab = CreateProjectile();
+            Set(barrage.heavyPrefab, "maxHealth", 100f);
+            Set(barrage, "heavyDamageScale", 3f);
+            Fight(boss);
+            AdvanceTasks(10);
+            Assert.AreEqual(2 * 3 + 1, Events.Fired.Count, "큰 투사체는 한 번만 함께 나온다");
+
+            foreach (var projectile in Events.Fired) projectile.TakeDamage(new DamageInfo(60f));
+            Advance(5f);
+            Assert.AreEqual(1, Player.Hits.Count, "작은 것은 한 발에 사라지고 큰 것만 남는다");
+            Assert.AreEqual(12f * 3f, Player.Hits[0].Amount, 0.01f);
+        }
+
+        [Test]
+        public void Death_StopsBarrageAndClearsItsShots()
+        {
+            var boss = CreateBarrageBoss(out var barrage, waves: 3, shotsPerWave: 4);
+            Set(barrage, "waveInterval", Never);
+            Fight(boss);
+            AdvanceTasks(10);
+            Assert.AreEqual(4, Events.Fired.Count, "첫 물결만 나간 순간이어야 한다");
+
+            boss.Health.TakeDamage(new DamageInfo(99999f));
+            AdvanceTasks(10);
+            Advance(5f);
+            Assert.AreEqual(4, Events.Fired.Count);
+            Assert.AreEqual(4, Events.ShotDown.Count, "쏜 투사체는 보스와 함께 터진다");
+            Assert.IsEmpty(Player.Hits, "보스를 쓰러뜨린 뒤에는 맞지 않는다");
         }
 
         /// <summary>체력 1000, 공격력 12. 등장, 예고, 쉬는 시간이 없어 시험하는 패턴만 남는다.</summary>
@@ -309,6 +460,35 @@ namespace JCJ.Tests
             pattern = enemy.gameObject.AddComponent<ScriptedPattern>();
             Controller(enemy).patterns = new BossPattern[] { pattern };
             return enemy;
+        }
+
+        private Enemy CreateBarrageBoss(out BarragePattern barrage, int waves, int shotsPerWave)
+        {
+            var enemy = CreateBoss();
+            barrage = enemy.gameObject.AddComponent<BarragePattern>();
+            barrage.projectilePrefab = CreateProjectile();
+            barrage.muzzle = CreateChild(enemy.transform, "Muzzle");
+            Set(barrage, "waves", waves);
+            Set(barrage, "shotsPerWave", shotsPerWave);
+            Set(barrage, "waveInterval", 0f);
+            Set(barrage, "damageScale", 0.5f);
+            Controller(enemy).patterns = new BossPattern[] { barrage };
+            Set(Controller(enemy), "restTime", Never);
+            return enemy;
+        }
+
+        private static ScriptedPattern AddEnragedPattern(Enemy boss)
+        {
+            var pattern = boss.gameObject.AddComponent<ScriptedPattern>();
+            Controller(boss).enragedPatterns = new BossPattern[] { pattern };
+            return pattern;
+        }
+
+        private static void Enrage(Enemy boss)
+        {
+            boss.Health.TakeDamage(new DamageInfo(boss.Health.Max * 0.6f));
+            boss.Tick(Frame);
+            Assert.IsTrue(Controller(boss).IsEnraged);
         }
 
         private static BossController Controller(Enemy boss) => boss.GetComponent<BossController>();

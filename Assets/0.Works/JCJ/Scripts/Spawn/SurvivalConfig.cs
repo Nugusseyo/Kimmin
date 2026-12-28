@@ -22,6 +22,8 @@ namespace JCJ
             [Min(0.1f)] public float spawnInterval = 2f;
             [Min(0.1f)] public float healthMultiplier = 1f;
             [Min(0.1f)] public float damageMultiplier = 1f;
+            [Tooltip("일반 적이 정예로 나올 확률")]
+            [Range(0, 1)] public float eliteChance;
             public Entry[] entries = Array.Empty<Entry>();
 
             /// <param name="roll">0~1 사이의 난수</param>

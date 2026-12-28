@@ -19,8 +19,8 @@ namespace JCJ.Integration
         [SerializeField] private WeaponController weapons;
         [SerializeField] private WeaponUpgrades upgrades;
         [SerializeField] private SkillGauge gauge;
-        [SerializeField] private DefenseHealth player;
-        [SerializeField] private DefenseHealth barricade;
+        [SerializeField] private PlayerHealth player;
+        [SerializeField] private BarricadeHealth barricade;
         [SerializeField] private SurvivalDirector director;
 
         [Header("무기")]
@@ -29,6 +29,8 @@ namespace JCJ.Integration
         [SerializeField] private SoundCue blast;
         [SerializeField] private SoundCue laser;
         [SerializeField] private SoundCue swap;
+        [Tooltip("장전 중이라 쏠 수 없을 때의 딸깍 소리")]
+        [SerializeField] private SoundCue dryFire;
         [SerializeField] private SoundCue reloadStart;
         [SerializeField] private SoundCue reloadEnd;
 
@@ -50,6 +52,7 @@ namespace JCJ.Integration
         private Weapon heldWeapon;
         private bool wasReloading;
         private float lastGauge;
+        private float lastHealth = float.MaxValue;
 
         private void Awake()
         {
@@ -65,9 +68,10 @@ namespace JCJ.Integration
         private void OnEnable()
         {
             controls.Fired += OnFired;
+            controls.DryFired += OnDryFired;
             weapons.Changed += OnWeaponsChanged;
             gauge.Changed += OnGaugeChanged;
-            player.Damaged += OnPlayerDamaged;
+            player.Changed += OnPlayerChanged;
             barricade.Damaged += OnBarricadeDamaged;
             director.WaveChanged += OnWaveChanged;
             director.Cleared += OnCleared;
@@ -77,9 +81,10 @@ namespace JCJ.Integration
         private void OnDisable()
         {
             controls.Fired -= OnFired;
+            controls.DryFired -= OnDryFired;
             weapons.Changed -= OnWeaponsChanged;
             gauge.Changed -= OnGaugeChanged;
-            player.Damaged -= OnPlayerDamaged;
+            player.Changed -= OnPlayerChanged;
             barricade.Damaged -= OnBarricadeDamaged;
             director.WaveChanged -= OnWaveChanged;
             director.Cleared -= OnCleared;
@@ -90,6 +95,8 @@ namespace JCJ.Integration
         internal void PlayBlast() => Play(blast);
 
         private void OnFired(Weapon weapon) => Play(shots[upgrades.NumberOf(weapon)]);
+
+        private void OnDryFired() => Play(dryFire);
 
         // 탄약이 줄 때도, 무기를 바꾸는 도중에도 불리므로 앞의 상태와 비교해 소리 낼 변화만 고른다.
         private void OnWeaponsChanged()
@@ -114,7 +121,12 @@ namespace JCJ.Integration
             lastGauge = gauge.Current;
         }
 
-        private void OnPlayerDamaged() => Play(player.IsAlive ? playerHit : playerDown);
+        private void OnPlayerChanged()
+        {
+            if (player.Current < lastHealth) Play(player.IsAlive ? playerHit : playerDown);
+            lastHealth = player.Current;
+        }
+
         private void OnBarricadeDamaged() => Play(barricade.IsAlive ? barricadeHit : barricadeBreak);
         private void OnWaveChanged(int wave) => Play(waveStart);
         private void OnCleared() => Play(cleared);

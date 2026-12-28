@@ -17,15 +17,16 @@ namespace JCJ
         }
 
         [SerializeField] private Look blocked =
-            new Look { color = new Color(0.7f, 0.76f, 0.85f, 0.8f), duration = 0.12f, scale = 0.75f };
+            new Look { color = new Color(0.7f, 0.76f, 0.85f, 0.8f), duration = 0.12f, scale = 0.95f };
         [SerializeField] private Look body =
-            new Look { color = new Color(1f, 1f, 1f, 0.85f), duration = 0.12f, scale = 0.75f };
+            new Look { color = new Color(1f, 1f, 1f, 0.85f), duration = 0.12f, scale = 0.95f };
         [SerializeField] private Look weakPoint =
-            new Look { color = new Color(1f, 0.85f, 0.25f), duration = 0.18f, scale = 1f };
+            new Look { color = new Color(1f, 0.85f, 0.25f), duration = 0.18f, scale = 1.05f };
         [SerializeField] private Look finish =
             new Look { color = new Color(1f, 0.25f, 0.2f), duration = 0.35f, scale = 1.3f };
         [Header("1080p 기준 픽셀")]
-        [SerializeField, Min(0)] private float gap = 46f;
+        [Tooltip("조준점 가운데에서 떨어진 거리. 무기 조준점(반지름 48)보다 바깥이어야 묻히지 않는다")]
+        [SerializeField, Min(0)] private float gap = 55f;
         [SerializeField, Min(1)] private float length = 20f;
         [SerializeField, Min(0.5f)] private float width = 5f;
         [SerializeField, Min(0)] private float outlineWidth = 1.5f;

@@ -24,7 +24,7 @@ namespace JCJ
         {
             Amount = amount;
             this.point = point;
-            Direction = direction;
+            Direction = direction.normalized;
             Knockback = knockback;
             Part = part;
         }

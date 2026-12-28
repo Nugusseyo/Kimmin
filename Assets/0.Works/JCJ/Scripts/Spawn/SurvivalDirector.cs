@@ -37,6 +37,11 @@ namespace JCJ
 
         private void Start()
         {
+            if (!config || !spawner)
+            {
+                Debug.LogError("SurvivalDirector: Config와 Spawner를 넣어 주세요. 비어 있어 게임을 시작하지 않습니다.", this);
+                return;
+            }
             foreach (var phase in config.phases)
                 foreach (var entry in phase.entries)
                     spawner.Prewarm(entry.prefab, PrewarmCount);
@@ -99,7 +104,8 @@ namespace JCJ
             if (Elapsed < bossArrival) return;
             bossSpawned = true;
             // 보스 수치는 EnemyData에 적은 그대로 쓰고 구간 배율은 곱하지 않는다.
-            var boss = spawner.SpawnAt(config.BossPrefab, spawner.BossPoint, config.HealthScale, config.DamageScale);
+            var boss = spawner.SpawnAt(config.BossPrefab, spawner.BossPoint,
+                new EnemyPower(config.HealthScale, config.DamageScale));
             if (boss) BossSpawned?.Invoke(boss);
         }
 
@@ -120,8 +126,8 @@ namespace JCJ
         private void EnterWave(int wave, SurvivalConfig.Phase phase)
         {
             Wave = wave;
-            spawner.SetDifficulty(phase.healthMultiplier * config.HealthScale,
-                phase.damageMultiplier * config.DamageScale);
+            spawner.SetDifficulty(new EnemyPower(phase.healthMultiplier * config.HealthScale,
+                phase.damageMultiplier * config.DamageScale), phase.eliteChance);
             for (var i = 0; i < phase.openingCount; i++) spawner.Spawn(phase.Pick(Random.value));
             WaveChanged?.Invoke(wave);
         }

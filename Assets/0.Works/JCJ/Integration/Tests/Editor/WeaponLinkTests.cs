@@ -69,16 +69,21 @@ namespace JCJ.Integration.Tests
         [UnityTest]
         public IEnumerator Cannon_BlastReachesNeighboursOnly()
         {
+            Listen();
             var hit = SpawnStill("Shooter", Front, 4f);
             var near = SpawnStill("Shooter", Front + Vector3.right * 1.5f, 4f);
             var far = SpawnStill("Shooter", Front + Vector3.right * 6f, 4f);
             yield return Ready(hit, near, far);
             yield return Shoot((int)WeaponType.DogCannon, hit.AttachPoint.position);
 
-            Assert.AreEqual(150f, hit.Health.Current, "직접 맞은 적은 폭발 피해를 겹쳐 받지 않는다");
+            // 포물선으로 떨어지는 대포알은 확성기(약점)에 먼저 닿기도 하므로, 직접 맞은 적은 피해량 대신 횟수를 센다.
+            Assert.AreEqual(1, HitsOn(hit), "직접 맞은 적은 폭발 피해를 겹쳐 받지 않는다");
             Assert.AreEqual(150f, near.Health.Current);
             Assert.AreEqual(200f, far.Health.Current);
         }
+
+        private int HitsOn(Enemy enemy) =>
+            bodyHits.FindAll(info => info.Enemy == enemy).Count + weakHits.FindAll(info => info.Enemy == enemy).Count;
 
         [UnityTest]
         public IEnumerator Sniper_PiercesOnlyAfterUpgrade()

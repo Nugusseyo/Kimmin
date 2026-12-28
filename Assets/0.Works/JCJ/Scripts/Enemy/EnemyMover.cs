@@ -11,6 +11,8 @@ namespace JCJ
         private const float KnockbackDamping = 8f;
         private const float MaxKnockbackSpeed = 15f;
         private const float TurnSpeed = 8f;
+        private const float StuckTime = 0.5f;
+        private const float StuckDistance = 0.1f;
 
         private EnemyData data;
         private EnemyContext context;
@@ -21,12 +23,15 @@ namespace JCJ
         private float bobTime;
         private float strafeTime;
         private float retryTimer;
+        private float progressTimer;
+        private float lastDistance;
         private bool hasAttackSlot;
+        private bool squeezing;
         private bool active;
 
         public bool InAttackPosition { get; private set; }
         public bool IsMoving { get; private set; }
-        internal float MoveSpeed => data.MoveSpeed;
+        internal float MoveSpeed { get; private set; }
         internal Footprint Footprint { get; private set; }
         internal float HeightAboveGround => transform.position.y - groundY;
 
@@ -34,12 +39,15 @@ namespace JCJ
         {
             data = enemyData;
             context = enemyContext;
+            MoveSpeed = data.MoveSpeed * (1f + data.SpeedVariation * Random.Range(-1f, 1f));
             Footprint = new Footprint(radius, data.HoverHeight > 0f);
             knockback = Vector3.zero;
-            InAttackPosition = false;
+            InAttackPosition = IsMoving = squeezing = false;
             groundY = transform.position.y;
             bobTime = Random.value * 10f;
             strafeTime = 0f;
+            lastDistance = float.MaxValue;
+            progressTimer = 0f;
             active = true;
             context.Crowd.Add(this);
             RequestSlot();
@@ -76,8 +84,10 @@ namespace JCJ
             }
 
             var position = WalkTo(Goal(deltaTime), transform.position, deltaTime);
-            position += knockback * deltaTime;
-            knockback *= Mathf.Exp(-KnockbackDamping * deltaTime);
+            // 줄어드는 속도를 적분해, 프레임이 길어도 같은 거리만 밀린다.
+            var damping = Mathf.Exp(-KnockbackDamping * deltaTime);
+            position += knockback * ((1f - damping) / KnockbackDamping);
+            knockback *= damping;
 
             bobTime += deltaTime;
             ApplyHeight(position);
@@ -89,7 +99,8 @@ namespace JCJ
         /// <summary>End로 자리를 반납한 뒤, 오던 길로 달아난다.</summary>
         internal void Flee(float deltaTime)
         {
-            transform.position += fleeDirection * (data.MoveSpeed * deltaTime);
+            IsMoving = true;
+            transform.position += fleeDirection * (MoveSpeed * deltaTime);
             Face(fleeDirection, deltaTime);
         }
 
@@ -97,10 +108,31 @@ namespace JCJ
         {
             var offset = Horizontal(goal - position);
             var distance = offset.magnitude;
-            var step = Mathf.Min(data.MoveSpeed * deltaTime, distance);
+            var step = Mathf.Min(MoveSpeed * deltaTime, distance);
             IsMoving = distance > ArriveDistance;
             if (!IsMoving) return position + Vector3.ClampMagnitude(offset, step);
-            return context.Crowd.PushOut(this, position + context.Crowd.Steer(this, offset / distance) * step);
+
+            // 서 있는 둘의 틈이 몸보다 좁으면 밀려나기만 되풀이한다. 제자리걸음보다는 잠깐 겹치며 지나가는 편이 낫다.
+            squeezing |= IsStuck(distance, deltaTime);
+            var direction = offset / distance;
+            var next = position + (squeezing ? direction : context.Crowd.Steer(this, direction)) * step;
+            var pushed = context.Crowd.PushOut(this, next, step * 2f);
+            if (!squeezing) return pushed;
+            squeezing = pushed != next;
+            return next;
+        }
+
+        /// <summary>잠깐씩 끊어 보며, 그동안 목적지에 다가가지 못했으면 true.</summary>
+        private bool IsStuck(float distance, float deltaTime)
+        {
+            progressTimer += deltaTime;
+            // 총에 맞아 밀려난 것은 막힌 것이 아니다.
+            var pushedBack = knockback.sqrMagnitude > 0.01f;
+            if (progressTimer < StuckTime && !pushedBack) return false;
+            var stuck = !pushedBack && distance > lastDistance - StuckDistance;
+            lastDistance = distance;
+            progressTimer = 0f;
+            return stuck;
         }
 
         // 나는 적은 공격 위치에 도착한 뒤에도 좌우로 오가며 조준을 피한다.
@@ -115,9 +147,11 @@ namespace JCJ
         private void RequestSlot()
         {
             retryTimer = SlotRetryInterval;
+            var previous = destination;
             // 좌우로 오가는 적은 그 폭까지 자리로 잡아야 옆의 적과 부딪히지 않는다.
-            var room = new Footprint(Footprint.Radius + data.StrafeWidth, Footprint.Airborne);
-            hasAttackSlot = context.Slots.Reserve(this, data.AttackRange, room, transform.position, out destination);
+            hasAttackSlot = context.Slots.Reserve(this, data.AttackRange, Footprint.Widen(data.StrafeWidth),
+                transform.position, out destination);
+            if (destination != previous) lastDistance = float.MaxValue;
         }
 
         private void ApplyHeight(Vector3 position)

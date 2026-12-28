@@ -10,6 +10,7 @@ Shader "JCJ/Toon"
         _ShadeColor("Shade Tint", Color) = (0.64, 0.54, 0.68, 1)
         _RimStrength("Rim", Range(0, 1)) = 0.3
         [HideInInspector] _Overlay("Overlay (A = Amount)", Color) = (0, 0, 0, 0)
+        [HideInInspector] _Edge("Outline Highlight (A = Amount)", Color) = (0, 0, 0, 0)
         _OutlineColor("Outline Color", Color) = (0.08, 0.05, 0.07, 1)
         _OutlineWidth("Outline Width (m)", Range(0, 0.2)) = 0.016
         _OutlineMaxPixels("Outline Max (px at 1080p)", Range(1, 12)) = 4

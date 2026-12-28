@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using DG.Tweening;
 using JYG.Weapons;
 using Kimmin.UI;
 using UnityEngine;
@@ -15,8 +16,8 @@ namespace JCJ.Integration
         [SerializeField] private WeakPointHud enemyHud;
 
         [SerializeField] private SurvivalDirector director;
-        [SerializeField] private DefenseHealth player;
-        [SerializeField] private DefenseHealth barricade;
+        [SerializeField] private PlayerHealth player;
+        [SerializeField] private BarricadeHealth barricade;
 
         [SerializeField] private WeaponController weapons;
         [SerializeField] private WeaponAim aim;
@@ -29,19 +30,21 @@ namespace JCJ.Integration
         private void OnEnable()
         {
             director.WaveChanged += hud.SetWave;
-            player.Damaged += ShowPlayer;
+            player.Changed += ShowPlayer;
             barricade.Damaged += ShowBarricade;
             weapons.Changed += MarkWeapons;
             controls.Fired += OnFired;
+            controls.DryFired += OnDryFired;
         }
 
         private void OnDisable()
         {
             director.WaveChanged -= hud.SetWave;
-            player.Damaged -= ShowPlayer;
+            player.Changed -= ShowPlayer;
             barricade.Damaged -= ShowBarricade;
             weapons.Changed -= MarkWeapons;
             controls.Fired -= OnFired;
+            controls.DryFired -= OnDryFired;
         }
 
         private void Start()
@@ -56,7 +59,16 @@ namespace JCJ.Integration
             hud.SetBossProgress(director.BossProgress);
             aimGroup.position = aim.ScreenPosition;
             enemyHud.AimScreenPoint = aim.ScreenPosition;
+            TurnAim();
             if (weaponsChanged) ShowWeapons();
+        }
+
+        // 장전하는 동안 조준점이 한 바퀴 돈다. HUD에는 장전 중이라는 표시가 따로 없다.
+        private void TurnAim()
+        {
+            var weapon = weapons.CurrentWeapon;
+            if (weapon.IsReloading) aimGroup.Rotate(0f, 0f, -360f * Time.deltaTime / Mathf.Max(0.1f, weapon.ReloadTime));
+            else aimGroup.localRotation = Quaternion.identity;
         }
 
         // 무기를 바꾸는 도중에도 알림이 와서 같은 무기가 두 곳에 들어 있을 수 있다. 다 바뀐 뒤에 그린다.
@@ -77,5 +89,12 @@ namespace JCJ.Integration
         private void ShowPlayer() => hud.SetHealth(player.Current, player.Max);
         private void ShowBarricade() => hud.SetBaseHealth(barricade.Current, barricade.Max);
         private void OnFired(Weapon weapon) => hud.PlayFire();
+
+        // 쏠 때는 벌어지고, 쏠 수 없을 때는 움츠러든다.
+        private void OnDryFired()
+        {
+            aimGroup.DOKill(true);
+            aimGroup.DOPunchScale(Vector3.one * -0.25f, 0.2f, 8, 0.6f).SetLink(aimGroup.gameObject);
+        }
     }
 }

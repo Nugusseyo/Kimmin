@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Text.RegularExpressions;
 using NUnit.Framework;
 using UnityEngine;
@@ -54,7 +55,7 @@ namespace JCJ.Tests
             Assert.AreEqual(0, spawner.AliveCount, "연출이 끝나면 반납한다");
             Assert.IsFalse(enemy.gameObject.activeSelf);
 
-            var again = spawner.SpawnAt(prefab, new Vector3(4f, 0f, 20f), 2f);
+            var again = spawner.SpawnAt(prefab, new Vector3(4f, 0f, 20f), new EnemyPower(2f));
             Assert.AreSame(enemy, again, "풀에서 같은 적을 다시 써야 이 테스트가 의미 있다");
             Assert.AreEqual(EnemyState.Spawning, again.State);
             Assert.AreEqual(new Vector3(4f, 0f, 20f), again.transform.position);
@@ -112,7 +113,7 @@ namespace JCJ.Tests
             var spawner = CreateSpawner();
             var prefab = CreateMelee();
             var before = spawner.Spawn(prefab);
-            spawner.SetDifficulty(2f, 3f);
+            spawner.SetDifficulty(new EnemyPower(2f, 3f));
             var after = spawner.Spawn(prefab);
             Assert.AreEqual(30f, before.Health.Max, "이미 나온 적은 그대로다");
             Assert.AreEqual(60f, after.Health.Max);
@@ -120,6 +121,87 @@ namespace JCJ.Tests
             before.Health.TakeDamage(new DamageInfo(999f));
             AdvanceUntil(() => Player.Hits.Count > 0, "배율이 적용된 적의 타격", after);
             Assert.AreEqual(15f, Player.Hits[0].Amount);
+        }
+
+        [Test]
+        public void SpawnAt_WithoutPower_FollowsCurrentDifficulty()
+        {
+            var spawner = CreateSpawner();
+            spawner.SetDifficulty(new EnemyPower(2f, 3f), 1f);
+            var enemy = spawner.SpawnAt(CreateMelee(), Vector3.forward * 5f);
+            Assert.AreEqual(60f, enemy.Health.Max, "직접 소환한 적도 같은 웨이브의 적과 똑같이 강해야 한다");
+            Assert.IsFalse(enemy.IsElite, "정예는 무작위로 나오는 적만 된다");
+            AdvanceUntil(() => Player.Hits.Count > 0, "타격", enemy);
+            Assert.AreEqual(15f, Player.Hits[0].Amount);
+        }
+
+        [Test]
+        public void Elites_NeverExceedLimit_AndReturnWhenOneFalls()
+        {
+            var spawner = CreateSpawner(item => item.maxElites = 2);
+            var prefab = CreateMelee(data => data.DeathDuration = 5f);
+            spawner.SetDifficulty(EnemyPower.Normal, 1f);
+            var enemies = new List<Enemy>();
+            for (var i = 0; i < 6; i++) enemies.Add(spawner.Spawn(prefab));
+            Assert.AreEqual(2, enemies.FindAll(enemy => enemy.IsElite).Count, "가득 차면 보통 적으로 나온다");
+            Assert.AreEqual(6, spawner.AliveCount, "정예가 되지 못해도 적은 나온다");
+
+            enemies.Find(enemy => enemy.IsElite).Health.TakeDamage(new DamageInfo(9999f));
+            Assert.IsTrue(spawner.Spawn(prefab).IsElite, "쓰러지는 중인 정예는 세지 않는다");
+            Assert.IsFalse(spawner.Spawn(prefab).IsElite);
+        }
+
+        [Test]
+        public void SetDifficulty_AppliesOnTopOfElite()
+        {
+            var spawner = CreateSpawner(item => item.elite = EliteStats);
+            var prefab = CreateMelee();
+            spawner.SetDifficulty(new EnemyPower(2f, 3f), 1f);
+            var elite = spawner.Spawn(prefab);
+            Assert.IsTrue(Events.Spawned[0].Enemy.IsElite, "나타나는 순간 정예인지 알 수 있어야 한다");
+            Assert.AreEqual(30f * 2f * 3f, elite.Health.Max);
+
+            spawner.SetDifficulty(new EnemyPower(2f, 3f));
+            Assert.IsFalse(spawner.Spawn(prefab).IsElite, "확률을 주지 않으면 나오지 않는다");
+        }
+
+        [Test]
+        public void OnlyRegularSpawns_BecomeElite()
+        {
+            var spawner = CreateSpawner();
+            var minion = CreateMelee();
+            var boss = CreateEnemy(data => data.IsBoss = true);
+            boss.gameObject.AddComponent<MinionCaller>().minionPrefab = minion;
+            spawner.SetDifficulty(new EnemyPower(2f), 1f);
+
+            var spawned = spawner.SpawnAt(boss, Vector3.forward * 5f, new EnemyPower(4f));
+            AdvanceUntil(() => Events.Spawned.Count == 2, "졸개 소환", spawned);
+            Assert.IsFalse(spawned.IsElite, "보스는 정예가 되지 않는다");
+            Assert.IsFalse(Events.Spawned[1].Enemy.IsElite, "졸개는 정예가 되지 않는다");
+            Assert.AreEqual(60f, Events.Spawned[1].Enemy.Health.Max, "졸개에도 구간 배율은 적용된다");
+        }
+
+        [Test]
+        public void EliteFromPool_ComesBackNormal()
+        {
+            var spawner = CreateSpawner(item => item.elite = EliteStats);
+            var prefab = CreateMelee(data => data.DeathDuration = 0.5f);
+            spawner.SetDifficulty(EnemyPower.Normal, 1f);
+            var enemy = spawner.Spawn(prefab);
+            Assert.IsTrue(enemy.IsElite);
+            enemy.Health.TakeDamage(new DamageInfo(999f));
+            Advance(0.6f, spawner);
+
+            spawner.SetDifficulty(EnemyPower.Normal);
+            Assert.AreSame(enemy, spawner.Spawn(prefab), "풀에서 같은 적을 다시 써야 이 테스트가 의미 있다");
+            Assert.IsFalse(enemy.IsElite);
+            Assert.AreEqual(Vector3.one, enemy.transform.localScale);
+            Assert.AreEqual(0.8f, enemy.BodyWidth, 0.001f);
+            Assert.AreEqual(2f, enemy.HeadPosition.y, 0.001f);
+            Assert.AreEqual(30f, enemy.Health.Max);
+            enemy.Health.TakeDamage(new DamageInfo(999f));
+            Assert.IsFalse(Events.Killed[1].IsElite);
+            Assert.AreEqual(7, Events.Killed[1].Gold, "정예의 골드가 남으면 안 된다");
         }
 
         [Test]

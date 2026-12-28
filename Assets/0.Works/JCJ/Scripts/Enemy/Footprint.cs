@@ -8,14 +8,20 @@ namespace JCJ
 
         public readonly float Radius;
         public readonly bool Airborne;
+        private readonly bool giant;
 
-        public Footprint(float radius, bool airborne = false)
+        public Footprint(float radius, bool airborne = false) : this(radius, airborne, radius > GiantRadius) { }
+
+        private Footprint(float radius, bool airborne, bool giant)
         {
             Radius = radius;
             Airborne = airborne;
+            this.giant = giant;
         }
 
-        internal bool Blocks(in Footprint other) =>
-            Airborne == other.Airborne || Radius > GiantRadius || other.Radius > GiantRadius;
+        /// <summary>좌우로 오가는 폭까지 넓힌 자리. 몸이 커진 것은 아니므로 거인으로 보지 않는다.</summary>
+        internal Footprint Widen(float width) => new Footprint(Radius + width, Airborne, giant);
+
+        internal bool Blocks(in Footprint other) => Airborne == other.Airborne || giant || other.giant;
     }
 }

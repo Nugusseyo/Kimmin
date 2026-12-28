@@ -1,6 +1,8 @@
 using System.Collections.Generic;
+using System.Text.RegularExpressions;
 using NUnit.Framework;
 using UnityEngine;
+using UnityEngine.TestTools;
 
 namespace JCJ.Tests
 {
@@ -118,6 +120,46 @@ namespace JCJ.Tests
         }
 
         [Test]
+        public void BossKill_DoesNotEndTheGame()
+        {
+            Assert.Less(director.BossProgress, 1f);
+            Run(33.5f);
+            Assert.AreEqual(1f, director.BossProgress);
+            bosses[0].Health.TakeDamage(new DamageInfo(99999f));
+            Run(1f);
+            Assert.AreEqual(SurvivalState.Running, director.State, "보스를 잡아도 남은 시간을 버텨야 한다");
+            Run(30f);
+            Assert.AreEqual(1, cleared);
+        }
+
+        [Test]
+        public void PlayerDownAsTimeRunsOut_IsDefeatOnly()
+        {
+            Run(1f);
+            director.SkipTo(config.Duration);
+            Player.health = 0f;
+            Run(1f);
+            Assert.AreEqual(1, failed);
+            Assert.AreEqual(0, cleared, "승리와 패배를 함께 알리면 결과 화면이 둘 뜬다");
+        }
+
+        [Test]
+        public void EliteChance_StartsWithItsOwnWave()
+        {
+            spawner.elite = EliteStats;
+            config.phases[1].openingCount = 1;
+            config.phases[2].openingCount = 1;
+            config.phases[2].healthMultiplier = 2f;
+            config.phases[2].eliteChance = 1f;
+            Run(9.9f);
+            Assert.IsFalse(Events.Spawned.Exists(info => info.Enemy.IsElite));
+            Run(0.2f);
+            var elite = Events.Spawned[Events.Spawned.Count - 1].Enemy;
+            Assert.IsTrue(elite.IsElite);
+            Assert.AreEqual(30f * 2f * 3f, elite.Health.Max, 0.01f);
+        }
+
+        [Test]
         public void Cleared_RemainingEnemiesRetreatWithoutGold()
         {
             Run(1f);
@@ -202,6 +244,20 @@ namespace JCJ.Tests
             Assert.AreEqual(0, spawner.AliveCount);
             Assert.AreEqual(6 + 1, spawner.transform.childCount,
                 "전투 중에 끊기지 않도록 졸개 6마리와 보스를 미리 만든다");
+        }
+
+        [TestCase(true)]
+        [TestCase(false)]
+        public void MissingLink_LogsErrorInsteadOfCrashing(bool withConfig)
+        {
+            LogAssert.Expect(LogType.Error, new Regex("Config와 Spawner"));
+            var another = CreateObject("Another").AddComponent<SurvivalDirector>();
+            if (withConfig) another.config = config;
+            else another.spawner = spawner;
+            EnableLifecycle(another);
+            another.SendMessage("Start");
+            another.Tick(Frame);
+            Assert.AreEqual(SurvivalState.Idle, another.State);
         }
 
         [Test]

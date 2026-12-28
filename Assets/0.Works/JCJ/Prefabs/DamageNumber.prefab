@@ -125,4 +125,4 @@ MonoBehaviour:
   popScale: 1.8
   startHeight: 80
   rise: 140
-  spread: 60
+  spread: 100

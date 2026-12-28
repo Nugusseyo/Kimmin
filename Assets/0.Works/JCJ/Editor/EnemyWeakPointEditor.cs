@@ -65,7 +65,7 @@ namespace JCJ.Editor
 
                 if (GUILayout.Button("복제", GUILayout.Width(44)))
                 {
-                    Duplicate(weakPoint);
+                    Select(WeakPointPlacer.Duplicate(Enemy, weakPoint));
                     GUIUtility.ExitGUI();
                 }
                 if (GUILayout.Button("삭제", GUILayout.Width(44)))
@@ -76,10 +76,16 @@ namespace JCJ.Editor
             }
 
             foreach (var weakPoint in Enemy.GetComponentsInChildren<EnemyWeakPoint>(true))
+            {
                 if (WeakPointPlacer.IsBuried(Enemy, weakPoint))
                     EditorGUILayout.HelpBox(
                         $"'{weakPoint.label}'은 정면에서 쏘면 Hitbox에 먼저 막힙니다. 앞으로 옮기거나 반지름을 키우세요.",
                         MessageType.Warning);
+                if (WeakPointPlacer.NeverOpens(Enemy, weakPoint))
+                    EditorGUILayout.HelpBox(
+                        $"'{weakPoint.label}'은 게임에서 열리지 않습니다. Always Exposed를 켜거나 ChargePattern의 " +
+                        "Weak Points에 넣으세요.", MessageType.Warning);
+            }
         }
 
         private void DrawSelected()
@@ -144,10 +150,7 @@ namespace JCJ.Editor
             EditorGUI.BeginChangeCheck();
             var moved = Handles.PositionHandle(position, Quaternion.identity);
             if (EditorGUI.EndChangeCheck())
-            {
-                Undo.RecordObject(weakPoint.transform, "약점 이동");
-                weakPoint.transform.position = moved;
-            }
+                WeakPointPlacer.Move(Enemy, weakPoint, moved);
 
             EditorGUI.BeginChangeCheck();
             var radius = Handles.RadiusHandle(Quaternion.identity, position, weakPoint.radius);
@@ -174,25 +177,6 @@ namespace JCJ.Editor
                 var direction = facing * Quaternion.Euler(0f, 0f, i * 90f) * Vector3.right;
                 Handles.DrawLine(center + direction * (radius * 0.45f), center + direction * (radius * 0.75f), 2f);
             }
-        }
-
-        private void Duplicate(EnemyWeakPoint source)
-        {
-            var copy = Instantiate(source, source.transform.parent);
-            copy.name = source.name + " Copy";
-            copy.label = source.label + " 복사";
-            var position = source.transform.position + Enemy.transform.right * (source.radius * 2f);
-            // 옆으로 옮긴 자리의 모델 표면에 다시 붙인다. 표면이 없으면 옮긴 자리에 둔다.
-            var forward = Enemy.transform.forward;
-            var ray = new Ray(position + forward * 20f, -forward);
-            if (WeakPointPlacer.TryPickSurface(Enemy, ray, out var point, out var bone))
-            {
-                position = point;
-                copy.followBone = bone;
-            }
-            copy.transform.position = position;
-            Undo.RegisterCreatedObjectUndo(copy.gameObject, "약점 복제");
-            Select(copy);
         }
 
         private void Select(EnemyWeakPoint weakPoint)

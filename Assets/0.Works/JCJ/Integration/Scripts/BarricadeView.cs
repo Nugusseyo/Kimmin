@@ -8,7 +8,7 @@ namespace JCJ.Integration
     /// 택배 상자 바리케이드의 모습. 체력에 따라 다섯 묶음을 멀쩡한 것, 찌그러진 것, 부서진 것으로 바꾼다.
     /// 나누는 규칙은 NKT의 CombatHud.SetBaseHealth와 같아서 HUD의 상자 칸과 언제나 짝이 맞는다.
     /// </summary>
-    [RequireComponent(typeof(DefenseHealth))]
+    [RequireComponent(typeof(BarricadeHealth))]
     public sealed class BarricadeView : MonoBehaviour
     {
         [Serializable]
@@ -27,9 +27,9 @@ namespace JCJ.Integration
         [SerializeField] private ParticleSystem scraps;
         [SerializeField] private ParticleSystem dust;
 
-        private DefenseHealth health;
+        private BarricadeHealth health;
 
-        private void Awake() => health = GetComponent<DefenseHealth>();
+        private void Awake() => health = GetComponent<BarricadeHealth>();
         private void OnEnable() => health.Damaged += OnDamaged;
         private void OnDisable() => health.Damaged -= OnDamaged;
 

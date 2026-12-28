@@ -29,8 +29,9 @@ namespace JCJ.Integration
         [SerializeField] private EnemySpawner spawner;
         [Tooltip("반경 1m로 만든 폭발 연출. 실제 반경만큼 키워서 재생한다")]
         [SerializeField] private ParticleSystem blastEffect;
-        [Tooltip("적에게 붙어 쪼는 동안 보이는 새")]
+        [Tooltip("적에게 붙어 쪼는 동안 보이는 새. 비우면 피해만 들어간다")]
         [SerializeField] private GameObject birdPrefab;
+        [SerializeField] private GameSounds sounds;
         [SerializeField, Min(0)] private float pierceRange = 25f;
         [Tooltip("딱따구리가 다른 적에게 옮겨 붙을 수 있는 거리")]
         [SerializeField, Min(0)] private float chainRange = 8f;
@@ -51,12 +52,10 @@ namespace JCJ.Integration
 
         private void Blast(Enemy direct, float damage, Vector3 center, float radius)
         {
-            if (blastEffect)
-            {
-                blastEffect.transform.position = center;
-                blastEffect.transform.localScale = Vector3.one * radius;
-                blastEffect.Play(true);
-            }
+            blastEffect.transform.position = center;
+            blastEffect.transform.localScale = Vector3.one * radius;
+            blastEffect.Play(true);
+            sounds.PlayBlast();
 
             FindAlive(direct);
             foreach (var enemy in targets)

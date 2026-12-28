@@ -18,6 +18,10 @@ namespace JCJ.Tests
         /// <summary>한 번에 흘리는 시간(초).</summary>
         protected const float Frame = 0.05f;
 
+        /// <summary>체력 3배, 피해 2배, 골드 4배, 크기 1.5배.</summary>
+        protected static readonly EliteStats EliteStats =
+            new EliteStats { health = 3f, damage = 2f, gold = 4f, scale = 1.5f };
+
         private readonly List<Object> created = new List<Object>();
         private readonly HashSet<EnemyProjectile> projectiles = new HashSet<EnemyProjectile>();
         private Random.State randomState;
@@ -85,6 +89,7 @@ namespace JCJ.Tests
             var data = Track(ScriptableObject.CreateInstance<EnemyData>());
             data.MaxHealth = 30f;
             data.Gold = 7;
+            data.SpeedVariation = 0f;
             setup?.Invoke(data);
 
             var enemy = CreateObject("Enemy").AddComponent<Enemy>();

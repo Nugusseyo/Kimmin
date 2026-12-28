@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using NUnit.Framework;
+using UnityEditor;
 using UnityEngine;
 
 namespace JCJ.Tests
@@ -112,6 +113,71 @@ namespace JCJ.Tests
         }
 
         [Test]
+        public void Crowd_ElitesKeepTheirWiderBodiesApart()
+        {
+            var elite = EnemyPower.Normal.AsElite(EliteStats);
+            var line = new AttackSlots(Vector3.zero, Vector3.forward, 10f, 5f);
+            var standing = CreateMelee(data => data.AttackRange = 7f);
+            SpawnInLine(standing, 7f, line, Crowd, elite);
+            AdvanceUntil(() => standing.State == EnemyState.Attacking, "길을 막고 섬", standing);
+
+            var walker = CreateMelee();
+            SpawnInLine(walker, 15f, line, Crowd, elite);
+            var closest = float.MaxValue;
+            AdvanceUntil(() =>
+            {
+                closest = Mathf.Min(closest,
+                    Vector3.Distance(walker.transform.position, standing.transform.position));
+                return walker.State == EnemyState.Attacking;
+            }, "막은 적을 지나 공격 자리에 도착", standing, walker);
+            Assert.GreaterOrEqual(closest, 0.8f * 1.5f - 0.01f, "커진 몸끼리도 겹치지 않는다");
+        }
+
+        [Test]
+        public void SameKind_WalksAtSlightlyDifferentSpeeds()
+        {
+            var slowest = float.MaxValue;
+            var fastest = 0f;
+            for (var i = 0; i < 20; i++)
+            {
+                var enemy = CreateMelee(data =>
+                {
+                    data.MoveSpeed = 5f;
+                    data.SpeedVariation = 0.1f;
+                    data.SpawnDuration = 0f;
+                });
+                Spawn(enemy, 30f);
+                enemy.Tick(0f);
+                Advance(2f, enemy);
+                var speed = Vector3.Distance(Vector3.forward * 30f, enemy.transform.position) / 2f;
+                slowest = Mathf.Min(slowest, speed);
+                fastest = Mathf.Max(fastest, speed);
+                enemy.gameObject.SetActive(false);
+            }
+            Assert.GreaterOrEqual(slowest, 4.5f - 0.001f);
+            Assert.LessOrEqual(fastest, 5.5f + 0.001f, "정한 비율보다 빨라지지 않는다");
+            Assert.Greater(fastest - slowest, 0.5f, "눈에 띄게 흩어져야 한다");
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void Feet_MatchGroundSpeed(bool isElite)
+        {
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/0.Works/JCJ/Prefabs/Enemy_Rusher.prefab");
+            var enemy = Track(Object.Instantiate(prefab)).GetComponent<Enemy>();
+            Spawn(enemy, 30f);
+            enemy.Spawn(CreateContext(), isElite ? EnemyPower.Normal.AsElite(EliteStats) : EnemyPower.Normal);
+            AdvanceUntil(() => enemy.State == EnemyState.Approaching, "등장이 끝남", enemy);
+            var from = DistanceToPlayer(enemy);
+            Advance(1f, enemy);
+
+            // 재생 속도 1일 때 발이 나아가는 거리에, 커진 몸의 보폭을 곱하면 실제로 간 거리여야 한다.
+            var playback = enemy.GetComponentInChildren<Animator>().GetFloat("MoveSpeed");
+            var stride = enemy.GetComponent<EnemyView>().strideSpeed * enemy.transform.localScale.x;
+            Assert.AreEqual(from - DistanceToPlayer(enemy), playback * stride, 0.01f, "발이 땅에서 미끄러진다");
+        }
+
+        [Test]
         public void Crowd_FlyerPassesStraightOverGroundEnemy()
         {
             var line = new AttackSlots(Vector3.zero, Vector3.forward, 10f, 5f);
@@ -206,6 +272,13 @@ namespace JCJ.Tests
         }
 
         [Test]
+        public void HitDirection_LengthDoesNotChangeForce()
+        {
+            var info = new DamageInfo(1f, null, new Vector3(0f, 0f, 20f), 5f);
+            Assert.AreEqual(Vector3.forward, info.Direction, "무기가 거리 벡터를 그대로 넘겨도 멀리 날아가면 안 된다");
+        }
+
+        [Test]
         public void KnockbackResistance_ReducesPush()
         {
             Assert.AreEqual(0f, PushedDistance(Frame, 1f), 0.001f, "저항이 1이면 밀리지 않는다");
@@ -230,11 +303,14 @@ namespace JCJ.Tests
             return distance;
         }
 
-        private void SpawnInLine(Enemy enemy, float distance, AttackSlots line, EnemyCrowd crowd)
+        private void SpawnInLine(Enemy enemy, float distance, AttackSlots line, EnemyCrowd crowd) =>
+            SpawnInLine(enemy, distance, line, crowd, EnemyPower.Normal);
+
+        private void SpawnInLine(Enemy enemy, float distance, AttackSlots line, EnemyCrowd crowd, EnemyPower power)
         {
             enemy.transform.SetPositionAndRotation(Vector3.forward * distance, Quaternion.LookRotation(Vector3.back));
             EnableLifecycle(enemy);
-            enemy.Spawn(new EnemyContext(Player.transform, Player, line, crowd, Launcher, null));
+            enemy.Spawn(new EnemyContext(Player.transform, Player, line, crowd, Launcher, null), power);
         }
     }
 }

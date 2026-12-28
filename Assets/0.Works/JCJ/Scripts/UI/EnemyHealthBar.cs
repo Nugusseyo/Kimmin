@@ -1,16 +1,19 @@
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace JCJ
 {
-    /// <summary>적 머리 위 체력바. 맞으면 나타나고 한동안 맞지 않으면 사라진다.</summary>
+    /// <summary>적 머리 위 체력바. 맞으면 나타나고 한동안 맞지 않으면 사라진다. 정예는 금색 테두리와 글자로 구별한다.</summary>
     [DisallowMultipleComponent]
     [RequireComponent(typeof(HealthBarGraphic), typeof(CanvasGroup))]
     public sealed class EnemyHealthBar : MonoBehaviour
     {
-        [SerializeField, Min(0)] private float visibleTime = 3f;
+        [SerializeField, Min(0)] private float visibleTime = 1.5f;
         [SerializeField, Min(0.01f)] private float fadeTime = 0.25f;
         [Tooltip("방금 맞은 적이 아니면 이만큼 흐려진다. 여러 적이 겹쳐도 지금 쏘는 적이 눈에 띈다")]
-        [SerializeField, Range(0, 1)] private float idleAlpha = 0.45f;
+        [SerializeField, Range(0, 1)] private float idleAlpha = 0.25f;
+        [SerializeField] internal Text eliteLabel;
+        [SerializeField] private Color eliteColor = new Color(1f, 0.8f, 0.2f);
         [Header("1080p 기준 픽셀")]
         [SerializeField, Min(1)] private float height = 8f;
         [SerializeField, Min(1)] private float minWidth = 60f;
@@ -27,6 +30,7 @@ namespace JCJ
         private float headOffset;
         private float lastRatio;
         private float timer;
+        private bool isElite;
 
         internal void Bind(Enemy target)
         {
@@ -41,7 +45,9 @@ namespace JCJ
             lastRatio = target.Health.Ratio;
             timer = visibleTime;
             graphic.ResetTo(target.RatioBeforeHit);
-            graphic.enabled = false;
+            isElite = target.IsElite;
+            graphic.frameColor = isElite ? eliteColor : Color.clear;
+            graphic.enabled = eliteLabel.enabled = false;
             group.alpha = 1f;
             // 약점 마커와 데미지 숫자보다 뒤에 그린다.
             transform.SetAsFirstSibling();
@@ -70,6 +76,7 @@ namespace JCJ
 
             var screen = view.WorldToScreenPoint(position);
             graphic.enabled = screen.z > view.nearClipPlane;
+            eliteLabel.enabled = isElite && graphic.enabled;
             if (!graphic.enabled) return true;
 
             var edge = view.WorldToScreenPoint(position + view.transform.right * bodyWidth);

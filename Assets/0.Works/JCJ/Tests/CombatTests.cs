@@ -105,6 +105,20 @@ namespace JCJ.Tests
         }
 
         [Test]
+        public void CoverBreaker_HitsHarderOnlyWhileCoverStands()
+        {
+            var cover = CreateHealth("Cover", 20f);
+            var enemy = CreateMelee();
+            Set(enemy.GetComponent<MeleeAttack>(), "coverDamageScale", 2f);
+            Spawn(enemy, 3f, cover);
+
+            AdvanceUntil(() => Player.Hits.Count == 1, "엄폐물이 부서진 뒤 플레이어가 맞음", enemy);
+            Assert.AreEqual(2, cover.Hits.Count, "체력 20인 엄폐물은 두 배인 10씩 두 번 맞고 부서진다");
+            Assert.AreEqual(10f, cover.Hits[0].Amount);
+            Assert.AreEqual(5f, Player.Hits[0].Amount, "플레이어는 보통 피해를 받는다");
+        }
+
+        [Test]
         public void Cover_DoesNotStopProjectiles()
         {
             var cover = CreateHealth("Cover", 1000f);

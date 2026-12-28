@@ -11,6 +11,9 @@ namespace JCJ
     [RequireComponent(typeof(SphereCollider))]
     public sealed class EnemyProjectile : MonoBehaviour, IDamageable
     {
+        // 여러 발 맞혀야 하는 투사체는 맞을수록 이 비율까지 작아져, 깎이고 있음을 보여준다.
+        private const float WornScale = 0.6f;
+
         [Tooltip("이만큼 맞으면 격추된다. 1이면 어떤 무기든 한 발")]
         [SerializeField, Min(0.01f)] private float maxHealth = 1f;
         [Header("격추 판정: 멀리 있어 작게 보일수록 넓어진다")]
@@ -19,6 +22,8 @@ namespace JCJ
         [SerializeField, Min(0)] private float shotRadiusPerMeter = 0.05f;
 
         private SphereCollider shotCollider;
+        private EnemyTint tint;
+        private Vector3 baseScale;
         private Transform targetPoint;
         private IDamageable target;
         private Action<EnemyProjectile> finished;
@@ -30,6 +35,10 @@ namespace JCJ
         private float progress;
 
         public bool IsAlive => finished != null && health > 0f;
+        /// <summary>격추까지 남은 체력 비율.</summary>
+        public float HealthRatio => Mathf.Clamp01(health / maxHealth);
+        /// <summary>발사된 곳에서 플레이어까지 온 정도(0~1). 1이면 맞는다.</summary>
+        public float Progress => progress;
 
         /// <param name="curve">날아가는 도중 바깥으로 가장 멀리 벌어지는 정도</param>
         internal void Launch(Transform aimPoint, IDamageable damageTarget, float flySpeed, float amount, Vector3 curve,
@@ -43,6 +52,13 @@ namespace JCJ
             finished = onFinished;
             origin = transform.position;
             health = maxHealth;
+            if (tint == null)
+            {
+                tint = new EnemyTint(transform, null);
+                baseScale = transform.localScale;
+            }
+            tint.Reset();
+            transform.localScale = baseScale;
             progress = 0f;
             Face(PositionAt(0.02f) - origin);
             UpdateShotRadius();
@@ -52,8 +68,18 @@ namespace JCJ
         {
             if (!IsAlive || !(info.Amount > 0f)) return;
             health -= info.Amount;
-            if (health > 0f) return;
-            EnemyEvents.RaiseProjectileShotDown(new ProjectileShotDownInfo(transform.position));
+            if (health <= 0f)
+            {
+                ShootDown();
+                return;
+            }
+            tint.Flash();
+            transform.localScale = baseScale * Mathf.Lerp(WornScale, 1f, HealthRatio);
+        }
+
+        internal void ShootDown()
+        {
+            EnemyEvents.RaiseProjectileShotDown(new ProjectileShotDownInfo(transform.position, baseScale.x));
             Finish();
         }
 
@@ -68,6 +94,7 @@ namespace JCJ
                 return;
             }
 
+            tint.Tick(deltaTime);
             progress += speed * deltaTime / Mathf.Max(0.1f, Vector3.Distance(origin, targetPoint.position));
             var from = transform.position;
             var to = PositionAt(Mathf.Min(1f, progress));

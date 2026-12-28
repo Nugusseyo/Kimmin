@@ -4,7 +4,8 @@ using UnityEngine;
 namespace JCJ
 {
     /// <summary>
-    /// 피격, 기절, 예고, 분노 색을 외형 위에 덧입힌다. 앞에 적은 것이 우선한다.
+    /// 몸에는 피격, 기절, 예고, 분노 색을 옅게 덧입히고(앞에 적은 것이 우선), 외곽선으로는 정예와 예고를 알린다.
+    /// 둘을 나눠 그려 맞거나 기절한 중에도 정예와 예고를 알아볼 수 있다.
     /// 머티리얼을 복제하지 않도록 PropertyBlock만 쓴다.
     /// </summary>
     internal sealed class EnemyTint
@@ -15,14 +16,16 @@ namespace JCJ
         private const float FlashAmount = 0.8f;
         private const float StunAmount = 0.4f;
         private const float EnrageAmount = 0.25f;
-        private const float TelegraphMin = 0.1f;
-        private const float TelegraphMax = 0.5f;
+        private const float TelegraphAmount = 0.35f;
+        private const float ElitePulseSpeed = 1.2f;
 
         private static readonly Color FlashColor = new Color(1.5f, 1.5f, 1.5f);
-        private static readonly Color StunColor = new Color(0.3f, 0.6f, 1f);
-        private static readonly Color EnrageColor = new Color(1f, 0.1f, 0.05f);
+        private static readonly Color StunColor = new Color(0.3f, 0.6f, 1f, StunAmount);
+        private static readonly Color EnrageColor = new Color(1f, 0.1f, 0.05f, EnrageAmount);
+        private static readonly Color EliteColor = new Color(1f, 0.74f, 0.08f);
         // JCJ/Toon 셰이더는 음영과 무늬를 남긴 채 _Overlay를 덧칠한다. 다른 셰이더는 기본색을 섞는다.
         private static readonly int Overlay = Shader.PropertyToID("_Overlay");
+        private static readonly int Edge = Shader.PropertyToID("_Edge");
         private static readonly int BaseColor = Shader.PropertyToID("_BaseColor");
 
         private readonly struct Slot
@@ -45,10 +48,12 @@ namespace JCJ
         private float telegraphDuration;
         private float telegraphTime;
         private float flashTimer;
+        private float eliteTime;
         private bool tinted;
 
         internal bool Stunned { get; set; }
         internal bool Enraged { get; set; }
+        internal bool Elite { get; set; }
 
         /// <param name="ignored">물들이지 않을 부분(기절 별 등)</param>
         internal EnemyTint(Transform visual, GameObject ignored)
@@ -70,7 +75,7 @@ namespace JCJ
         internal void Reset()
         {
             flashTimer = -FlashInterval;
-            Stunned = Enraged = false;
+            Stunned = Enraged = Elite = false;
             EndTelegraph();
             Clear();
         }
@@ -93,30 +98,53 @@ namespace JCJ
         {
             flashTimer -= deltaTime;
             telegraphTime += deltaTime;
-            if (flashTimer > 0f) Apply(FlashColor, FlashAmount * flashTimer / FlashDuration);
-            else if (Stunned) Apply(StunColor, StunAmount);
-            else if (telegraphDuration > 0f) Apply(telegraphColor, TelegraphAmount());
-            else if (Enraged) Apply(EnrageColor, EnrageAmount);
+            eliteTime += deltaTime;
+            var blink = telegraphDuration > 0f ? Blink() : 0f;
+            var body = BodyColor(blink);
+            var edge = EdgeColor(blink);
+            if (body.a > 0f || edge.a > 0f) Apply(body, edge);
             else Clear();
         }
 
-        // 맞는 순간이 가까워질수록 빨리 깜빡인다(초당 1.5번에서 7.5번까지).
-        private float TelegraphAmount()
+        private Color BodyColor(float blink)
         {
-            var progress = Mathf.Clamp01(telegraphTime / telegraphDuration);
-            var cycles = telegraphDuration * progress * (1.5f + 3f * progress);
-            return Mathf.Lerp(TelegraphMin, TelegraphMax, 0.5f - 0.5f * Mathf.Cos(cycles * 2f * Mathf.PI));
+            if (flashTimer > 0f) return Fade(FlashColor, FlashAmount * flashTimer / FlashDuration);
+            if (Stunned) return StunColor;
+            var calm = Enraged ? EnrageColor : Fade(telegraphColor, 0f);
+            return Color.Lerp(calm, Fade(telegraphColor, TelegraphAmount), blink);
         }
 
-        private void Apply(Color color, float amount)
+        private Color EdgeColor(float blink)
+        {
+            if (!Elite) return Fade(telegraphColor, blink);
+            var gold = Fade(EliteColor, 0.85f + 0.15f * Mathf.Sin(eliteTime * ElitePulseSpeed * 2f * Mathf.PI));
+            return Color.Lerp(gold, Fade(telegraphColor, 1f), blink);
+        }
+
+        // 맞는 순간이 가까워질수록 빨리 깜빡이고(초당 1.5번에서 7.5번까지), 맞는 순간에는 가장 진하다.
+        private float Blink()
+        {
+            var progress = Mathf.Clamp01(telegraphTime / telegraphDuration);
+            var blinks = Mathf.Max(0f, Mathf.Round(telegraphDuration * 4.5f - 0.5f)) + 0.5f;
+            var cycles = blinks * progress * (1f + 2f * progress) / 3f;
+            return 0.5f - 0.5f * Mathf.Cos(cycles * 2f * Mathf.PI);
+        }
+
+        private static Color Fade(Color color, float amount) => new Color(color.r, color.g, color.b, amount);
+
+        private void Apply(Color body, Color edge)
         {
             tinted = true;
             foreach (var slot in slots)
             {
                 if (!slot.Renderer) continue;
                 block.Clear();
-                if (slot.Base is { } original) block.SetColor(BaseColor, Color.Lerp(original, color, amount));
-                else block.SetColor(Overlay, new Color(color.r, color.g, color.b, amount));
+                if (slot.Base is { } original) block.SetColor(BaseColor, Color.Lerp(original, body, body.a));
+                else
+                {
+                    block.SetColor(Overlay, body);
+                    block.SetColor(Edge, edge);
+                }
                 slot.Renderer.SetPropertyBlock(block, slot.Index);
             }
         }

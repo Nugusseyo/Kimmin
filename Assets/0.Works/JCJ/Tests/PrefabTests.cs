@@ -1,8 +1,8 @@
-using System.Collections.Generic;
+using System.IO;
 using System.Linq;
+using JCJ.Editor;
 using NUnit.Framework;
 using UnityEditor;
-using UnityEditor.Animations;
 using UnityEngine;
 
 namespace JCJ.Tests
@@ -13,34 +13,31 @@ namespace JCJ.Tests
         private const string Folder = "Assets/0.Works/JCJ/";
         private const string SystemPrefab = "EnemySystem";
 
+        // 폴더에 넣은 프리팹은 이름을 적지 않아도 모두 검사한다.
+        private static readonly string[] AllPrefabs = AssetDatabase.FindAssets("t:Prefab", new[] { Folder + "Prefabs" })
+            .Select(guid => Path.GetFileNameWithoutExtension(AssetDatabase.GUIDToAssetPath(guid))).ToArray();
         private static readonly string[] Enemies =
-        {
-            "Enemy_Rusher", "Enemy_Rusher_Worker", "Enemy_Shooter", "Enemy_Flyer", "Enemy_Tank", "Enemy_Boss",
-        };
-        private static readonly string[] Minions = Enemies.Where(name => name != "Enemy_Boss").ToArray();
-        private static readonly string[] AllPrefabs = Enemies
-            .Concat(new[] { "EnemyProjectile", "EnemyProjectile_Sonic", SystemPrefab }).ToArray();
-
-        // 비워 두어도 되는 참조. 대신할 값이 있거나 씬에서 넣는다.
-        private static readonly HashSet<string> Optional = new HashSet<string>
-        {
-            "AttackAnnouncer.source", "EnemyProp.liveEffect", "EnemyView.stunEffect", "EnemySounds.output",
-            "WeakPointHud.viewCamera", "EnemySpawner.targetPoint", "EnemySpawner.cover",
-        };
+            AllPrefabs.Where(name => Load(name).TryGetComponent<Enemy>(out _)).ToArray();
+        private static readonly string[] Minions =
+            Enemies.Where(name => !Load(name).TryGetComponent<BossController>(out _)).ToArray();
 
         [Test]
         public void Prefab_HasNoMissingScriptOrReference([ValueSource(nameof(AllPrefabs))] string name) =>
-            Assert.IsEmpty(FindBrokenReferences(Load(name)));
+            Assert.IsEmpty(EnemyChecker.FindBrokenReferences(Load(name)));
 
         [Test]
-        public void ReferenceCheck_NoticesWhatGoesMissing()
+        public void Enemy_PassesTheCheckerMenu([ValueSource(nameof(Enemies))] string name) =>
+            Assert.IsEmpty(EnemyChecker.Check(Load(name).GetComponent<Enemy>()));
+
+        [Test]
+        public void EveryEnemyData_BelongsToOnePrefab()
         {
-            var copy = Track(Object.Instantiate(Load("Enemy_Shooter")));
-            Assert.IsEmpty(FindBrokenReferences(copy));
-            copy.GetComponent<ProjectileAttack>().muzzle = null;
-            copy.GetComponentInChildren<SkinnedMeshRenderer>().sharedMesh = null;
-            var broken = FindBrokenReferences(copy);
-            Assert.AreEqual(2, broken.Count, string.Join("\n", broken));
+            var used = Enemies.Select(name => Load(name).GetComponent<Enemy>().Data).ToArray();
+            var made = AssetDatabase.FindAssets("t:EnemyData", new[] { Folder + "Data" })
+                .Select(guid => AssetDatabase.LoadAssetAtPath<EnemyData>(AssetDatabase.GUIDToAssetPath(guid)));
+            CollectionAssert.AreEquivalent(made, used, "쓰이지 않거나 둘이 함께 쓰는 데이터가 있다");
+            CollectionAssert.AllItemsAreUnique(used.Select(data => data.DisplayName), "소개에 같은 이름이 두 번 나온다");
+            CollectionAssert.AllItemsAreUnique(used.Select(data => data.Tip), "소개 문구를 그대로 복사한 적이 있다");
         }
 
         [Test]
@@ -48,65 +45,23 @@ namespace JCJ.Tests
         {
             var enemy = Load(name).GetComponent<Enemy>();
             var data = enemy.Data;
-            Assert.IsNotEmpty(data.DisplayName);
             Assert.Greater(data.MaxHealth, 0f);
-            Assert.Greater(data.Gold, 0, "처치하면 골드를 준다");
-            Assert.Greater(data.MoveSpeed, 0f);
-            Assert.Greater(data.Damage, 0f);
-            Assert.GreaterOrEqual(data.TelegraphTime, enemy.GetComponent<EnemyView>().attackLead,
-                "예고가 공격 동작의 앞부분보다 짧으면 동작이 끝나기 전에 맞는다");
             Assert.GreaterOrEqual(data.AttackRange, 1f);
             Assert.GreaterOrEqual(data.AttackInterval, 0.1f);
             Assert.GreaterOrEqual(data.DeathDuration, 0.5f, "쓰러지는 동작이 보일 시간이 있어야 한다");
-            Assert.AreEqual(name == "Enemy_Boss", data.IsBoss);
-        }
-
-        [Test]
-        public void EveryCollider_LeadsWeaponsToTheRightPart([ValueSource(nameof(Enemies))] string name)
-        {
-            foreach (var part in Load(name).GetComponentsInChildren<Collider>(true))
-            {
-                Assert.IsFalse(part.isTrigger, $"{part.name}: 무기는 트리거를 무시한다");
-                var target = part.GetComponentInParent<IDamageable>(true);
-                var expected = part.TryGetComponent<EnemyWeakPoint>(out _) ? typeof(EnemyWeakPoint)
-                    : part.TryGetComponent<EnemyShield>(out _) ? typeof(EnemyShield)
-                    : typeof(EnemyHealth);
-                Assert.AreEqual(expected, target?.GetType(), $"{part.name}을 맞혔을 때 피해를 받는 부위");
-            }
-        }
-
-        [Test]
-        public void Animator_HasEveryParameterTheViewDrives([ValueSource(nameof(Enemies))] string name)
-        {
-            var controller = Load(name).GetComponentInChildren<Animator>(true).runtimeAnimatorController;
-            if (controller is AnimatorOverrideController replaced) controller = replaced.runtimeAnimatorController;
-            var parameters = ((AnimatorController)controller).parameters.Select(item => item.name).ToArray();
-            CollectionAssert.IsSubsetOf(new[] { "Attack", "Hit", "Die", "Moving", "Telegraph", "Cheer", "MoveSpeed" },
-                parameters, "없는 파라미터는 오류 없이 무시되어 동작만 사라진다");
-            if (name == "Enemy_Boss") CollectionAssert.Contains(parameters, "Stunned");
-        }
-
-        [Test]
-        public void WeakPoints_FollowABoneOfTheirOwnBody([ValueSource(nameof(Enemies))] string name)
-        {
-            foreach (var weakPoint in Load(name).GetComponentsInChildren<EnemyWeakPoint>(true))
-            {
-                Assert.IsTrue(weakPoint.followBone, $"{weakPoint.label}: Follow Bone이 비면 몸이 움직여도 제자리에 남는다");
-                Assert.IsTrue(weakPoint.followBone.IsChildOf(weakPoint.GetComponentInParent<Enemy>(true).transform));
-                Assert.Greater(weakPoint.damageMultiplier, 1f, weakPoint.label);
-                Assert.AreEqual(weakPoint.radius * 2f, weakPoint.transform.localScale.x, 0.001f,
-                    $"{weakPoint.label}: 보이는 크기와 맞는 크기가 다르다");
-            }
+            Assert.AreEqual(!Minions.Contains(name), data.IsBoss);
         }
 
         [Test]
         public void Boss_ChargeCanBeStoppedAndPatternsAreReady()
         {
             var boss = Load("Enemy_Boss");
-            var patterns = boss.GetComponent<BossController>().patterns;
-            CollectionAssert.AreEquivalent(boss.GetComponents<BossPattern>(), patterns, "붙인 패턴은 모두 목록에 있어야 쓰인다");
+            var controller = boss.GetComponent<BossController>();
+            CollectionAssert.AreEquivalent(boss.GetComponents<BossPattern>(),
+                controller.patterns.Concat(controller.enragedPatterns), "붙인 패턴은 모두 목록에 있어야 쓰인다");
             var charge = boss.GetComponent<ChargePattern>();
             Assert.IsNotEmpty(charge.weakPoints);
+            Assert.IsTrue(charge.shockwave, "파동이 보이지 않으면 갑자기 피해만 들어온다");
             foreach (var weakPoint in charge.weakPoints)
             {
                 Assert.IsTrue(weakPoint.breakable, $"{weakPoint.label}: 부술 수 없으면 차지를 막을 수 없다");
@@ -155,6 +110,7 @@ namespace JCJ.Tests
             var director = system.GetComponentInChildren<SurvivalDirector>(true);
             Assert.AreSame(spawner, director.spawner);
             Assert.AreSame(spawner, system.GetComponentInChildren<WeakPointHud>(true).spawner);
+            Assert.AreSame(director, system.GetComponentInChildren<WeakPointHud>(true).director);
             Assert.AreEqual(AssetDatabase.LoadAssetAtPath<SurvivalConfig>(Folder + "Data/SurvivalConfig.asset"),
                 director.config);
             Assert.Greater(spawner.spawnPoints.Length, 1);
@@ -192,23 +148,36 @@ namespace JCJ.Tests
         }
 
         [Test]
-        public void PrefabWeakPoints_AreNotBuriedInHitbox()
+        public void Boss_FiresFromItsMegaphone_ThenCanBeStunned()
         {
-            var checkedCount = 0;
-            foreach (var name in Enemies)
+            var boss = Track(Object.Instantiate(Load("Enemy_Boss"))).GetComponent<Enemy>();
+            boss.data = Track(Object.Instantiate(boss.Data));
+            boss.data.TelegraphTime = 0f;
+            var controller = boss.GetComponent<BossController>();
+            var barrage = boss.GetComponent<BarragePattern>();
+            controller.patterns = new BossPattern[] { barrage, boss.GetComponent<ChargePattern>() };
+            // 편집 모드의 기다림은 실제 시간으로 재므로, 보려는 것이 아닌 시간은 없앤다.
+            boss.GetComponent<EnemyView>().attackLead = 0f;
+            Set(barrage, "waveInterval", 0f);
+            Set(controller, "restTime", 0f);
+            Set(controller, "stunTime", 1000f);
+            Spawn(boss, boss.Data.AttackRange);
+            AdvanceUntil(() => boss.State == EnemyState.Attacking, "보스가 자리에 도착", boss);
+            for (var i = 0; i < 100 && !boss.WeakPoints[0].IsAlive; i++) AdvanceTasks();
+
+            Assert.IsNotEmpty(Events.Fired);
+            Assert.Less(Vector3.Distance(barrage.muzzle.position, Events.Fired[0].transform.position), 1f,
+                "발밑이 아니라 확성기에서 쏜다");
+            var stars = boss.GetComponent<EnemyView>().stunEffect;
+            Assert.IsFalse(stars.activeSelf);
+            foreach (var weakPoint in boss.WeakPoints)
             {
-                var enemy = Track(Object.Instantiate(Load(name), Vector3.right * (500f + checkedCount * 50f),
-                    Quaternion.identity));
-                Physics.SyncTransforms();
-                foreach (var weakPoint in enemy.GetComponentsInChildren<EnemyWeakPoint>())
-                {
-                    var origin = weakPoint.transform.position + Vector3.forward * 15f;
-                    Assert.IsTrue(Physics.Raycast(origin, Vector3.back, out var hit, 30f));
-                    Assert.AreEqual(weakPoint.gameObject, hit.collider.gameObject, $"{name}/{weakPoint.name}");
-                    checkedCount++;
-                }
+                Assert.IsTrue(weakPoint.IsAlive, $"{weakPoint.label}: 모으는 동안 열린다");
+                weakPoint.TakeDamage(new DamageInfo(weakPoint.breakHealth));
             }
-            Assert.Greater(checkedCount, 0);
+            AdvanceTasks();
+            Assert.IsTrue(controller.IsStunned);
+            Assert.IsTrue(stars.activeSelf, "머리 위에 별이 돈다");
         }
 
         [Test]
@@ -242,42 +211,6 @@ namespace JCJ.Tests
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>($"{Folder}Prefabs/{name}.prefab");
             Assert.IsNotNull(prefab, $"{name}.prefab이 없다");
             return prefab;
-        }
-
-        /// <returns>사라진 스크립트, 지워진 에셋을 가리키거나 비어 있으면 안 되는 참조, 그릴 것이 없는 렌더러</returns>
-        private static List<string> FindBrokenReferences(GameObject root)
-        {
-            var broken = new List<string>();
-            foreach (var item in root.GetComponentsInChildren<Transform>(true))
-                if (GameObjectUtility.GetMonoBehavioursWithMissingScriptCount(item.gameObject) > 0)
-                    broken.Add($"{item.name}: 사라진 스크립트");
-
-            foreach (var component in root.GetComponentsInChildren<Component>(true))
-            {
-                if (!component) continue;
-                var type = component.GetType();
-                var isOurs = type.Assembly == typeof(Enemy).Assembly;
-                var property = new SerializedObject(component).GetIterator();
-                while (property.NextVisible(true))
-                {
-                    if (property.propertyType != SerializedPropertyType.ObjectReference
-                        || property.objectReferenceValue) continue;
-                    var field = $"{type.Name}.{property.propertyPath.Split('.')[0]}";
-                    var isDeleted = property.objectReferenceEntityIdValue != default;
-                    // m_로 시작하는 것은 UI의 부모 클래스가 가진 필드다.
-                    var isRequired = isOurs && !Optional.Contains(field) && !property.name.StartsWith("m_");
-                    if (isDeleted || isRequired) broken.Add($"{component.name}: {field}");
-                }
-            }
-
-            foreach (var renderer in root.GetComponentsInChildren<Renderer>(true))
-            {
-                var mesh = renderer is SkinnedMeshRenderer skinned ? skinned.sharedMesh
-                    : renderer.TryGetComponent<MeshFilter>(out var filter) ? filter.sharedMesh : null;
-                if (renderer is not ParticleSystemRenderer && !mesh) broken.Add($"{renderer.name}: 메시가 없다");
-                if (!renderer.sharedMaterial) broken.Add($"{renderer.name}: 머티리얼이 없다");
-            }
-            return broken;
         }
     }
 }

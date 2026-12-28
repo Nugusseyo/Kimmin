@@ -1,0 +1,7 @@
+{
+    "name": "JCJ.Enemy.TestDoubles",
+    "rootNamespace": "JCJ.Tests",
+    "references": ["JCJ.Enemy", "UniTask"],
+    "autoReferenced": false,
+    "defineConstraints": ["UNITY_INCLUDE_TESTS"]
+}

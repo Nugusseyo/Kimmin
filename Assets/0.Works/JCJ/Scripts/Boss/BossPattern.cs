@@ -10,9 +10,13 @@ namespace JCJ
     {
         [Tooltip("예고하는 동안 몸이 깜빡이는 색. 패턴마다 다르게 해 구분한다")]
         [SerializeField] internal Color telegraphColor = new Color(1f, 0.15f, 0.05f);
+        [Tooltip("예고하는 동안 보스 체력바 아래에 보여줄 문구")]
+        [SerializeField] internal string warning = "";
 
         /// <summary>시간을 재는 큰 공격이 끝날 때까지 남은 비율(1에서 0으로). 그 밖에는 0.</summary>
         public float CastRatio { get; protected set; }
+        /// <summary>예고하는 동안에만 채워지는 문구.</summary>
+        public string Warning { get; private set; } = "";
 
         /// <returns>끝까지 실행하면 true, 플레이어가 저지하면 false(보스 기절)</returns>
         public abstract UniTask<bool> ExecuteAsync(AttackContext context, float speed, CancellationToken token);
@@ -20,12 +24,14 @@ namespace JCJ
         protected async UniTask Telegraph(AttackContext context, float seconds, CancellationToken token)
         {
             context.View.BeginTelegraph(seconds, telegraphColor);
+            Warning = warning;
             try
             {
                 await Wait(seconds, token);
             }
             finally
             {
+                Warning = "";
                 context.View.EndTelegraph();
             }
         }
