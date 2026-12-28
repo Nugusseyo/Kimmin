@@ -4,6 +4,7 @@ namespace JJM.Shop
     [System.Serializable]
     public sealed class UpgradeRule
     {
+        public UpgradeStat stat;
         public string title, unit;
         public float initial, increment;
         [Min(1)] public int maxLevel = 5;
@@ -21,3 +22,4 @@ namespace JJM.Shop
         public int Price(int level) => checked(basePrice + priceStep * level);
     }
 }
+

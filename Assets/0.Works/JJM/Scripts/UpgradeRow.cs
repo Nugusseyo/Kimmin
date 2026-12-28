@@ -17,7 +17,8 @@ namespace JJM.Shop
                 focus.meter.SetVerticesDirty();
             }
             title.text = rule.title;
-            level.text = $"Lv. {current} / {rule.maxLevel}";
+            level.color = Color.white;
+            level.text = $"Lv. {current}/{rule.maxLevel}";
             string Format(int n) => rule.Value(n).ToString("0.##") + rule.unit;
             stats.text = max ? Format(current) : $"{Format(current)}    →    {Format(current + 1)}";
             cost.text = max ? "최대 강화" : rule.Price(current) + (available ? " G   강화" : " G   잔액 부족");

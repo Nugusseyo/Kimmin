@@ -1,29 +1,61 @@
+using System;
+using System.Collections.Generic;
 using UnityEngine;
+
 namespace JJM.Shop
 {
     public sealed class ShopInstaller : MonoBehaviour
     {
         [SerializeField, Min(0)] int startingGold = 500;
         public ShopView view;
-        public UpgradeRule[] rules = {
-            new UpgradeRule("공격력", "", 10, 5, 150),
-            new UpgradeRule("탄창 용량", "발", 18, 8, 100),
-            new UpgradeRule("재장전 시간", "초", 1.4f, -.15f, 100),
-            new UpgradeRule("초당 발사 수", "발", 7, 1, 150)
-        };
+        public WeaponProfile[] profiles = WeaponCatalog.Defaults();
+        readonly Dictionary<WeaponType, UpgradeShop> shops = new();
         GoldWallet wallet;
-        public UpgradeShop Shop { get; private set; }
+        public UpgradeShop Shop => shops[view.Weapon];
+        public event Action<WeaponType, UpgradeStat, float> Upgraded;
+
         void Awake()
         {
-            if (!view || view.rows.Length != rules.Length)
-            {
-                Debug.LogError("Each upgrade needs one UI row.", this);
-                return;
-            }
             wallet = new GoldWallet(startingGold);
-            Shop = new UpgradeShop(wallet, rules);
-            view.Bind(Shop, rules);
+            foreach (var profile in profiles)
+            {
+                if (profile.rules.Length != view.rows.Length || shops.ContainsKey(profile.weapon))
+                    throw new InvalidOperationException("Check weapon IDs and upgrade row counts.");
+                shops.Add(profile.weapon, new UpgradeShop(wallet, profile.rules));
+            }
+            view.WeaponChanged += Display;
+            view.Purchased += Notify;
+            Display(view.Weapon);
         }
+
+        void OnDestroy()
+        {
+            if (!view) return;
+            view.WeaponChanged -= Display;
+            view.Purchased -= Notify;
+        }
+
+        public WeaponProfile Profile(WeaponType weapon) =>
+            Array.Find(profiles, p => p.weapon == weapon);
+
+        void Display(WeaponType weapon)
+        {
+            var profile = Profile(weapon);
+            view.Bind(shops[weapon], profile);
+        }
+
+        void Notify(UpgradeStat stat, float value) => Upgraded?.Invoke(view.Weapon, stat, value);
+
+        public bool TryGetValue(WeaponType weapon, UpgradeStat stat, out float value)
+        {
+            value = 0;
+            if (!shops.TryGetValue(weapon, out var shop)) return false;
+            int index = Array.FindIndex(Profile(weapon).rules, rule => rule.stat == stat);
+            if (index < 0) return false;
+            value = shop.Value(index);
+            return true;
+        }
+
         public void AddGold(int amount)
         {
             wallet.AddGold(amount);
