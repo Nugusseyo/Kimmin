@@ -41,7 +41,6 @@ namespace Kimmin.UI
         [SerializeField] private Image[] paws;
         [SerializeField] private Sprite pawOn;
         [SerializeField] private Sprite pawOff;
-        [SerializeField] private RectTransform bossHead;
         [SerializeField] private TMP_Text timeText;
         [SerializeField] private Color timeNormal = Color.white;
         [SerializeField] private Color timeUrgent = Color.red;
@@ -110,7 +109,7 @@ namespace Kimmin.UI
             if (count == shownPaws) return;
             shownPaws = count;
             for (int i = 0; i < paws.Length; i++) paws[i].sprite = i < count ? pawOn : pawOff;
-            if (count == paws.Length) Punch(bossHead, 0.3f);
+            if (count == paws.Length) Punch(paws[^1].rectTransform, 0.3f);
         }
 
         /// <summary>매 프레임 불러도 된다. 초가 바뀔 때만 글자를 다시 그린다.</summary>
