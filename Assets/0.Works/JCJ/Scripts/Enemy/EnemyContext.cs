@@ -8,18 +8,25 @@ namespace JCJ
     {
         public readonly Transform TargetPoint;
         public readonly IDamageable Target;
+        public readonly IDamageable Cover;
         public readonly AttackSlots Slots;
+        public readonly EnemyCrowd Crowd;
         public readonly ProjectileLauncher Projectiles;
         public readonly Action<Enemy, Vector3> Summon;
 
-        public EnemyContext(Transform targetPoint, IDamageable target, AttackSlots slots,
-            ProjectileLauncher projectiles, Action<Enemy, Vector3> summon)
+        public EnemyContext(Transform targetPoint, IDamageable target, AttackSlots slots, EnemyCrowd crowd,
+            ProjectileLauncher projectiles, Action<Enemy, Vector3> summon, IDamageable cover = null)
         {
             TargetPoint = targetPoint;
             Target = target;
+            Cover = cover;
             Slots = slots;
+            Crowd = crowd;
             Projectiles = projectiles;
             Summon = summon;
         }
+
+        /// <summary>공격할 플레이어가 살아 있는지. 쓰러졌거나 오브젝트가 파괴됐으면 false.</summary>
+        public bool HasTarget => TargetPoint && Target != null && Target.IsAlive;
     }
 }

@@ -3,47 +3,7 @@ guid: 6448e06e55520684da7cf21f2d75ae88
 ModelImporter:
   serializedVersion: 24600
   internalIDToNameTable: []
-  externalObjects:
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
-      name: Black
-    second: {fileID: 2100000, guid: 0156d4a9a184ba94aa6b9790dd2f3b82, type: 2}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
-      name: Eye
-    second: {fileID: 2100000, guid: 17c0e25967354c34b91e5d9706a69d58, type: 2}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
-      name: Eyebrows
-    second: {fileID: 2100000, guid: 690c811e930cc6349a4d962f8fdae499, type: 2}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
-      name: Hair
-    second: {fileID: 2100000, guid: 5f93fd1a85b55154ab6ddbbe8e7f2c4b, type: 2}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
-      name: Skin
-    second: {fileID: 2100000, guid: 400bc8e598c071843b9381aba81ff3bd, type: 2}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
-      name: Suit
-    second: {fileID: 2100000, guid: abfcb742e7e049a42b7a9ede47869236, type: 2}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
-      name: Tie
-    second: {fileID: 2100000, guid: 928bf411284c20746929902afb2d9312, type: 2}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
-      name: White
-    second: {fileID: 2100000, guid: eb67d948a80a90a409a2cd86e455cac8, type: 2}
+  externalObjects: {}
   materials:
     materialImportMode: 2
     materialName: 0

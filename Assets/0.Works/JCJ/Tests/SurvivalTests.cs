@@ -1,0 +1,304 @@
+using System.Collections.Generic;
+using System.Text.RegularExpressions;
+using NUnit.Framework;
+using UnityEngine;
+using UnityEngine.TestTools;
+
+namespace JCJ.Tests
+{
+    /// <summary>웨이브 진행, 보스 등장, 승패, 재시작.</summary>
+    public sealed class SurvivalTests : EnemyTestBase
+    {
+        // 정기 스폰이 끼어들지 않게 하는 간격.
+        private const float Never = 10000f;
+
+        private readonly List<int> waves = new List<int>();
+        private readonly List<Enemy> bosses = new List<Enemy>();
+        private SurvivalConfig config;
+        private EnemySpawner spawner;
+        private SurvivalDirector director;
+        private Enemy minion;
+        private int cleared;
+        private int failed;
+
+        [SetUp]
+        public void SetUp()
+        {
+            waves.Clear();
+            bosses.Clear();
+            cleared = failed = 0;
+            spawner = CreateSpawner();
+            minion = CreateMelee();
+            config = Track(ScriptableObject.CreateInstance<SurvivalConfig>());
+            config.Duration = 60f;
+            config.BossTime = 30f;
+            config.BossPrefab = CreateMelee(data =>
+            {
+                data.MaxHealth = 1000f;
+                data.IsBoss = true;
+            });
+            // 순서를 섞어 두어도 시작 시각대로 진행해야 한다.
+            config.phases = new[] { Wave(20f), Wave(0f), Wave(10f) };
+            director = CreateObject("Director").AddComponent<SurvivalDirector>();
+            director.config = config;
+            director.spawner = spawner;
+            director.WaveChanged += waves.Add;
+            director.BossSpawned += bosses.Add;
+            director.Cleared += () => cleared++;
+            director.Failed += () => failed++;
+            director.Begin();
+        }
+
+        [Test]
+        public void Waves_ComeInOrderAndAreAnnouncedOnce()
+        {
+            Run(9.9f);
+            CollectionAssert.AreEqual(new[] { 1 }, waves);
+            Run(0.2f);
+            CollectionAssert.AreEqual(new[] { 1, 2 }, waves, "구간의 시작 시각에 바뀐다");
+            Run(15f);
+            CollectionAssert.AreEqual(new[] { 1, 2, 3 }, waves);
+            Assert.AreEqual(3, director.Wave);
+        }
+
+        [Test]
+        public void OpeningGroup_AppearsAtOnceWithTheNewWaveStrength()
+        {
+            config.HealthScale = 1.5f;
+            config.phases[2].openingCount = 5;
+            config.phases[2].healthMultiplier = 2f;
+            Run(9.9f);
+            var before = Events.Spawned.Count;
+            Run(0.2f);
+            Assert.AreEqual(before + 5, Events.Spawned.Count, "구간이 시작될 때 5마리가 한꺼번에 나온다");
+            for (var i = before; i < Events.Spawned.Count; i++)
+                Assert.AreEqual(30f * 2f * 1.5f, Events.Spawned[i].Enemy.Health.Max, 0.01f, "새 구간의 배율이 적용된다");
+            Run(5f);
+            Assert.AreEqual(before + 5, Events.Spawned.Count, "묶음은 한 번만 나온다");
+        }
+
+        [Test]
+        public void RegularSpawns_FollowInterval()
+        {
+            config.phases[1].spawnInterval = 2f;
+            Run(9f);
+            Assert.AreEqual(5, Events.Spawned.Count, "0, 2, 4, 6, 8초에 나온다");
+        }
+
+        [Test]
+        public void Boss_IsWarnedThreeSecondsBeforeArrivingExactlyOnce()
+        {
+            config.HealthScale = 2f;
+            config.phases[0].healthMultiplier = 5f;
+            Run(26.9f);
+            Assert.IsEmpty(Events.Moments);
+            Run(0.2f);
+            CollectionAssert.AreEqual(new[] { BossMoment.Incoming }, Events.Moments);
+            Run(2.8f);
+            Assert.IsEmpty(bosses, "경고하고 3초 뒤에 나온다");
+            Run(0.3f);
+            Assert.AreEqual(1, bosses.Count);
+            Assert.AreEqual(spawner.spawnPoints[1].position, bosses[0].transform.position, "가운데 지점에 떨어진다");
+            Assert.AreEqual(2000f, bosses[0].Health.Max, "보스에는 구간 배율을 곱하지 않는다");
+
+            bosses[0].Health.TakeDamage(new DamageInfo(99999f));
+            Run(20f);
+            Assert.AreEqual(1, bosses.Count, "쓰러뜨린 보스가 또 나오면 안 된다");
+            Assert.AreEqual(1, Events.Moments.Count);
+        }
+
+        [Test]
+        public void Boss_WarningIsNeverSkipped()
+        {
+            Run(1f);
+            director.SkipTo(config.BossTime);
+            Run(2.8f);
+            CollectionAssert.AreEqual(new[] { BossMoment.Incoming }, Events.Moments);
+            Assert.IsEmpty(bosses, "시간을 건너뛰어도 경고 없이 나오지 않는다");
+            Run(0.5f);
+            Assert.AreEqual(1, bosses.Count);
+        }
+
+        [Test]
+        public void BossKill_DoesNotEndTheGame()
+        {
+            Assert.Less(director.BossProgress, 1f);
+            Run(33.5f);
+            Assert.AreEqual(1f, director.BossProgress);
+            bosses[0].Health.TakeDamage(new DamageInfo(99999f));
+            Run(1f);
+            Assert.AreEqual(SurvivalState.Running, director.State, "보스를 잡아도 남은 시간을 버텨야 한다");
+            Run(30f);
+            Assert.AreEqual(1, cleared);
+        }
+
+        [Test]
+        public void PlayerDownAsTimeRunsOut_IsDefeatOnly()
+        {
+            Run(1f);
+            director.SkipTo(config.Duration);
+            Player.health = 0f;
+            Run(1f);
+            Assert.AreEqual(1, failed);
+            Assert.AreEqual(0, cleared, "승리와 패배를 함께 알리면 결과 화면이 둘 뜬다");
+        }
+
+        [Test]
+        public void EliteChance_StartsWithItsOwnWave()
+        {
+            spawner.elite = EliteStats;
+            config.phases[1].openingCount = 1;
+            config.phases[2].openingCount = 1;
+            config.phases[2].healthMultiplier = 2f;
+            config.phases[2].eliteChance = 1f;
+            Run(9.9f);
+            Assert.IsFalse(Events.Spawned.Exists(info => info.Enemy.IsElite));
+            Run(0.2f);
+            var elite = Events.Spawned[Events.Spawned.Count - 1].Enemy;
+            Assert.IsTrue(elite.IsElite);
+            Assert.AreEqual(30f * 2f * 3f, elite.Health.Max, 0.01f);
+        }
+
+        [Test]
+        public void Cleared_RemainingEnemiesRetreatWithoutGold()
+        {
+            Run(1f);
+            var shooter = spawner.SpawnAt(CreateShooter(), Vector3.forward * 8f);
+            var walker = spawner.SpawnAt(minion, Vector3.forward * 20f);
+            AdvanceUntil(() => spawner.ProjectileCount > 0, "투사체 발사", shooter, walker);
+
+            director.SkipTo(config.Duration);
+            Run(Frame);
+            Assert.AreEqual(1, cleared);
+            Assert.AreEqual(SurvivalState.Cleared, director.State);
+            Assert.AreEqual(0f, director.Remaining);
+            Assert.AreEqual(0, spawner.ProjectileCount, "날아오던 투사체도 사라진다");
+            foreach (var enemy in spawner.ActiveEnemies) Assert.AreEqual(EnemyState.Retreating, enemy.State);
+
+            var from = DistanceToPlayer(walker);
+            Advance(1f, spawner);
+            Assert.Greater(DistanceToPlayer(walker), from + 1f, "플레이어에게서 멀어진다");
+            walker.Health.TakeDamage(new DamageInfo(999f));
+            Advance(3f, spawner);
+            Assert.AreEqual(0, spawner.AliveCount, "물러난 적은 사라진다");
+            Assert.IsEmpty(Events.Killed, "물러난 적은 골드를 주지 않는다");
+            Assert.IsEmpty(Player.Hits);
+
+            var spawned = Events.Spawned.Count;
+            Run(10f);
+            Assert.AreEqual(1, cleared, "승리는 한 번만 알린다");
+            Assert.AreEqual(spawned, Events.Spawned.Count, "끝난 뒤에는 더 나오지 않는다");
+        }
+
+        [Test]
+        public void PlayerDown_FailsOnceAndStopsSpawning()
+        {
+            config.phases[1].spawnInterval = 1f;
+            Run(3f);
+            Player.health = 0f;
+            Run(Frame);
+            Assert.AreEqual(1, failed);
+            Assert.AreEqual(SurvivalState.Failed, director.State);
+
+            var spawned = Events.Spawned.Count;
+            Run(70f);
+            Assert.AreEqual(1, failed, "패배는 한 번만 알린다");
+            Assert.AreEqual(0, cleared, "진 뒤에 시간이 지나도 이기지 않는다");
+            Assert.AreEqual(spawned, Events.Spawned.Count);
+        }
+
+        [TestCase(true)]
+        [TestCase(false)]
+        public void Begin_AfterEnding_StartsOver(bool win)
+        {
+            Run(35f);
+            Assert.AreEqual(1, bosses.Count);
+            if (!win) Player.health = 0f;
+            Run(30f);
+            Assert.AreEqual(win ? SurvivalState.Cleared : SurvivalState.Failed, director.State);
+
+            Player.health = 1000f;
+            waves.Clear();
+            bosses.Clear();
+            Events.Moments.Clear();
+            director.Begin();
+            Assert.AreEqual(SurvivalState.Running, director.State);
+            Assert.AreEqual(0f, director.Elapsed);
+            Assert.AreEqual(0, spawner.AliveCount, "지난 판의 적을 치운다");
+
+            Run(35f);
+            CollectionAssert.AreEqual(new[] { 1, 2, 3 }, waves, "첫 웨이브부터 다시 알린다");
+            CollectionAssert.AreEqual(new[] { BossMoment.Incoming }, Events.Moments);
+            Assert.AreEqual(1, bosses.Count, "보스도 다시 나온다");
+        }
+
+        [Test]
+        public void Start_PreparesPoolAndBegins()
+        {
+            var another = CreateObject("Another").AddComponent<SurvivalDirector>();
+            another.config = config;
+            another.spawner = spawner;
+            EnableLifecycle(another);
+            another.SendMessage("Start");
+            Assert.AreEqual(SurvivalState.Running, another.State);
+            Assert.AreEqual(0, spawner.AliveCount);
+            Assert.AreEqual(6 + 1, spawner.transform.childCount,
+                "전투 중에 끊기지 않도록 졸개 6마리와 보스를 미리 만든다");
+        }
+
+        [TestCase(true)]
+        [TestCase(false)]
+        public void MissingLink_LogsErrorInsteadOfCrashing(bool withConfig)
+        {
+            LogAssert.Expect(LogType.Error, new Regex("Config와 Spawner"));
+            var another = CreateObject("Another").AddComponent<SurvivalDirector>();
+            if (withConfig) another.config = config;
+            else another.spawner = spawner;
+            EnableLifecycle(another);
+            another.SendMessage("Start");
+            another.Tick(Frame);
+            Assert.AreEqual(SurvivalState.Idle, another.State);
+        }
+
+        [Test]
+        public void PhaseAt_PicksLatestStartedPhase()
+        {
+            Assert.AreSame(config.phases[1], config.PhaseAt(9.9f));
+            Assert.AreSame(config.phases[2], config.PhaseAt(10f));
+            Assert.AreSame(config.phases[0], config.PhaseAt(999f));
+            Assert.IsNull(config.PhaseAt(-1f));
+        }
+
+        [Test]
+        public void Pick_FollowsWeightsAndSkipsUnusableEntries()
+        {
+            var other = CreateMelee();
+            var phase = new SurvivalConfig.Phase
+            {
+                entries = new[]
+                {
+                    new SurvivalConfig.Entry { prefab = CreateMelee(), weight = 0f },
+                    new SurvivalConfig.Entry { prefab = minion, weight = 1f },
+                    new SurvivalConfig.Entry { prefab = other, weight = 3f },
+                },
+            };
+            Assert.AreSame(minion, phase.Pick(0f));
+            Assert.AreSame(minion, phase.Pick(0.24f));
+            Assert.AreSame(other, phase.Pick(0.26f));
+            Assert.AreSame(other, phase.Pick(1f));
+            Assert.IsNull(new SurvivalConfig.Phase().Pick(0.5f), "나올 적이 없는 구간도 오류 없이 넘어간다");
+        }
+
+        private SurvivalConfig.Phase Wave(float start) => new SurvivalConfig.Phase
+        {
+            startTime = start,
+            spawnInterval = Never,
+            entries = new[] { new SurvivalConfig.Entry { prefab = minion, weight = 1f } },
+        };
+
+        private void Run(float seconds)
+        {
+            for (var i = Mathf.RoundToInt(seconds / Frame); i > 0; i--) director.Tick(Frame);
+        }
+    }
+}

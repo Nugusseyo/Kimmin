@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9e19906d388826c4a9ae87b91d7500cc, type: 3}
   m_Name: Tank
   m_EditorClassIdentifier: JCJ.Enemy::JCJ.EnemyData
-  <DisplayName>k__BackingField: Tank
+  <DisplayName>k__BackingField: "\uC9C4\uC555\uB300\uC6D0"
   <MaxHealth>k__BackingField: 250
   <Gold>k__BackingField: 30
   <IsBoss>k__BackingField: 0
@@ -21,9 +21,20 @@ MonoBehaviour:
   <HoverHeight>k__BackingField: 0
   <BobAmplitude>k__BackingField: 0
   <BobFrequency>k__BackingField: 2
+  <StrafeWidth>k__BackingField: 0
+  <StrafeSpeed>k__BackingField: 2
   <Damage>k__BackingField: 25
-  <AttackRange>k__BackingField: 5.5
+  <AttackRange>k__BackingField: 4
   <AttackInterval>k__BackingField: 2.5
   <TelegraphTime>k__BackingField: 1
   <SpawnDuration>k__BackingField: 0.4
   <DeathDuration>k__BackingField: 1.3
+  <Tip>k__BackingField: "\uBC29\uD328\uAC00 \uD53C\uD574\uB97C \uB9C9\uC2B5\uB2C8\uB2E4. \uBA38\uB9AC \uC704 \uC57D\uC810\uC744 \uB178\uB9AC\uC138\uC694!"
+  <Shouts>k__BackingField:
+  - "\uD574\uC0B0\uD558\uB77C!"
+  - "\uC9C4\uC555\uD55C\uB2E4!"
+  - "\uBC29\uD328 \uC55E\uC73C\uB85C!"
+  <LastWords>k__BackingField:
+  - "\uBC29\uD328\uAC00 \uB6AB\uB9AC\uB2E4\uB2C8..."
+  - "\uC9C0\uC6D0 \uC694\uCCAD..."
+  - "\uC9D1\uC5D0 \uAC00\uACE0 \uC2F6\uB2E4..."

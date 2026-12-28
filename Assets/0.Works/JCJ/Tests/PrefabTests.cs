@@ -1,0 +1,216 @@
+using System.IO;
+using System.Linq;
+using JCJ.Editor;
+using NUnit.Framework;
+using UnityEditor;
+using UnityEngine;
+
+namespace JCJ.Tests
+{
+    /// <summary>실제 프리팹과 데이터가 바로 게임에 쓸 수 있는 상태인지 검사한다.</summary>
+    public sealed class PrefabTests : EnemyTestBase
+    {
+        private const string Folder = "Assets/0.Works/JCJ/";
+        private const string SystemPrefab = "EnemySystem";
+
+        // 폴더에 넣은 프리팹은 이름을 적지 않아도 모두 검사한다.
+        private static readonly string[] AllPrefabs = AssetDatabase.FindAssets("t:Prefab", new[] { Folder + "Prefabs" })
+            .Select(guid => Path.GetFileNameWithoutExtension(AssetDatabase.GUIDToAssetPath(guid))).ToArray();
+        private static readonly string[] Enemies =
+            AllPrefabs.Where(name => Load(name).TryGetComponent<Enemy>(out _)).ToArray();
+        private static readonly string[] Minions =
+            Enemies.Where(name => !Load(name).TryGetComponent<BossController>(out _)).ToArray();
+
+        [Test]
+        public void Prefab_HasNoMissingScriptOrReference([ValueSource(nameof(AllPrefabs))] string name) =>
+            Assert.IsEmpty(EnemyChecker.FindBrokenReferences(Load(name)));
+
+        [Test]
+        public void Enemy_PassesTheCheckerMenu([ValueSource(nameof(Enemies))] string name) =>
+            Assert.IsEmpty(EnemyChecker.Check(Load(name).GetComponent<Enemy>()));
+
+        [Test]
+        public void EveryEnemyData_BelongsToOnePrefab()
+        {
+            var used = Enemies.Select(name => Load(name).GetComponent<Enemy>().Data).ToArray();
+            var made = AssetDatabase.FindAssets("t:EnemyData", new[] { Folder + "Data" })
+                .Select(guid => AssetDatabase.LoadAssetAtPath<EnemyData>(AssetDatabase.GUIDToAssetPath(guid)));
+            CollectionAssert.AreEquivalent(made, used, "쓰이지 않거나 둘이 함께 쓰는 데이터가 있다");
+            CollectionAssert.AllItemsAreUnique(used.Select(data => data.DisplayName), "소개에 같은 이름이 두 번 나온다");
+            CollectionAssert.AllItemsAreUnique(used.Select(data => data.Tip), "소개 문구를 그대로 복사한 적이 있다");
+        }
+
+        [Test]
+        public void EnemyData_IsInPlayableRange([ValueSource(nameof(Enemies))] string name)
+        {
+            var enemy = Load(name).GetComponent<Enemy>();
+            var data = enemy.Data;
+            Assert.Greater(data.MaxHealth, 0f);
+            Assert.GreaterOrEqual(data.AttackRange, 1f);
+            Assert.GreaterOrEqual(data.AttackInterval, 0.1f);
+            Assert.GreaterOrEqual(data.DeathDuration, 0.5f, "쓰러지는 동작이 보일 시간이 있어야 한다");
+            Assert.AreEqual(!Minions.Contains(name), data.IsBoss);
+        }
+
+        [Test]
+        public void Boss_ChargeCanBeStoppedAndPatternsAreReady()
+        {
+            var boss = Load("Enemy_Boss");
+            var controller = boss.GetComponent<BossController>();
+            CollectionAssert.AreEquivalent(boss.GetComponents<BossPattern>(),
+                controller.patterns.Concat(controller.enragedPatterns), "붙인 패턴은 모두 목록에 있어야 쓰인다");
+            var charge = boss.GetComponent<ChargePattern>();
+            Assert.IsNotEmpty(charge.weakPoints);
+            Assert.IsTrue(charge.shockwave, "파동이 보이지 않으면 갑자기 피해만 들어온다");
+            foreach (var weakPoint in charge.weakPoints)
+            {
+                Assert.IsTrue(weakPoint.breakable, $"{weakPoint.label}: 부술 수 없으면 차지를 막을 수 없다");
+                Assert.IsFalse(weakPoint.alwaysExposed, $"{weakPoint.label}: 모을 때만 열려야 한다");
+            }
+            Assert.IsFalse(boss.GetComponent<SummonPattern>().minionPrefab.Data.IsBoss);
+            Assert.IsTrue(boss.GetComponent<EnemyView>().stunEffect, "기절한 것이 눈에 보여야 한다");
+            Assert.AreEqual(2, boss.GetComponent<BossFootsteps>().feet.Length);
+            Assert.Less(boss.GetComponent<DeathImpact>().delay, boss.GetComponent<Enemy>().Data.DeathDuration,
+                "사라지기 전에 땅에 쓰러져야 한다");
+        }
+
+        [Test]
+        public void SurvivalConfig_EveryWaveIsPlayable()
+        {
+            var config = AssetDatabase.LoadAssetAtPath<SurvivalConfig>(Folder + "Data/SurvivalConfig.asset");
+            Assert.IsNotEmpty(config.phases);
+            Assert.AreEqual(0f, config.phases.Min(phase => phase.startTime), "시작하자마자 첫 웨이브가 있어야 한다");
+            CollectionAssert.AllItemsAreUnique(config.phases.Select(phase => phase.startTime));
+            for (var i = 0; i < config.phases.Length; i++)
+            {
+                var phase = config.phases[i];
+                Assert.Less(phase.startTime, config.Duration, $"{i}번 구간은 게임이 끝날 때까지 오지 않는다");
+                Assert.Greater(phase.spawnInterval, 0f);
+                Assert.Greater(phase.healthMultiplier, 0f);
+                Assert.Greater(phase.damageMultiplier, 0f);
+                Assert.IsNotEmpty(phase.entries, $"{i}번 구간에 나올 적이 없다");
+                foreach (var entry in phase.entries)
+                {
+                    Assert.IsTrue(entry.prefab, $"{i}번 구간에 빈 프리팹이 있다");
+                    Assert.IsFalse(entry.prefab.Data.IsBoss, $"{i}번 구간의 졸개 목록에 보스가 있다");
+                    Assert.Greater(entry.weight, 0f, $"{i}번 구간의 {entry.prefab.name}은 나오지 않는다");
+                }
+            }
+            Assert.IsTrue(config.BossPrefab.Data.IsBoss);
+            Assert.Less(config.BossTime + 3f, config.Duration, "보스와 싸울 시간이 있어야 한다");
+            Assert.Greater(config.HealthScale, 0f);
+            Assert.Greater(config.DamageScale, 0f);
+        }
+
+        [Test]
+        public void EnemySystem_ComesReadyToPlay()
+        {
+            var system = Load(SystemPrefab);
+            var spawner = system.GetComponentInChildren<EnemySpawner>(true);
+            var director = system.GetComponentInChildren<SurvivalDirector>(true);
+            Assert.AreSame(spawner, director.spawner);
+            Assert.AreSame(spawner, system.GetComponentInChildren<WeakPointHud>(true).spawner);
+            Assert.AreSame(director, system.GetComponentInChildren<WeakPointHud>(true).director);
+            Assert.AreEqual(AssetDatabase.LoadAssetAtPath<SurvivalConfig>(Folder + "Data/SurvivalConfig.asset"),
+                director.config);
+            Assert.Greater(spawner.spawnPoints.Length, 1);
+            foreach (var point in spawner.spawnPoints)
+                Assert.Greater(point.position.z, director.config.BossPrefab.Data.AttackRange, "적은 멀리 앞에서 나온다");
+            Assert.IsTrue(system.GetComponentInChildren<EnemyEffects>(true));
+            Assert.IsTrue(system.GetComponentInChildren<EnemySounds>(true));
+            Assert.IsTrue(system.GetComponentInChildren<HitFeedbackHud>(true));
+            Assert.IsTrue(system.GetComponentInChildren<HealthBarHud>(true));
+        }
+
+        [Test]
+        public void MeleeEnemies_FiveFitInFrontOfPlayer(
+            [Values("Enemy_Rusher", "Enemy_Rusher_Worker", "Enemy_Tank")] string name)
+        {
+            var settings = new SerializedObject(Load(SystemPrefab).GetComponent<EnemySpawner>());
+            var slots = new AttackSlots(Vector3.zero, Vector3.forward, settings.FindProperty("arcDegrees").floatValue,
+                settings.FindProperty("slotSpacing").floatValue, settings.FindProperty("meleeSlots").intValue);
+            var enemy = Track(Object.Instantiate(Load(name))).GetComponent<Enemy>();
+            enemy.Spawn(CreateContext());
+            var room = new Footprint(enemy.BodyWidth * 0.5f);
+            for (var i = 0; i < 5; i++)
+                Assert.IsTrue(slots.Reserve(new object(), enemy.Data.AttackRange, room, Vector3.forward * 30f, out _),
+                    $"{i + 1}번째 적이 공격하지 못하고 뒤에서 기다린다. 몸 폭 {enemy.BodyWidth:0.00}m");
+        }
+
+        [Test]
+        public void Minion_WalksInAndDealsItsDamage([ValueSource(nameof(Minions))] string name)
+        {
+            var enemy = CreateSpawner().SpawnAt(Load(name).GetComponent<Enemy>(), Vector3.forward * 20f);
+            AdvanceUntil(() => Player.Hits.Count == 2, "플레이어를 두 번 때림", enemy);
+            foreach (var hit in Player.Hits) Assert.AreEqual(enemy.Data.Damage, hit.Amount, 0.001f);
+            Assert.AreEqual(enemy.Data.AttackRange, DistanceToPlayer(enemy), enemy.Data.StrafeWidth + 0.3f,
+                "정해진 거리에서 싸운다");
+        }
+
+        [Test]
+        public void Boss_FiresFromItsMegaphone_ThenCanBeStunned()
+        {
+            var boss = Track(Object.Instantiate(Load("Enemy_Boss"))).GetComponent<Enemy>();
+            boss.data = Track(Object.Instantiate(boss.Data));
+            boss.data.TelegraphTime = 0f;
+            var controller = boss.GetComponent<BossController>();
+            var barrage = boss.GetComponent<BarragePattern>();
+            controller.patterns = new BossPattern[] { barrage, boss.GetComponent<ChargePattern>() };
+            // 편집 모드의 기다림은 실제 시간으로 재므로, 보려는 것이 아닌 시간은 없앤다.
+            boss.GetComponent<EnemyView>().attackLead = 0f;
+            Set(barrage, "waveInterval", 0f);
+            Set(controller, "restTime", 0f);
+            Set(controller, "stunTime", 1000f);
+            Spawn(boss, boss.Data.AttackRange);
+            AdvanceUntil(() => boss.State == EnemyState.Attacking, "보스가 자리에 도착", boss);
+            for (var i = 0; i < 100 && !boss.WeakPoints[0].IsAlive; i++) AdvanceTasks();
+
+            Assert.IsNotEmpty(Events.Fired);
+            Assert.Less(Vector3.Distance(barrage.muzzle.position, Events.Fired[0].transform.position), 1f,
+                "발밑이 아니라 확성기에서 쏜다");
+            var stars = boss.GetComponent<EnemyView>().stunEffect;
+            Assert.IsFalse(stars.activeSelf);
+            foreach (var weakPoint in boss.WeakPoints)
+            {
+                Assert.IsTrue(weakPoint.IsAlive, $"{weakPoint.label}: 모으는 동안 열린다");
+                weakPoint.TakeDamage(new DamageInfo(weakPoint.breakHealth));
+            }
+            AdvanceTasks();
+            Assert.IsTrue(controller.IsStunned);
+            Assert.IsTrue(stars.activeSelf, "머리 위에 별이 돈다");
+        }
+
+        [Test]
+        public void PrefabProps_LandOnGroundAndRestore()
+        {
+            var checkedCount = 0;
+            foreach (var name in Enemies)
+            {
+                var enemy = Track(Object.Instantiate(Load(name), Vector3.up * 3f, Quaternion.identity));
+                foreach (var prop in enemy.GetComponentsInChildren<EnemyProp>())
+                {
+                    var position = prop.transform.localPosition;
+                    prop.Drop(enemy.transform, 0f, 0.8f);
+                    for (var i = 0; i < 60; i++) prop.Advance(1f / 60f);
+
+                    var lowest = float.MaxValue;
+                    foreach (var renderer in prop.GetComponentsInChildren<Renderer>())
+                        lowest = Mathf.Min(lowest, renderer.bounds.min.y);
+                    Assert.AreEqual(0f, lowest, 0.08f, $"{name}/{prop.transform.parent.name}");
+
+                    prop.Restore();
+                    Assert.AreEqual(position, prop.transform.localPosition);
+                    checkedCount++;
+                }
+            }
+            Assert.Greater(checkedCount, 0);
+        }
+
+        private static GameObject Load(string name)
+        {
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>($"{Folder}Prefabs/{name}.prefab");
+            Assert.IsNotNull(prefab, $"{name}.prefab이 없다");
+            return prefab;
+        }
+    }
+}

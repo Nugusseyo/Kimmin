@@ -1,6 +1,15 @@
 # 적 시스템 (JCJ)
 
-네임스페이스는 `JCJ`. 테스트 씬은 `Scenes/EnemyTest.unity`.
+네임스페이스는 `JCJ`. 적만 보는 테스트 씬은 `Scenes/EnemyTest.unity`, 팀 전체를 이은 게임은 `Scenes/Game.unity`이다.
+무기, 상점, HUD를 적과 잇는 코드는 [Integration/README.md](Integration/README.md)에 따로 적었다.
+
+## 설치
+1. 플레이어가 있는 씬을 열고 메뉴 **JCJ > 현재 씬에 적 시스템 추가**를 실행한다. 스포너, 진행, 전투 표시, 효과, 소리가 한 번에 들어온다.
+2. 콘솔에 나온 플레이어 이름이 맞는지 본다. 다르면 `EnemySpawner`의 Target Point에 플레이어 가슴 높이의 자식을 넣는다.
+3. 적은 `EnemySystem`의 파란 축(+Z)에서 온다. 플레이어를 옮기거나 돌렸으면 `EnemySystem`도 같은 자리와 방향으로 맞춘다.
+4. 바리케이드가 있으면 `EnemySpawner`의 Cover에 넣는다.
+
+효과음(`EnemySounds`)과 조준 UI(`WeakPointHud`)는 `EnemySystem` 안에 있으므로 씬에 따로 넣지 않는다. 둘이 되면 소리와 표시가 두 번 나온다.
 
 ## 골드 / 상점 / 궁극기 게이지
 적이 처치될 때 한 번 발생한다. 시간 종료 등으로 치워진 적은 발생하지 않는다.
@@ -18,6 +27,7 @@ void OnKilled(EnemyKilledInfo info) => gold += info.Gold;
 var target = hit.collider.GetComponentInParent<IDamageable>();
 target?.TakeDamage(new DamageInfo(damage, hit.point, direction, knockback));
 ```
+- 투사체도 `IDamageable`이라 같은 코드로 격추된다. 보통 한 발이면 터지고 보스의 큰 투사체만 여러 발을 버틴다. 판정은 보이는 크기보다 넓다(`Prefabs/EnemyProjectile`에서 조정).
 - 약점 배율은 자동 적용되므로 무기에서 곱하지 않는다.
 - 스컹크처럼 지속 피해면 일정 간격으로 `TakeDamage`를 호출한다.
 - 범위 공격은 몸통과 약점 콜라이더가 함께 잡힌다. `EnemyHealth` 기준으로 한 번만 때린다.
@@ -25,66 +35,88 @@ target?.TakeDamage(new DamageInfo(damage, hit.point, direction, knockback));
   `enemy.Despawned`(항상 발생)에서 떨어지면 된다. 적은 풀에서 재사용된다.
 - 자동 조준은 `EnemySpawner.ActiveEnemies`에서 `IsAlive`인 적만 고른다.
 
-## 플레이어
-`IDamageable`을 구현하고, 그 자식에 조준점을 만들어 `EnemySpawner`의 Target Point에 넣는다.
+## 플레이어와 바리케이드
+플레이어는 `IDamageable`을 구현하고, 가슴 높이에 `AimPoint`라는 자식을 둔다. 설치 메뉴가 이 이름을 찾아 연결한다.
 플레이어 `IsAlive`가 false가 되면 `SurvivalDirector.Failed`, 시간을 버티면 `Cleared`가 발생한다.
+
+바리케이드도 `IDamageable`을 구현해 `EnemySpawner`의 Cover에 넣는다. 부서질 때까지 근접 공격을 대신 맞고, 투사체와 보스의 큰 공격은 막지 못한다.
 
 ## 약점 붙이기
 1. 적 프리팹을 열고 루트(`Enemy`)를 선택
 2. 인스펙터의 **약점 추가**를 누르고 Scene 뷰에서 모델 표면 클릭 (Esc 취소)
-3. 핸들로 위치와 크기 조절. 움직이는 모델이면 Follow Bone에 본 지정
+3. 핸들로 위치와 크기 조절. 따라갈 본(Follow Bone)은 찍거나 옮긴 자리에 맞춰 저절로 정해진다
 
 보스 차지 중에만 열리는 약점은 Always Exposed를 끄고 Breakable을 켠 뒤 `ChargePattern`의 Weak Points에 넣는다.
+이미 있는 차지 약점을 **복제**하면 목록에도 함께 들어간다.
 
-## 약점 표시 UI
-노출된 약점에 조준 마커가 자동으로 뜬다. 조준하면 노란색으로 바뀌고, 파괴 가능한 약점은 바깥 고리로 남은 내구도를 보여준다.
-- 본 게임 씬에서는 메뉴 **JCJ > 현재 씬에 약점 UI 추가**를 한 번 실행한다. (`EnemySpawner`가 있어야 한다)
-- 색, 크기, 속도, 선 두께는 `Prefabs/WeakPointMarker`에서 조정한다.
+## 전투 표시 (`WeakPointHud`)
+- **약점 마커**: 노출된 약점에 저절로 뜬다. 조준하면 노란색으로 바뀌고, 파괴 가능한 약점은 바깥 고리로 남은 내구도를 보여준다. 모양은 `Prefabs/WeakPointMarker`.
+- **체력바**: 일반 적은 맞으면 머리 위에 잠깐 뜬다(`Prefabs/EnemyHealthBar`). `EnemyData`의 Is Boss를 켜면 화면 위의 `BossHealthBar`를 쓴다.
+- **숫자와 히트 마커**: 몸통, 방패, 약점마다 색이 다르다(`Prefabs/DamageNumber`). 숫자만 끄려면 `HitFeedbackHud.ShowNumbers`를 false로 한다.
+- **조준점**: `Crosshair`가 커서 위치에 그려지고 기본 커서를 숨긴다. 상점처럼 커서가 필요한 화면이나 조준점을 따로 만들 때는 이 오브젝트를 끈다.
 - 조준점이 마우스가 아니면(화면 중앙, 패드 등) 무기 쪽에서 매 프레임 화면 좌표를 넣는다.
 ```csharp
 weakPointHud.AimScreenPoint = crosshairScreenPosition;
 ```
 
-### 체력바
-일반 적은 맞으면 머리 위에 3초간 뜬다. `EnemyData`의 Is Boss를 켜면 화면 상단에 고정된다.
-모양은 `Prefabs/EnemyHealthBar`와 `WeakPointHud` 안의 `BossHealthBar`에서 조정한다. 이름은 `EnemyData`의 Display Name.
+## 이벤트
+소리나 연출을 더할 때는 아래에서 골라 `Killed`처럼 구독하고 해제한다. 넘어오는 값은 `Scripts/Contracts/EnemyEventInfo.cs`에 있다.
 
-### 조준점
-`WeakPointHud` 프리팹의 `Crosshair`가 커서 위치에 그려지고 기본 커서를 숨긴다.
-상점처럼 커서가 필요한 화면이나, 무기 쪽에서 조준점을 따로 만들 때는 `Crosshair` 오브젝트를 끈다.
+| 이벤트 | 발생하는 때 |
+|---|---|
+| `EnemyEvents.Spawned` | 적이 나타날 때 |
+| `EnemyEvents.Killed` | 적을 처치했을 때 |
+| `EnemyEvents.BodyHit` | 약점이 아닌 곳을 맞혔을 때. 방패에 막힌 것도 온다 |
+| `EnemyEvents.WeakPointHit` | 약점을 맞혔을 때 |
+| `EnemyEvents.Attacked` | 적이 휘두르거나 쏘거나 외치기 시작할 때 |
+| `EnemyEvents.ProjectileFired` | 적이 투사체를 쏠 때 |
+| `EnemyEvents.ProjectileShotDown` | 플레이어가 투사체를 격추했을 때 |
+| `EnemyEvents.GroundShaken` | 보스의 착지, 발걸음, 큰 공격으로 땅이 울릴 때 |
+| `EnemyEvents.BossMoment` | 보스 등장 경고, 분노, 큰 공격의 시작과 저지 |
 
-### 타격 연출
-약점을 맞히면 데미지 숫자(`Prefabs/DamageNumber`)와 조준점의 X자 히트 마커가 뜬다. 파괴나 처치 때는 더 크고 붉게 나온다.
-무기 쪽 연출을 더하려면 `EnemyEvents.WeakPointHit`을 구독한다. (`Damage`, `Position`, `Broke`, `Killed`)
+웨이브와 승패는 `SurvivalDirector`의 `WaveChanged`, `BossSpawned`, `Cleared`, `Failed`로 온다.
 
 ## 외형 교체
-프리팹의 `Visual` 자식만 바꾼다. 피격 범위는 `Hitbox`에서 따로 맞춘다.
-Animator에 `Spawn`, `Attack`, `Hit`, `Die` 트리거와 `Moving`, `Telegraph` bool이 있으면 자동으로 실행된다.
+적은 퍼리를 싫어하는 사람들이므로 모델도 사람으로 쓴다.
+1. 새 모델 파일의 Rig > Animation Type을 **Humanoid**로 바꾼다.
+2. 메뉴 **JCJ > 적 외형 바꾸기**에서 적 프리팹과 새 모델을 고르고 새 프리팹으로 저장한다. 키, 소품, 총구, 약점, 발소리, 동작이 새 모델로 옮겨지고, 옮기지 못한 것은 창에 나온다.
+3. 저장한 프리팹을 열어 소품을 쥔 모양을 확인하고, 플레이하며 약점이 몸에 붙어 움직이는지 본다. 어긋나면 그 약점을 지우고 다시 찍는다. 피격 범위는 `Hitbox`에서 따로 맞춘다.
+4. `SurvivalConfig`에서 원래 프리팹 자리에 새 프리팹을 넣는다.
+
+`Visual` 안의 모델을 손으로 갈아 끼우면 그 안에 있던 총구와 본이 함께 사라져 **보스가 공격하다 멈춘다**. 손으로 했다면 다음을 다시 넣는다.
+- 소품 `Prop`: 새 모델의 손이나 머리 본 아래로 옮긴다. 총구 `Muzzle`도 이 안에 있다
+- 총구를 넣는 칸: `ProjectileAttack`의 Muzzle, `AttackAnnouncer`의 Source, 보스의 `BarragePattern`과 `ChargePattern`의 Muzzle
+- 약점의 Follow Bone, `EnemyView`의 Stun Effect와 Outfits
+- 보스의 `BossFootsteps` Feet, `BodyProportions` Parts
+
+끝나면 메뉴 **JCJ > 적 프리팹 점검**을 실행한다. 빈 칸, 움직이지 않는 동작, 맞지 않는 약점을 콘솔에 알려 준다.
+
+Animator를 새로 만들 때 쓰는 파라미터는 다음과 같다. 없는 것은 건너뛴다.
+- 트리거: `Attack`, `Hit`, `Die`
+- bool: `Moving`, `Telegraph`, `Stunned`, `Cheer`
+- float: `MoveSpeed`, `CycleOffset`
+
 공격 동작과 피해 시점이 어긋나면 `EnemyView`의 Attack Lead(동작 시작부터 맞는 순간까지의 초)를 맞춘다.
 
 사람 모델은 `Art/People`에 있다. Quaternius의 Ultimate Modular Men Pack(CC0, `LICENSE.txt`).
 모든 모델이 뼈대를 공유하고, 애니메이션은 `Punk.fbx`에만 들어 있으므로 지우지 않는다.
-소품(피켓, 확성기 등)은 모델 안 손/머리 본의 자식 `Prop`이다. `EnemyProp`을 붙이면 죽을 때 손에서 떨어진다.
+소품에 `EnemyProp`을 붙이면 죽을 때 손에서 떨어진다.
 소품을 드는 팔 자세는 `Art/People/Animators/Hold`의 클립이고, Animator의 Hold 레이어가 기본 동작 위에 덧씌운다.
 
 ## 추가 / 조정
-- 수치: `Data/` 폴더. 시간대별 스폰은 `SurvivalConfig`
+- 수치와 대사: `Data/` 폴더. 시간대별 스폰과 전체 난이도는 `SurvivalConfig`
 - 새 공격: `EnemyAttack` 또는 `TelegraphedAttack` 상속
 - 새 보스 패턴: `BossPattern` 상속 후 `BossController` 목록에 추가
+- 새 등장 연출: `EnemySpawnMotion`을 상속해 적에 붙인다. 보스의 낙하는 `BossEntrance`
+
+고친 뒤에는 Test Runner(EditMode)에서 `PrefabTests`를 돌린다. 빠진 연결과 데이터를 찾아 준다.
 
 ## 화면 흔들림
-
-플레이어 카메라에 `CameraShake`를 붙이면 보스 착지와 발걸음에 맞춰 흔들린다. 그리는 동안만 움직이므로 조준에는 영향이 없다.
-직접 만들려면 `EnemyEvents.GroundShaken`을 구독한다(`Strength`: 착지 1, 발걸음은 약하게).
+설치 메뉴가 Main Camera에 `CameraShake`를 붙인다. 보스 착지와 발걸음에 맞춰 흔들리고, 그리는 동안만 움직이므로 조준에는 영향이 없다.
+세기는 `CameraShake.Scale`로 바꾸고 0이면 흔들리지 않는다.
 
 ## 효과음
-
-본 게임 씬에 `Prefabs/EnemySounds`를 하나 넣으면 착지, 발걸음, 확성기, 피격 소리가 난다. 카메라에 AudioListener가 있어야 한다.
-- 소리 교체, 크기, 최소 간격은 프리팹 인스펙터에서 조정한다. 믹서를 쓰면 Output에 넣는다.
-- 확성기를 든 적에는 `MegaphoneShout`를 붙인다. 총소리는 무기 담당 몫이라 넣지 않았다.
-- 다른 시스템에서 쓸 때는 `EnemyEvents.BodyHit`, `WeakPointHit`, `Shouted`, `GroundShaken`을 구독한다.
-
-## 보스 연출
-
-`BossEntrance`(낙하 등장), `BossFootsteps`(발걸음), `GroundImpact`(먼지), `BodyProportions`(체형)는 `Enemy_Boss`에 붙어 있다.
-다른 등장 연출은 `EnemySpawnMotion`을 상속해 붙이면 된다.
+적의 소리는 `EnemySounds`가 모두 낸다. 카메라에 AudioListener가 있어야 한다.
+- 소리 교체, 크기, 최소 간격은 `Prefabs/EnemySounds`에서 조정한다. 믹서를 쓰면 Output에 넣는다.
+- 어떤 적이 무슨 소리로 공격하는지는 적에 붙은 `AttackAnnouncer`의 종류로 정한다.
+- 원본은 모두 CC0라 출처 표기 의무가 없다: Kenney의 Impact Sounds, OpenGameArt의 Male Grunt/Yelling sounds(HaelDB)와 Mech stomp step sound(qubodup).

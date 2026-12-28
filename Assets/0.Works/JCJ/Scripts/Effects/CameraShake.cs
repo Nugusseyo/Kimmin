@@ -12,7 +12,7 @@ namespace JCJ
     public sealed class CameraShake : MonoBehaviour
     {
         [SerializeField, Min(0)] private float maxOffset = 0.35f;
-        [SerializeField, Min(0)] private float maxAngle = 2.5f;
+        [SerializeField, Min(0)] private float maxAngle = 1.2f;
         [SerializeField, Min(0.1f)] private float decay = 1.5f;
         [SerializeField, Min(0.1f)] private float frequency = 22f;
 
@@ -21,6 +21,9 @@ namespace JCJ
         private Quaternion savedRotation;
         private float trauma;
         private bool applied;
+
+        /// <summary>흔들림 세기 배율. 설정 화면의 값을 넣는다. 0이면 흔들리지 않는다.</summary>
+        public float Scale { get; set; } = 1f;
 
         private void Awake() => target = GetComponent<Camera>();
 
@@ -49,7 +52,7 @@ namespace JCJ
             if (current != target || trauma <= 0f || applied) return;
             applied = true;
             transform.GetLocalPositionAndRotation(out savedPosition, out savedRotation);
-            var amount = trauma * trauma;
+            var amount = trauma * trauma * Scale;
             var time = Time.time * frequency;
             var offset = new Vector3(Noise(0f, time), Noise(10f, time), 0f) * (maxOffset * amount);
             var angles = new Vector3(Noise(20f, time), Noise(30f, time), Noise(40f, time)) * (maxAngle * amount);

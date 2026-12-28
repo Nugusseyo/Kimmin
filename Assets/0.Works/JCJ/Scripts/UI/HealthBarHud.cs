@@ -8,40 +8,38 @@ namespace JCJ
     [RequireComponent(typeof(WeakPointHud))]
     public sealed class HealthBarHud : MonoBehaviour
     {
-        private const float ReferenceHeight = 1080f;
-
         [SerializeField] internal EnemyHealthBar barPrefab;
         [SerializeField] internal BossHealthBar bossBar;
-        [SerializeField] internal BossBanner bossBanner;
 
         private readonly Dictionary<Enemy, EnemyHealthBar> bars = new Dictionary<Enemy, EnemyHealthBar>();
         private readonly List<Enemy> finished = new List<Enemy>();
         private PrefabPool<EnemyHealthBar> pool;
         private WeakPointHud hud;
 
+        internal IReadOnlyDictionary<Enemy, EnemyHealthBar> Bars => bars;
+
         private void Awake()
         {
             hud = GetComponent<WeakPointHud>();
-            pool = new PrefabPool<EnemyHealthBar>(transform, 32);
+            pool = new PrefabPool<EnemyHealthBar>(hud.worldLayer, 32);
         }
 
-        private void OnDisable()
-        {
-            bars.Clear();
-            pool.ReleaseAll();
-        }
+        private void OnDisable() => Clear();
 
         private void OnDestroy() => pool.Dispose();
 
-        private void LateUpdate()
+        private void LateUpdate() => Tick(Time.deltaTime);
+
+        internal void Tick(float deltaTime)
         {
             var view = hud.ViewCamera;
-            if (!view || !hud.spawner) return;
-            var resolution = view.pixelHeight / ReferenceHeight;
+            if (!view) return;
+            var resolution = HudScale.Follow(view);
 
-            AddBars();
+            if (hud.IsBattleOver) Clear();
+            else AddBars();
             foreach (var pair in bars)
-                if (!pair.Value.Tick(view, resolution, Time.deltaTime)) finished.Add(pair.Key);
+                if (!pair.Value.Tick(view, resolution, deltaTime)) finished.Add(pair.Key);
             foreach (var enemy in finished)
             {
                 bars.Remove(enemy, out var bar);
@@ -49,8 +47,14 @@ namespace JCJ
             }
             finished.Clear();
 
-            if (bossBar) bossBar.Tick(view, resolution, Time.deltaTime);
-            if (bossBanner) bossBanner.Tick(view, resolution, Time.deltaTime);
+            bossBar.Tick(view, deltaTime);
+        }
+
+        private void Clear()
+        {
+            bars.Clear();
+            pool.ReleaseAll();
+            bossBar.Unbind();
         }
 
         private void AddBars()
@@ -58,14 +62,12 @@ namespace JCJ
             foreach (var enemy in hud.spawner.ActiveEnemies)
             {
                 if (!enemy.IsAlive) continue;
-                if (enemy.Data.IsBoss && bossBar)
+                if (enemy.Data.IsBoss)
                 {
-                    if (bossBar.HasBoss) continue;
-                    bossBar.Bind(enemy);
-                    if (bossBanner) bossBanner.Show(enemy.Data.DisplayName);
+                    if (!bossBar.HasBoss) bossBar.Bind(enemy);
                     continue;
                 }
-                if (!barPrefab || !enemy.DamagedRecently || bars.ContainsKey(enemy)) continue;
+                if (!enemy.DamagedRecently || bars.ContainsKey(enemy)) continue;
                 var bar = pool.Get(barPrefab, Vector3.zero, Quaternion.identity);
                 bar.Bind(enemy);
                 bars.Add(enemy, bar);

@@ -7,9 +7,10 @@ namespace JCJ
     [RequireComponent(typeof(ReticleGraphic))]
     public sealed class WeakPointMarker : MonoBehaviour
     {
-        private const float ReferenceHeight = 1080f;
         private const float OcclusionInterval = 0.1f;
         private const float HitDuration = 0.14f;
+        // 연사 중에도 조준 색이 보이도록 절반만 덮는다.
+        private const float HitTint = 0.5f;
 
         [Header("색")]
         [SerializeField] private Color normalColor = new Color(1f, 0.36f, 0.26f);
@@ -37,6 +38,7 @@ namespace JCJ
         private float spin;
         private float occlusionTimer;
         private bool occluded;
+        private bool blocked;
         private bool broken;
 
         internal void Bind(EnemyWeakPoint target)
@@ -48,7 +50,7 @@ namespace JCJ
             weakPoint.Broken += OnBroken;
             appear = closing = visibility = aimed = hit = occlusionTimer = 0f;
             spin = 45f;
-            occluded = broken = false;
+            occluded = blocked = broken = false;
             graphic.enabled = false;
         }
 
@@ -72,11 +74,13 @@ namespace JCJ
             UpdateOcclusion(view, center, deltaTime);
             visibility = Mathf.MoveTowards(visibility, occluded ? 0f : 1f, deltaTime * 8f);
 
-            var resolution = view.pixelHeight / ReferenceHeight;
+            var resolution = HudScale.Follow(view);
             var edge = view.WorldToScreenPoint(center + view.transform.up * weakPoint.Radius);
-            var radius = Mathf.Clamp(Vector2.Distance(screen, edge), minRadius * resolution, maxRadius * resolution);
+            var hitRadius = Vector2.Distance(screen, edge);
+            var radius = Mathf.Clamp(hitRadius, minRadius * resolution, maxRadius * resolution);
 
-            var isAimed = !occluded && !broken && ((Vector2)screen - aimPoint).sqrMagnitude <= radius * radius;
+            // 마커는 최소 크기보다 작아지지 않으므로, 조준 여부는 실제로 맞는 크기로 판단한다.
+            var isAimed = !blocked && !broken && ((Vector2)screen - aimPoint).sqrMagnitude <= hitRadius * hitRadius;
             aimed = Mathf.MoveTowards(aimed, isAimed ? 1f : 0f, deltaTime * 10f);
             hit = Mathf.MoveTowards(hit, 0f, deltaTime / HitDuration);
             spin = Mathf.Repeat(spin + Mathf.Lerp(spinSpeed, aimedSpinSpeed, aimed) * deltaTime, 360f);
@@ -93,7 +97,8 @@ namespace JCJ
             scale *= 1f + 0.2f * hit;
             if (broken) scale *= Mathf.Lerp(1f, breakScale, 1f - (1f - closing) * (1f - closing));
 
-            var tint = Color.Lerp(Color.Lerp(normalColor, aimedColor, aimed), hitColor, broken ? 1f - closing : hit);
+            // 부서질 때 흰색으로 덮으면 조준점과 똑같아 보인다.
+            var tint = broken ? aimedColor : Color.Lerp(Color.Lerp(normalColor, aimedColor, aimed), hitColor, hit * HitTint);
             tint.a *= eased * visibility * (1f - closing);
 
             graphic.enabled = tint.a > 0.01f;
@@ -101,16 +106,19 @@ namespace JCJ
             graphic.SetShape(radius * scale, spin, broken ? -1f : weakPoint.BreakRatio, resolution, tint);
         }
 
-        // 자기 몸에 가려질 때만 숨긴다. 앞의 다른 적에게 가려진 약점은 계속 알려준다.
+        // 자기 몸에 가려질 때만 숨긴다. 앞의 다른 적에게 가려진 약점은 계속 알려주되, 쏴도 맞지 않으니 조준된 색은 켜지 않는다.
         private void UpdateOcclusion(Camera view, Vector3 center, float deltaTime)
         {
             if (!weakPoint.IsAlive) return;
             occlusionTimer -= deltaTime;
             if (occlusionTimer > 0f) return;
             occlusionTimer = OcclusionInterval;
-            occluded = Physics.Linecast(view.transform.position, center, out var blocker)
-                       && !blocker.collider.GetComponent<EnemyWeakPoint>()
-                       && weakPoint.IsOwnBody(blocker.collider);
+            var owner = Physics.Linecast(view.transform.position, center, out var blocker)
+                        && !blocker.collider.GetComponent<EnemyWeakPoint>()
+                ? blocker.collider.GetComponentInParent<Enemy>()
+                : null;
+            blocked = owner;
+            occluded = blocked && weakPoint.IsOwnBody(blocker.collider);
         }
 
         private void OnDisable() => Unbind();
