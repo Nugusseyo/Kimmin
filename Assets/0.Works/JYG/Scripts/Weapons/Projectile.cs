@@ -6,7 +6,7 @@ namespace JYG.Weapons
 {
     /// <summary>
     /// 직선으로 날아가고, 대상이 있으면 방향을 꺾어 따라간다.
-    /// 다르게 나는 투사체는 GetNextPosition을, 맞았을 때 다르게 행동하는 투사체는 HitTarget을 override한다.
+    /// 다르게 나는 투사체는 GetNextPosition을, 맞았을 때 다르게 행동하는 투사체는 HitTarget과 HitGround를 override한다.
     /// </summary>
     [RequireComponent(typeof(Rigidbody))]
     public class Projectile : MonoBehaviour
@@ -28,6 +28,7 @@ namespace JYG.Weapons
 
         protected AimTarget Target { get; private set; }
         protected float Speed { get; private set; }
+        protected LayerMask HitLayers => hitLayers;
 
         /// <param name="distance">대상이 없을 때 조준한 지점까지의 거리</param>
         public virtual void Init(float damage, float speed, AimTarget target, float distance, Action onHit)
@@ -82,16 +83,24 @@ namespace JYG.Weapons
 
             _isLanded = true;
             _rigidbody.isKinematic = true;
+            // 맞은 뒤에 스스로 움직이는 투사체를 물리의 보간이 되돌려 놓지 않게 한다.
+            _rigidbody.interpolation = RigidbodyInterpolation.None;
 
             var target = hit.collider.GetComponentInParent<IDamageable>();
             if (target != null && target.IsAlive) HitTarget(target, hit, direction);
-            else Destroy(gameObject);
+            else HitGround(hit);
         }
 
         /// <summary>살아 있는 대상에 맞았을 때의 행동. 기본은 피해를 한 번 주고 사라진다.</summary>
         protected virtual void HitTarget(IDamageable target, RaycastHit hit, Vector3 direction)
         {
             DealDamage(target, hit.point, direction);
+            Destroy(gameObject);
+        }
+
+        /// <summary>바닥이나 벽처럼 피해를 받지 않는 것에 맞았을 때의 행동. 기본은 그대로 사라진다.</summary>
+        protected virtual void HitGround(RaycastHit hit)
+        {
             Destroy(gameObject);
         }
 

@@ -28,6 +28,8 @@ namespace JYG.Weapons
         public IReadOnlyCollection<Weapon> WaitingWeapons => _waitingWeapons;
         public Weapon CurrentWeapon { get; private set; }
         public Weapon StoredWeapon { get; private set; }
+        /// <summary>무기를 내려놓은 상태. 그동안 무기는 보이지 않고 쏠 수도 없다.</summary>
+        public bool IsHolstered { get; private set; }
 
         private void Awake()
         {
@@ -65,9 +67,24 @@ namespace JYG.Weapons
             StoredWeapon.Reload();
         }
 
+        /// <summary>들고 있는 무기를 내려놓거나 다시 든다. 아이템을 손에 들 때 쓴다.</summary>
+        public void SetHolstered(bool isHolstered)
+        {
+            if (IsHolstered == isHolstered) return;
+
+            IsHolstered = isHolstered;
+            if (CurrentWeapon != null) CurrentWeapon.gameObject.SetActive(!isHolstered);
+        }
+
+        /// <summary>duration초 동안 보유한 모든 무기의 발사 간격을 interval초로 줄인다.</summary>
+        public void BoostFireRate(float interval, float duration)
+        {
+            foreach (Weapon weapon in _weapons) weapon.BoostFireRate(interval, duration);
+        }
+
         public void Execute()
         {
-            if (CurrentWeapon == null) return;
+            if (CurrentWeapon == null || IsHolstered) return;
 
             CurrentWeapon.Execute();
             if (CurrentWeapon.IsDepleted) ReplaceDepletedWeapon(CurrentWeapon);
@@ -76,7 +93,7 @@ namespace JYG.Weapons
         /// <summary>공격 버튼을 뗐을 때 부른다. 모아 쏘는 무기는 이때 나간다.</summary>
         public void Release()
         {
-            if (CurrentWeapon == null) return;
+            if (CurrentWeapon == null || IsHolstered) return;
 
             CurrentWeapon.Release();
             if (CurrentWeapon.IsDepleted) ReplaceDepletedWeapon(CurrentWeapon);
@@ -111,7 +128,7 @@ namespace JYG.Weapons
                 CurrentWeapon.gameObject.SetActive(false);
 
             CurrentWeapon = weapon;
-            CurrentWeapon.gameObject.SetActive(true);
+            CurrentWeapon.gameObject.SetActive(!IsHolstered);
             Changed?.Invoke();
         }
     }

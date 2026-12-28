@@ -6,7 +6,7 @@ using UnityEngine;
 
 namespace JYG.Weapons
 {
-    public abstract class Weapon : MonoBehaviour, IWeapon
+    public abstract class Weapon : MonoBehaviour, IWeapon, IHandheld
     {
         [Header("손잡이")]
         [Tooltip("오른손이 잡을 곳. 손끝이 이 위치에 닿고, 손은 앞(파란 축)을 향한다")]
@@ -19,6 +19,8 @@ namespace JYG.Weapons
         private readonly Dictionary<WeaponStatType, WeaponStat> _stats = new();
         private CancellationTokenSource _reloadCts;
         private float _nextFireTime;
+        private float _boostedInterval;
+        private float _boostEndTime;
 
         /// <summary>탄약, 장전 상태, 스탯 등 표시할 값이 바뀌면 발생한다.</summary>
         public event Action Changed;
@@ -39,6 +41,8 @@ namespace JYG.Weapons
         public bool CanExecute => !IsReloading && CurrentAmmo > 0 && !IsCoolingDown;
         /// <summary>방금 쏴서 다음 발을 기다리는 상태.</summary>
         public bool IsCoolingDown => Time.time < _nextFireTime;
+        /// <summary>캣닢처럼 잠깐 빨리 쏘게 하는 효과가 이어지는 중인지.</summary>
+        public bool IsBoosted => Time.time < _boostEndTime;
         /// <summary>총알과 장전 횟수를 모두 쓴 상태.</summary>
         public bool IsDepleted => CurrentAmmo <= 0 && RemainingReloads <= 0;
         /// <summary>쏴도 총알이 줄지 않는 상태.</summary>
@@ -57,7 +61,14 @@ namespace JYG.Weapons
         public float SpreadAngle => Mathf.Min(GetStat(WeaponStatType.SpreadAngle), WeaponDataSO.MaxSpreadAngle);
         public virtual float GaugePerHit => GetStat(WeaponStatType.GaugePerHit);
         /// <summary>한 발 쏘고 다음 발을 쏠 수 있을 때까지의 시간(초).</summary>
-        public virtual float FireInterval => Mathf.Max(WeaponDataSO.MinFireInterval, GetStat(WeaponStatType.FireInterval));
+        public virtual float FireInterval
+        {
+            get
+            {
+                float interval = Mathf.Max(WeaponDataSO.MinFireInterval, GetStat(WeaponStatType.FireInterval));
+                return IsBoosted ? Mathf.Min(interval, _boostedInterval) : interval;
+            }
+        }
         public int PeckCount => Mathf.Max(1, Mathf.RoundToInt(GetStat(WeaponStatType.PeckCount)));
         public float PeckRate => Mathf.Max(0.1f, GetStat(WeaponStatType.PeckRate));
         public float ChargeTime => GetStat(WeaponStatType.ChargeTime);
@@ -177,6 +188,14 @@ namespace JYG.Weapons
             CurrentAmmo = Mathf.Min(CurrentAmmo, MagazineSize);
             RemainingReloads = Mathf.Min(RemainingReloads, ReloadCount);
             Changed?.Invoke();
+        }
+
+        /// <summary>duration초 동안 발사 간격을 interval초로 줄인다. 이미 쏘고 기다리던 시간도 함께 줄어든다.</summary>
+        public void BoostFireRate(float interval, float duration)
+        {
+            _boostedInterval = Mathf.Max(WeaponDataSO.MinFireInterval, interval);
+            _boostEndTime = Time.time + duration;
+            _nextFireTime = Mathf.Min(_nextFireTime, Time.time + _boostedInterval);
         }
 
         private void StartCooldown()

@@ -45,6 +45,7 @@ namespace JYG.Weapons
         {
             // 발사 전에 조준을 먼저 갱신해야 현재 조준 방향으로 나간다.
             UpdateAim();
+            UpdateAttackButton();
 
             if (_controls.Player.Swap.WasPressedThisFrame()) _controller.SwapStored();
             if (IsAttacking()) _controller.Execute();
@@ -52,14 +53,25 @@ namespace JYG.Weapons
             if (_controls.Player.Skill.WasPressedThisFrame()) _ultimateSkill.Execute();
         }
 
-        // 연발 무기와 모아 쏘는 무기는 누르고 있는 동안, 나머지는 누른 순간에만 쏜다.
+        // 무기를 내려놓은 동안의 공격 버튼은 아이템을 던지는 데 쓴다.
+        // 다시 켠 버튼은 새로 눌러야 눌린 것으로 치므로, 던진 버튼을 아직 떼지 않았어도 무기가 나가지 않는다.
+        private void UpdateAttackButton()
+        {
+            InputAction attack = _controls.Player.Attack;
+            if (attack.enabled != _controller.IsHolstered) return;
+
+            if (_controller.IsHolstered) attack.Disable();
+            else attack.Enable();
+        }
+
+        // 연발 무기와 모아 쏘는 무기는 누르고 있는 동안, 나머지는 누른 순간에만 쏜다. 캣닢을 쓰면 모두 연발이 된다.
         private bool IsAttacking()
         {
             InputAction attack = _controls.Player.Attack;
             if (attack.WasPressedThisFrame()) return true;
 
             Weapon weapon = _controller.CurrentWeapon;
-            return weapon != null && weapon.Data.IsAutomatic && attack.IsPressed();
+            return weapon != null && (weapon.Data.IsAutomatic || weapon.IsBoosted) && attack.IsPressed();
         }
 
         /// <summary>이동량을 누적해 화면 안의 조준 좌표를 만든다.</summary>

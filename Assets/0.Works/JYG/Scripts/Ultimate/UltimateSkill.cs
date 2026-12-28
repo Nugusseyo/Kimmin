@@ -33,7 +33,7 @@ namespace JYG.Weapons
         public void Execute()
         {
             Weapon weapon = _controller.CurrentWeapon;
-            if (weapon == null || !weapon.CanUseUltimate || !IsCharged) return;
+            if (weapon == null || _controller.IsHolstered || !weapon.CanUseUltimate || !IsCharged) return;
 
             if (weapon.Ultimate == null)
             {

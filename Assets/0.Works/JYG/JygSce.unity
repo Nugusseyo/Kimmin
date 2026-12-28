@@ -272,6 +272,7 @@ MonoBehaviour:
   weaponController: {fileID: 1546886501}
   weaponHolder: {fileID: 1366412644}
   recoil: {fileID: 223129630}
+  itemHand: {fileID: 1902967029387523761}
   standOffset: {x: -0.22, y: -0.1}
   bodyYaw: 20
   hips: {fileID: 387156597}
@@ -409,6 +410,11 @@ MonoBehaviour:
     frequency: 2.6
     damping: 0.15
     maxOffset: 0.12
+--- !u!1 &325508217 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 3952980378026713516, guid: 94e3b6ae97a5e76459b2478e39ac3549, type: 3}
+  m_PrefabInstance: {fileID: 1902967029387523759}
+  m_PrefabAsset: {fileID: 0}
 --- !u!4 &387156597 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 5465940246521907071, guid: f2c7e51f6640e184eb54e918b612da05, type: 3}
@@ -2384,7 +2390,7 @@ MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 6758383753458188899, guid: 94e3b6ae97a5e76459b2478e39ac3549, type: 3}
   m_PrefabInstance: {fileID: 1902967029387523759}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
+  m_GameObject: {fileID: 325508217}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 228105e8574465d4180afe330e908a3f, type: 3}
@@ -2395,7 +2401,7 @@ MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 9039367562039163824, guid: 94e3b6ae97a5e76459b2478e39ac3549, type: 3}
   m_PrefabInstance: {fileID: 1902967029387523759}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
+  m_GameObject: {fileID: 325508217}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 1c94cb03012b60948bf6d393d9a3d3a2, type: 3}
@@ -2406,7 +2412,7 @@ MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 6572493674630528939, guid: 94e3b6ae97a5e76459b2478e39ac3549, type: 3}
   m_PrefabInstance: {fileID: 1902967029387523759}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
+  m_GameObject: {fileID: 325508217}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 4eb2d70ae9976be44a25b17bdef14fe4, type: 3}
@@ -3606,30 +3612,65 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 3952980378026713516, guid: 94e3b6ae97a5e76459b2478e39ac3549, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1902967029387523772}
   m_SourcePrefab: {fileID: 100100000, guid: 94e3b6ae97a5e76459b2478e39ac3549, type: 3}
 --- !u!114 &1902967029387523760 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 7358140528858039093, guid: 94e3b6ae97a5e76459b2478e39ac3549, type: 3}
   m_PrefabInstance: {fileID: 1902967029387523759}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
+  m_GameObject: {fileID: 325508217}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: bd40a4084effa5c4bbbf24f753cb93ca, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::JYG.Weapons.PlayerHealth
---- !u!114 &1902967029387523766 stripped
+--- !u!114 &1902967029387523761 stripped
 MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 5097584238961228916, guid: 94e3b6ae97a5e76459b2478e39ac3549, type: 3}
+  m_CorrespondingSourceObject: {fileID: 7588335914854290225, guid: 94e3b6ae97a5e76459b2478e39ac3549, type: 3}
   m_PrefabInstance: {fileID: 1902967029387523759}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d148655d7424ea441b984902ae1362d2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::JYG.Items.ItemHand
+--- !u!114 &1902967029387523766 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 5097584238961228916, guid: 94e3b6ae97a5e76459b2478e39ac3549, type: 3}
+  m_PrefabInstance: {fileID: 1902967029387523759}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 325508217}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 4ffa41b4ecc4abe48b132829b7becd29, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::JYG.Weapons.UltimateSkill
+--- !u!114 &1902967029387523772
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 325508217}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3a4e5167406668243a922e752616c320, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::JYG.Items.ItemTestInput
+  items:
+  - {fileID: 11400000, guid: 22763d75e78467d4399c88d626508d4d, type: 2}
+  - {fileID: 11400000, guid: c34e8959289605f4bb88121b43600f58, type: 2}
+  - {fileID: 11400000, guid: 654a2d971f62aba4a825dcaa26e3ec71, type: 2}
+  - {fileID: 11400000, guid: b6afddc81e32bf243a289bf61afd00b0, type: 2}
+  - {fileID: 11400000, guid: 3c6fd97bd948bb84881569646696bfc9, type: 2}
+  - {fileID: 11400000, guid: 43b0ddc7c70ee33448aad8eb924c038c, type: 2}
+  - {fileID: 11400000, guid: b8a7fd398f88b4a4c87b08c16db0062a, type: 2}
+  - {fileID: 11400000, guid: 4c508c25aacd72d4fbaf1c8374714b48, type: 2}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

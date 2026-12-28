@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e6fea9ce9995a324093f1a8156b10d9c, type: 3}
+  m_Name: Item_GoldenBomb
+  m_EditorClassIdentifier: Assembly-CSharp::JYG.Items.GoldenBombDataSO
+  <DisplayName>k__BackingField: "\uD669\uAE08 \uD3ED\uD0C4"
+  <Icon>k__BackingField: {fileID: 21300000, guid: ec363bb31fd1ec74da93d8412795f659, type: 3}
+  <ModelPrefab>k__BackingField: {fileID: 4061760640523986232, guid: ccdeb657f22fc01428ebc3001e7a33cf, type: 3}
+  <Speed>k__BackingField: 16
+  bombPrefab: {fileID: 5954423047835056526, guid: c7623182a06493e4d998309d4c099d69, type: 3}
+  maxDistance: 30
+  <Damage>k__BackingField: 90
+  <Radius>k__BackingField: 4
+  <GoldMultiplier>k__BackingField: 2
+  <FuseTime>k__BackingField: 1
+  <Knockback>k__BackingField: 6

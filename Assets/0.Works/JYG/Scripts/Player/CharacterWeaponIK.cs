@@ -1,8 +1,9 @@
+using JYG.Items;
 using UnityEngine;
 
 namespace JYG.Weapons
 {
-    /// <summary>캐릭터를 무기 뒤에 세워 조준 방향으로 돌리고, 양손이 들고 있는 무기의 손잡이를 잡게 한다.</summary>
+    /// <summary>캐릭터를 무기 뒤에 세워 조준 방향으로 돌리고, 양손이 들고 있는 무기나 아이템의 손잡이를 잡게 한다.</summary>
     public class CharacterWeaponIK : MonoBehaviour
     {
         // 무기를 꺼내는 애니메이션처럼 총이 멀리 있을 때까지 끌어오지는 않는다.
@@ -14,6 +15,8 @@ namespace JYG.Weapons
         [SerializeField] private Transform weaponHolder;
         [Tooltip("쏠 때 몸이 출렁이는 효과. 비워 두면 출렁이지 않는다")]
         [SerializeField] private JellyRecoil recoil;
+        [Tooltip("무기를 내려놓은 동안 던질 아이템을 드는 손. 비워 두면 그동안 빈손이 된다")]
+        [SerializeField] private ItemHand itemHand;
 
         [Header("몸")]
         [Tooltip("무기를 기준으로 캐릭터가 설 위치. 높이는 플레이어의 발 위치를 따른다")]
@@ -62,8 +65,9 @@ namespace JYG.Weapons
         {
             SavePose();
 
-            Weapon weapon = weaponController.CurrentWeapon;
-            UpdateStance(weapon);
+            Weapon weapon = weaponController.IsHolstered ? null : weaponController.CurrentWeapon;
+            IHandheld held = weapon != null ? weapon : itemHand;
+            UpdateStance(held);
 
             Vector3 aim = weaponHolder.forward;
             Quaternion aimYaw = Quaternion.LookRotation(Vector3.ProjectOnPlane(aim, Vector3.up));
@@ -100,16 +104,16 @@ namespace JYG.Weapons
                     weapon.transform.position -= Vector3.ClampMagnitude(rightArm.GetShortfall(weapon.RightGrip.position), MaxGunPull);
             }
 
-            if (weapon == null) return;
+            if (held == null) return;
 
-            if (weapon.RightGrip != null) rightArm.Grip(weapon.RightGrip, limbRotation);
-            if (weapon.LeftGrip != null) leftArm.Grip(weapon.LeftGrip, limbRotation);
+            if (held.RightGrip != null) rightArm.Grip(held.RightGrip, limbRotation);
+            if (held.LeftGrip != null) leftArm.Grip(held.LeftGrip, limbRotation);
         }
 
         // 무기마다 크기와 손잡이 위치가 달라서, 팔이 편하게 닿는 자리로 옮겨 선다.
-        private void UpdateStance(Weapon weapon)
+        private void UpdateStance(IHandheld held)
         {
-            Vector2 offset = standOffset + (weapon != null ? weapon.StandOffset : Vector2.zero);
+            Vector2 offset = standOffset + (held != null ? held.StandOffset : Vector2.zero);
             _standOffset = Vector2.Lerp(_standOffset, offset, 1f - Mathf.Exp(-StanceSpeed * Time.deltaTime));
         }
 

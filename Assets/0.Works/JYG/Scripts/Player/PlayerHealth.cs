@@ -12,6 +12,23 @@ namespace JYG.Weapons
 
         public event Action Changed;
         public event Action Died;
+        public event Action Damaged;
+        public float DefensePercent { get; private set; }
+        public void AddDefense(float percent) => DefensePercent = Mathf.Clamp(DefensePercent + percent,0,80);
+
+        public void IncreaseMax(float amount)
+        {
+            if (!IsAlive || amount <= 0) return;
+            maxHealth += amount;
+            Heal(amount);
+        }
+
+        public void Heal(float amount)
+        {
+            if (!IsAlive || amount <= 0) return;
+            Current = Mathf.Min(maxHealth, Current + amount);
+            Changed?.Invoke();
+        }
 
         public float Max => maxHealth;
         public float Current { get; private set; }
@@ -27,10 +44,21 @@ namespace JYG.Weapons
         {
             if (!IsAlive || info.Amount <= 0f) return;
 
-            Current = Mathf.Max(0f, Current - info.Amount);
+            Current = Mathf.Max(0f, Current - info.Amount * (1f - DefensePercent / 100f));
+            Damaged?.Invoke();
             Changed?.Invoke();
 
             if (!IsAlive) Died?.Invoke();
+        }
+
+        /// <summary>최대 체력을 줄인다. 지금 체력이 그보다 많으면 함께 줄고, 이것으로 죽지는 않는다.</summary>
+        public void DecreaseMax(float amount)
+        {
+            if (!IsAlive || amount <= 0f) return;
+
+            maxHealth = Mathf.Max(1f, maxHealth - amount);
+            Current = Mathf.Min(Current, maxHealth);
+            Changed?.Invoke();
         }
     }
 }

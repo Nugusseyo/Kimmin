@@ -35,6 +35,8 @@ namespace JYG.Weapons
         public AimTarget Target { get; private set; }
         /// <summary>무기가 바라보는 지점.</summary>
         public Vector3 AimPoint { get; private set; }
+        /// <summary>오토에임을 거치지 않고 조준점이 그대로 가리키는 지점.</summary>
+        public Vector3 PointedPosition { get; private set; }
 
         private void Awake()
         {
@@ -61,10 +63,10 @@ namespace JYG.Weapons
             Vector3 origin = ray.GetPoint(weaponDistance);
 
             bool isHit = Physics.Raycast(origin, ray.direction, out RaycastHit hit, aimDistance, aimLayers, QueryTriggerInteraction.Ignore);
+            PointedPosition = isHit ? hit.point : origin + ray.direction * aimDistance;
             Target = autoAim ? FindTarget(origin, ray.direction, isHit, hit) : default;
 
-            if (Target.IsValid) return Target.Position;
-            return isHit ? hit.point : origin + ray.direction * aimDistance;
+            return Target.IsValid ? Target.Position : PointedPosition;
         }
 
         // 조준점이 대상을 직접 가리키면 그 부위를, 아니면 구체 레이에 닿은 적의 몸통을 잡는다.
