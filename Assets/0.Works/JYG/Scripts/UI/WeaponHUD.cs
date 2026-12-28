@@ -35,7 +35,7 @@ namespace JYG.Weapons
 
             string reloadState = current.IsReloading ? "장전 중..." : $"남은 장전 {current.RemainingReloads}회";
             currentWeaponText.text =
-                $"{current.Data.DisplayName}\n<size=64>{current.CurrentAmmo} / {current.MagazineSize}</size>\n<size=28>{reloadState}</size>";
+                $"{current.Data.DisplayName}\n<size=64>{GetAmmo(current)}</size>\n<size=28>{reloadState}</size>";
 
             otherWeaponsText.text = GetOtherWeapons();
         }
@@ -58,7 +58,10 @@ namespace JYG.Weapons
         {
             if (_builder.Length > 0) _builder.Append('\n');
             string reloadState = weapon.IsReloading ? "장전 중..." : $"장전 {weapon.RemainingReloads}회";
-            _builder.Append($"{label}  {weapon.Data.DisplayName}  {weapon.CurrentAmmo} / {weapon.MagazineSize}  ({reloadState})");
+            _builder.Append($"{label}  {weapon.Data.DisplayName}  {GetAmmo(weapon)}  ({reloadState})");
         }
+
+        private static string GetAmmo(Weapon weapon) =>
+            weapon.IsAmmoFree ? "무한" : $"{weapon.CurrentAmmo} / {weapon.MagazineSize}";
     }
 }

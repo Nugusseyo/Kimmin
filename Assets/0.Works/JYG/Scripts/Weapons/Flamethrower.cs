@@ -1,4 +1,6 @@
 using System.Collections.Generic;
+using System.Threading;
+using Cysharp.Threading.Tasks;
 using JCJ;
 using UnityEngine;
 
@@ -7,6 +9,7 @@ namespace JYG.Weapons
     /// <summary>
     /// 누르고 있는 동안 총알을 쓰며 앞으로 불을 뿜는 총. 발사 간격마다 불길 안의 모든 적에게 피해를 준다.
     /// 불길은 SprayRange만큼 뻗고 SpreadAngle만큼 퍼진다.
+    /// 궁극기를 쓰면 폭주해서, 정해진 시간 동안 총알을 쓰지 않고 더 멀리 더 빠르게 뿜는다.
     /// </summary>
     public class Flamethrower : Gun
     {
@@ -17,10 +20,34 @@ namespace JYG.Weapons
         [Tooltip("불길. 뻗는 거리와 퍼지는 각도는 스탯에 맞춰진다")]
         [SerializeField] private ParticleSystem flame;
 
+        [Header("궁극기")]
+        [SerializeField] private RampageDataSO rampage;
+
         private readonly Collider[] _colliders = new Collider[128];
         private readonly RaycastHit[] _hits = new RaycastHit[32];
         private readonly HashSet<IDamageable> _burned = new();
         private float _flameEndTime;
+        private float _rampageEndTime;
+
+        public override UltimateDataSO Ultimate => rampage;
+        public override bool CanUseUltimate => !IsRampaging;
+        public override bool IsAmmoFree => IsRampaging;
+        public override float SprayRange => IsRampaging ? base.SprayRange * rampage.RangeMultiplier : base.SprayRange;
+        public override float FireInterval => IsRampaging ? base.FireInterval / rampage.FireRateMultiplier : base.FireInterval;
+        // 폭주로 맞힌 것까지 게이지를 채우면, 폭주가 끝나자마자 다른 궁극기를 또 쓸 수 있다.
+        public override float GaugePerHit => IsRampaging ? 0f : base.GaugePerHit;
+
+        public bool IsRampaging { get; private set; }
+        /// <summary>폭주가 끝날 때까지 남은 시간(초).</summary>
+        public float RampageTime => IsRampaging ? Mathf.Max(0f, _rampageEndTime - Time.time) : 0f;
+        /// <summary>남은 시간의 비율. 게이지를 가득 채워 썼을 때의 시간이 1이다.</summary>
+        public float RampageRatio => rampage.Duration > 0f ? RampageTime / rampage.Duration : 0f;
+
+        /// <summary>폭주를 시작한다. 무기는 폭주가 끝날 때 소모된다.</summary>
+        public override void ExecuteUltimate(float power)
+        {
+            RampageAsync(rampage.Duration * power, destroyCancellationToken).Forget();
+        }
 
         protected override void Shoot(AimTarget target)
         {
@@ -28,6 +55,22 @@ namespace JYG.Weapons
             ShowFlame(direction);
             Burn(MuzzlePosition, direction);
             RaiseFired();
+        }
+
+        // 다른 무기로 바꿔서 꺼져 있어도 시간은 계속 흐른다.
+        private async UniTaskVoid RampageAsync(float duration, CancellationToken token)
+        {
+            IsRampaging = true;
+            _rampageEndTime = Time.time + duration;
+            CancelReload();
+            Refill();
+
+            bool isCanceled = await UniTask.WaitForSeconds(duration, cancellationToken: token)
+                .SuppressCancellationThrow();
+            if (isCanceled) return;
+
+            IsRampaging = false;
+            Deplete();
         }
 
         private void Update()

@@ -5,7 +5,7 @@ namespace JYG.Weapons
 {
     /// <summary>
     /// 누르고 있는 동안 힘을 모으고, 떼는 순간 모은 만큼 세게 쏘는 총. 맞은 적에게는 독이 하나씩 쌓인다.
-    /// 무기 데이터의 IsAutomatic을 켜야 누르고 있는 동안 힘이 모인다.
+    /// 무기 데이터의 IsAutomatic을 켜야 누르고 있는 동안 힘이 모인다. 궁극기를 쓰면 맵 전체에 독 안개가 깔린다.
     /// </summary>
     public class SniperGun : RaycastGun
     {
@@ -13,9 +13,13 @@ namespace JYG.Weapons
         [Tooltip("모은 만큼 커지는 총구의 독 방울. 크기가 1일 때가 다 모은 크기다")]
         [SerializeField] private Transform chargeDrop;
 
+        [Header("궁극기")]
+        [SerializeField] private PoisonZoneDataSO poisonZone;
+
         private float _chargeStartTime;
         private float _shotPower;
 
+        public override UltimateDataSO Ultimate => poisonZone;
         public bool IsCharging { get; private set; }
         /// <summary>모은 정도. 0이면 막 누른 상태, 1이면 다 모은 상태.</summary>
         public float ChargeRatio
@@ -57,6 +61,12 @@ namespace JYG.Weapons
         public override void CancelAttack()
         {
             IsCharging = false;
+        }
+
+        public override void ExecuteUltimate(float power)
+        {
+            Instantiate(poisonZone.ZonePrefab).Init(poisonZone, power, MuzzlePosition);
+            base.ExecuteUltimate(power);
         }
 
         protected override void HitTarget(IDamageable target, RaycastHit hit, Vector3 direction)

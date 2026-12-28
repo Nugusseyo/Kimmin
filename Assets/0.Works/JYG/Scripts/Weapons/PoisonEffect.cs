@@ -18,6 +18,8 @@ namespace JYG.Weapons
         {
             public float DamagePerSecond;
             public float RemainingTime;
+            // 독을 걸고 있는 것. 한 번 맞고 끝나는 독은 비어 있다.
+            public Object Source;
         }
 
         private static readonly Dictionary<Enemy, PoisonEffect> Active = new();
@@ -37,6 +39,19 @@ namespace JYG.Weapons
         /// <summary>적에게 독을 하나 더한다. 이미 독에 걸린 적이면 그 위에 쌓는다.</summary>
         public static void Apply(PoisonEffect prefab, Enemy enemy, float damagePerSecond, float duration)
         {
+            Add(prefab, enemy, null, damagePerSecond, duration);
+        }
+
+        /// <summary>source가 이미 건 독이 있으면 남은 시간만 duration으로 되돌리고, 없으면 새로 하나 쌓는다.</summary>
+        public static void Renew(PoisonEffect prefab, Enemy enemy, Object source, float damagePerSecond, float duration)
+        {
+            if (Active.TryGetValue(enemy, out PoisonEffect effect) && effect.TryRenew(source, duration)) return;
+
+            Add(prefab, enemy, source, damagePerSecond, duration);
+        }
+
+        private static void Add(PoisonEffect prefab, Enemy enemy, Object source, float damagePerSecond, float duration)
+        {
             if (damagePerSecond <= 0f || duration <= 0f) return;
 
             if (!Active.TryGetValue(enemy, out PoisonEffect effect))
@@ -45,8 +60,23 @@ namespace JYG.Weapons
                 effect.Attach(enemy);
             }
 
-            effect._doses.Add(new Dose { DamagePerSecond = damagePerSecond, RemainingTime = duration });
+            effect._doses.Add(new Dose { DamagePerSecond = damagePerSecond, RemainingTime = duration, Source = source });
             effect.UpdateBubbles();
+        }
+
+        private bool TryRenew(Object source, float duration)
+        {
+            for (int i = 0; i < _doses.Count; i++)
+            {
+                Dose dose = _doses[i];
+                if (dose.Source != source) continue;
+
+                dose.RemainingTime = duration;
+                _doses[i] = dose;
+                return true;
+            }
+
+            return false;
         }
 
         private void Attach(Enemy enemy)

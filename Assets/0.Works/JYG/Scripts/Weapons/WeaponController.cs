@@ -40,6 +40,7 @@ namespace JYG.Weapons
                 weapon.Changed += () => Changed?.Invoke();
                 weapon.Hit += hitWeapon => WeaponHit?.Invoke(hitWeapon);
                 weapon.Fired += firedWeapon => WeaponFired?.Invoke(firedWeapon);
+                weapon.Depleted += ReplaceDepletedWeapon;
                 _weapons.Add(weapon);
             }
 
@@ -69,7 +70,7 @@ namespace JYG.Weapons
             if (CurrentWeapon == null) return;
 
             CurrentWeapon.Execute();
-            if (CurrentWeapon.IsDepleted) ReplaceDepletedWeapon();
+            if (CurrentWeapon.IsDepleted) ReplaceDepletedWeapon(CurrentWeapon);
         }
 
         /// <summary>공격 버튼을 뗐을 때 부른다. 모아 쏘는 무기는 이때 나간다.</summary>
@@ -78,7 +79,7 @@ namespace JYG.Weapons
             if (CurrentWeapon == null) return;
 
             CurrentWeapon.Release();
-            if (CurrentWeapon.IsDepleted) ReplaceDepletedWeapon();
+            if (CurrentWeapon.IsDepleted) ReplaceDepletedWeapon(CurrentWeapon);
         }
 
         public void CancelAttack()
@@ -91,12 +92,16 @@ namespace JYG.Weapons
             if (CurrentWeapon != null) CurrentWeapon.Reload();
         }
 
-        // 다 쓴 무기는 가득 채워 대기열 맨 뒤로 보내고, 대기열의 다음 무기를 든다. 보관한 무기는 그대로 둔다.
-        private void ReplaceDepletedWeapon()
+        // 다 쓴 무기는 가득 채워 대기열 맨 뒤로 보내고, 그 자리를 대기열의 다음 무기로 채운다.
+        private void ReplaceDepletedWeapon(Weapon depleted)
         {
-            Weapon depleted = CurrentWeapon;
             _waitingWeapons.Enqueue(depleted);
-            Equip(_waitingWeapons.Dequeue());
+            Weapon next = _waitingWeapons.Dequeue();
+
+            // 폭주하는 스컹크는 보관된 채로도 소모된다. 이때 들고 있는 무기는 그대로 둔다.
+            if (depleted == StoredWeapon) StoredWeapon = next;
+            else Equip(next);
+
             depleted.Refill();
         }
 

@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 3346871297335001432}
   - component: {fileID: 3172673187710402296}
   - component: {fileID: 6404123323428949566}
+  - component: {fileID: 1143605580868134841}
   m_Layer: 0
   m_Name: Woodpecker
   m_TagString: Untagged
@@ -78,6 +79,18 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 4294967291
   homingTurnSpeed: 360
+--- !u!114 &1143605580868134841
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1903482467564277458}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 980076096cb00d84e84300a0ab5bcea5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::JYG.Weapons.PeckingBird
   animator: {fileID: 2814553085045887923}
   leaveClip: {fileID: 7400000, guid: 0d779187a3895c64f9c987b4c94d0ea0, type: 2}
 --- !u!1 &3990743145736326484

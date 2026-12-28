@@ -26,6 +26,8 @@ namespace JYG.Weapons
         public event Action<Weapon> Hit;
         /// <summary>투사체가 실제로 나가는 순간마다 발생한다.</summary>
         public event Action<Weapon> Fired;
+        /// <summary>총알이 남아 있어도 무기를 통째로 소모한 순간 발생한다. 쏴서 다 쓴 경우에는 발생하지 않는다.</summary>
+        public event Action<Weapon> Depleted;
 
         public Transform RightGrip => rightGrip;
         public Transform LeftGrip => leftGrip;
@@ -39,6 +41,12 @@ namespace JYG.Weapons
         public bool IsCoolingDown => Time.time < _nextFireTime;
         /// <summary>총알과 장전 횟수를 모두 쓴 상태.</summary>
         public bool IsDepleted => CurrentAmmo <= 0 && RemainingReloads <= 0;
+        /// <summary>쏴도 총알이 줄지 않는 상태.</summary>
+        public virtual bool IsAmmoFree => false;
+        /// <summary>이 무기의 궁극기. 궁극기가 없는 무기는 null이다.</summary>
+        public virtual UltimateDataSO Ultimate => null;
+        /// <summary>이미 쓴 궁극기가 이어지는 중이면 false다.</summary>
+        public virtual bool CanUseUltimate => true;
 
         public float Damage => GetStat(WeaponStatType.Damage);
         public int ProjectileCount => Mathf.Max(1, Mathf.RoundToInt(GetStat(WeaponStatType.ProjectileCount)));
@@ -47,9 +55,9 @@ namespace JYG.Weapons
         public float ReloadTime => GetStat(WeaponStatType.ReloadTime);
         public float ProjectileSpeed => GetStat(WeaponStatType.ProjectileSpeed);
         public float SpreadAngle => Mathf.Min(GetStat(WeaponStatType.SpreadAngle), WeaponDataSO.MaxSpreadAngle);
-        public float GaugePerHit => GetStat(WeaponStatType.GaugePerHit);
+        public virtual float GaugePerHit => GetStat(WeaponStatType.GaugePerHit);
         /// <summary>한 발 쏘고 다음 발을 쏠 수 있을 때까지의 시간(초).</summary>
-        public float FireInterval => Mathf.Max(WeaponDataSO.MinFireInterval, GetStat(WeaponStatType.FireInterval));
+        public virtual float FireInterval => Mathf.Max(WeaponDataSO.MinFireInterval, GetStat(WeaponStatType.FireInterval));
         public int PeckCount => Mathf.Max(1, Mathf.RoundToInt(GetStat(WeaponStatType.PeckCount)));
         public float PeckRate => Mathf.Max(0.1f, GetStat(WeaponStatType.PeckRate));
         public float ChargeTime => GetStat(WeaponStatType.ChargeTime);
@@ -57,7 +65,7 @@ namespace JYG.Weapons
         public float MaxChargePower => GetStat(WeaponStatType.MaxChargePower);
         public float PoisonDamage => GetStat(WeaponStatType.PoisonDamage);
         public float PoisonDuration => GetStat(WeaponStatType.PoisonDuration);
-        public float SprayRange => GetStat(WeaponStatType.SprayRange);
+        public virtual float SprayRange => GetStat(WeaponStatType.SprayRange);
 
         /// <summary>SO의 기본값을 복사해 온다. 이후의 스탯 변동은 SO에 영향을 주지 않는다.</summary>
         public virtual void Init(WeaponDataSO data)
@@ -104,7 +112,7 @@ namespace JYG.Weapons
                 return;
             }
 
-            CurrentAmmo--;
+            if (!IsAmmoFree) CurrentAmmo--;
             StartCooldown();
             Changed?.Invoke();
         }
@@ -117,6 +125,22 @@ namespace JYG.Weapons
         /// <summary>쏘려던 동작을 쏘지 않고 그만둔다. 플레이어가 죽어 조작이 막힐 때 부른다.</summary>
         public virtual void CancelAttack()
         {
+        }
+
+        /// <summary>궁극기를 쓴다. 쓴 무기는 소모되므로, override하면 효과를 낸 다음 base를 부른다.</summary>
+        /// <param name="power">소모한 게이지의 비율(0~1). 클수록 세다</param>
+        public virtual void ExecuteUltimate(float power)
+        {
+            Deplete();
+        }
+
+        /// <summary>남은 총알과 장전 횟수를 모두 없앤다. 다 쓴 무기처럼 다음 무기로 교체된다.</summary>
+        public void Deplete()
+        {
+            CancelReload();
+            CurrentAmmo = 0;
+            RemainingReloads = 0;
+            Depleted?.Invoke(this);
         }
 
         public void Reload()

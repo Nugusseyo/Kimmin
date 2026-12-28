@@ -247,6 +247,7 @@ MonoBehaviour:
   standOffset: {x: 0.02, y: 0.02}
   firePoint: {fileID: 2846160021965737061}
   launchDelay: 0.08
+  rush: {fileID: 11400000, guid: 0c212278a9f66c74ca776c09e73b1222, type: 2}
 --- !u!1 &7016597550068657444
 GameObject:
   m_ObjectHideFlags: 0

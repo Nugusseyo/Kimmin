@@ -73,6 +73,7 @@ MonoBehaviour:
   tracerPrefab: {fileID: 564331284832641393, guid: aba151101c20bbb47a0920dff3c10742, type: 3}
   poisonPrefab: {fileID: 2462299627277036260, guid: 8983da78d3d3f4945b504821cf760e71, type: 3}
   chargeDrop: {fileID: 7308239353737790530}
+  poisonZone: {fileID: 11400000, guid: b7b931a38c041db42aed851e6ac76b36, type: 2}
 --- !u!1 &1602272153559601579
 GameObject:
   m_ObjectHideFlags: 0

@@ -42,6 +42,9 @@ namespace JYG.Weapons
 
         public void PlayFire()
         {
+            // 들고 있지 않은 무기는 꺼져 있어서 재생할 수 없다.
+            if (!animator.isActiveAndEnabled) return;
+
             animator.CrossFadeInFixedTime(FireState, 0.03f, 0, 0f);
         }
     }

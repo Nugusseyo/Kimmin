@@ -4,13 +4,13 @@ using UnityEngine.InputSystem;
 namespace JYG.Weapons
 {
     /// <summary>Controls의 Player 액션(Aim, Swap, Attack, Skill)을 무기에 전달한다.</summary>
-    [RequireComponent(typeof(WeaponController), typeof(WeaponAim), typeof(LaserSkill))]
+    [RequireComponent(typeof(WeaponController), typeof(WeaponAim), typeof(UltimateSkill))]
     public class WeaponInput : MonoBehaviour
     {
         private Controls _controls;
         private WeaponController _controller;
         private WeaponAim _aim;
-        private LaserSkill _laserSkill;
+        private UltimateSkill _ultimateSkill;
         private Vector2 _aimPosition;
 
         private void Awake()
@@ -18,7 +18,7 @@ namespace JYG.Weapons
             _controls = new Controls();
             _controller = GetComponent<WeaponController>();
             _aim = GetComponent<WeaponAim>();
-            _laserSkill = GetComponent<LaserSkill>();
+            _ultimateSkill = GetComponent<UltimateSkill>();
             _aimPosition = new Vector2(Screen.width, Screen.height) * 0.5f;
         }
 
@@ -49,7 +49,7 @@ namespace JYG.Weapons
             if (_controls.Player.Swap.WasPressedThisFrame()) _controller.SwapStored();
             if (IsAttacking()) _controller.Execute();
             if (_controls.Player.Attack.WasReleasedThisFrame()) _controller.Release();
-            if (_controls.Player.Skill.WasPressedThisFrame()) _laserSkill.Execute();
+            if (_controls.Player.Skill.WasPressedThisFrame()) _ultimateSkill.Execute();
         }
 
         // 연발 무기와 모아 쏘는 무기는 누르고 있는 동안, 나머지는 누른 순간에만 쏜다.
