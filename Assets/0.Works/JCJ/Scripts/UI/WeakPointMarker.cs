@@ -1,0 +1,129 @@
+using UnityEngine;
+
+namespace JCJ
+{
+    /// <summary>약점 하나를 따라다니는 조준 마커. 등장, 조준, 피격, 파괴 연출을 맡는다.</summary>
+    [DisallowMultipleComponent]
+    [RequireComponent(typeof(ReticleGraphic))]
+    public sealed class WeakPointMarker : MonoBehaviour
+    {
+        private const float ReferenceHeight = 1080f;
+        private const float OcclusionInterval = 0.1f;
+        private const float HitDuration = 0.14f;
+
+        [Header("색")]
+        [SerializeField] private Color normalColor = new Color(1f, 0.36f, 0.26f);
+        [SerializeField] private Color aimedColor = new Color(1f, 0.82f, 0.15f);
+        [SerializeField] private Color hitColor = Color.white;
+        [Header("크기 (1080p 기준 픽셀)")]
+        [SerializeField, Min(8)] private float minRadius = 32f;
+        [SerializeField, Min(8)] private float maxRadius = 110f;
+        [Header("움직임")]
+        [SerializeField] private float spinSpeed = 40f;
+        [SerializeField] private float aimedSpinSpeed = 160f;
+        [SerializeField, Min(0.01f)] private float appearTime = 0.3f;
+        [SerializeField, Min(1)] private float appearScale = 2.4f;
+        [SerializeField, Min(0.01f)] private float hideTime = 0.15f;
+        [SerializeField, Min(0.01f)] private float breakTime = 0.4f;
+        [SerializeField, Min(1)] private float breakScale = 2f;
+
+        private ReticleGraphic graphic;
+        private EnemyWeakPoint weakPoint;
+        private float appear;
+        private float closing;
+        private float visibility;
+        private float aimed;
+        private float hit;
+        private float spin;
+        private float occlusionTimer;
+        private bool occluded;
+        private bool broken;
+
+        internal void Bind(EnemyWeakPoint target)
+        {
+            if (!graphic) graphic = GetComponent<ReticleGraphic>();
+            Unbind();
+            weakPoint = target;
+            weakPoint.Hit += OnHit;
+            weakPoint.Broken += OnBroken;
+            appear = closing = visibility = aimed = hit = occlusionTimer = 0f;
+            spin = 45f;
+            occluded = broken = false;
+            graphic.enabled = false;
+        }
+
+        /// <returns>연출까지 끝나 반납해도 되면 false</returns>
+        internal bool Tick(Camera view, Vector2 aimPoint, float deltaTime)
+        {
+            if (!weakPoint) return false;
+
+            if (weakPoint.IsAlive && !broken) appear = Mathf.Min(1f, appear + deltaTime / appearTime);
+            else closing += deltaTime / (broken ? breakTime : hideTime);
+            if (closing >= 1f) return false;
+
+            var center = weakPoint.transform.position;
+            var screen = view.WorldToScreenPoint(center);
+            if (screen.z <= view.nearClipPlane)
+            {
+                graphic.enabled = false;
+                return true;
+            }
+
+            UpdateOcclusion(view, center, deltaTime);
+            visibility = Mathf.MoveTowards(visibility, occluded ? 0f : 1f, deltaTime * 8f);
+
+            var resolution = view.pixelHeight / ReferenceHeight;
+            var edge = view.WorldToScreenPoint(center + view.transform.up * weakPoint.Radius);
+            var radius = Mathf.Clamp(Vector2.Distance(screen, edge), minRadius * resolution, maxRadius * resolution);
+
+            var isAimed = !occluded && !broken && ((Vector2)screen - aimPoint).sqrMagnitude <= radius * radius;
+            aimed = Mathf.MoveTowards(aimed, isAimed ? 1f : 0f, deltaTime * 10f);
+            hit = Mathf.MoveTowards(hit, 0f, deltaTime / HitDuration);
+            spin = Mathf.Repeat(spin + Mathf.Lerp(spinSpeed, aimedSpinSpeed, aimed) * deltaTime, 360f);
+
+            Draw(screen, radius, resolution);
+            return true;
+        }
+
+        private void Draw(Vector2 screen, float radius, float resolution)
+        {
+            var eased = 1f - Mathf.Pow(1f - appear, 3f);
+            var scale = Mathf.Lerp(appearScale, 1f, eased);
+            scale *= Mathf.Lerp(1f, 0.85f, aimed);
+            scale *= 1f + 0.2f * hit;
+            if (broken) scale *= Mathf.Lerp(1f, breakScale, 1f - (1f - closing) * (1f - closing));
+
+            var tint = Color.Lerp(Color.Lerp(normalColor, aimedColor, aimed), hitColor, broken ? 1f - closing : hit);
+            tint.a *= eased * visibility * (1f - closing);
+
+            graphic.enabled = tint.a > 0.01f;
+            transform.position = screen;
+            graphic.SetShape(radius * scale, spin, broken ? -1f : weakPoint.BreakRatio, resolution, tint);
+        }
+
+        // 자기 몸에 가려질 때만 숨긴다. 앞의 다른 적에게 가려진 약점은 계속 알려준다.
+        private void UpdateOcclusion(Camera view, Vector3 center, float deltaTime)
+        {
+            if (!weakPoint.IsAlive) return;
+            occlusionTimer -= deltaTime;
+            if (occlusionTimer > 0f) return;
+            occlusionTimer = OcclusionInterval;
+            occluded = Physics.Linecast(view.transform.position, center, out var blocker)
+                       && !blocker.collider.GetComponent<EnemyWeakPoint>()
+                       && weakPoint.IsOwnBody(blocker.collider);
+        }
+
+        private void OnDisable() => Unbind();
+
+        private void Unbind()
+        {
+            if (weakPoint is null) return;
+            weakPoint.Hit -= OnHit;
+            weakPoint.Broken -= OnBroken;
+            weakPoint = null;
+        }
+
+        private void OnHit(EnemyWeakPoint _) => hit = 1f;
+        private void OnBroken(EnemyWeakPoint _) => broken = true;
+    }
+}
