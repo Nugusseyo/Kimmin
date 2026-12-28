@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using DG.Tweening;
 using TMPro;
 using UnityEngine;
@@ -15,18 +16,9 @@ namespace Kimmin.UI
         public class WeaponStyle
         {
             public string displayName;
-            public Sprite head;
             public Sprite pipFull;
             public Sprite pipEmpty;
             public Sprite crosshair;
-        }
-
-        [Serializable]
-        public class WeaponSlot
-        {
-            public RectTransform root;
-            public Image card;
-            public Image head;
         }
 
         [Header("플레이어")]
@@ -61,15 +53,10 @@ namespace Kimmin.UI
 
         [Header("무기")]
         [SerializeField] private WeaponStyle[] weapons;
-        [SerializeField] private WeaponSlot[] slots;
-        [SerializeField] private Sprite cardNormal;
-        [SerializeField] private Sprite cardSelected;
-        [SerializeField] private Sprite cardLocked;
-        [SerializeField] private Color headLocked = Color.black;
-        [SerializeField] private Image currentHead;
+        [SerializeField, Tooltip("말의 순서가 weapons 순서와 같아야 한다")] private WeaponWheel wheel;
         [SerializeField] private TMP_Text weaponName;
         [SerializeField] private TMP_Text magazineText;
-        [SerializeField] private TMP_Text reserveText;
+        [SerializeField, Tooltip("바꿔 들 무기에 남은 탄약")] private TMP_Text offhandText;
         [SerializeField] private Image crosshair;
 
         [Header("탄약 조각 (조준점 둘레)")]
@@ -78,16 +65,12 @@ namespace Kimmin.UI
         [SerializeField, Tooltip("부채꼴 전체 각도")] private float pipArc = 150f;
         [SerializeField, Tooltip("부채꼴 가운데 방향. 0이 위, 180이 아래")] private float pipDirection = 180f;
 
-        private bool[] owned;
         private int selected = -1;
         private int shownSeconds = -1;
         private int shownPips = -1;
         private int shownPaws = -1;
 
         public int WeaponCount => weapons.Length;
-        public int SelectedWeapon => selected;
-
-        public bool IsWeaponOwned(int index) => IsWeapon(index) && Owned[index];
 
         public void SetHealth(float current, float max)
         {
@@ -148,52 +131,35 @@ namespace Kimmin.UI
             Punch(feedIcon, 0.16f);
         }
 
-        public void SetWeaponOwned(int index, bool value)
+        /// <summary>
+        /// 무기 순서를 보여준다. [0] 든 무기, [1] 바꿔 들 무기, [2]부터 대기 순서. 순서가 바뀌면 판이 돈다.
+        /// 이어서 SetAmmo를 불러야 탄약이 맞는다.
+        /// </summary>
+        public void SetWeapons(IReadOnlyList<int> order)
         {
-            if (!IsWeapon(index))
-            {
-                Debug.LogWarning($"[CombatHud] 없는 무기 번호: {index}", this);
-                return;
-            }
-            if (!value && index == selected)
-            {
-                Debug.LogWarning("[CombatHud] 들고 있는 무기는 뺄 수 없다. 다른 무기로 바꾼 뒤 부를 것", this);
-                return;
-            }
-            Owned[index] = value;
-            RefreshSlot(index);
-        }
-
-        /// <summary>갖고 있는 무기로 바꾼다. 이어서 SetAmmo를 불러야 탄약이 맞는다.</summary>
-        public bool SelectWeapon(int index)
-        {
-            if (!IsWeaponOwned(index)) return false;
-            int previous = selected;
-            selected = index;
-            WeaponStyle style = weapons[index];
-            currentHead.sprite = style.head;
+            if (!wheel.Show(order)) return;
+            if (order[0] == selected) return;
+            selected = order[0];
+            WeaponStyle style = weapons[selected];
             crosshair.sprite = style.crosshair;
             weaponName.text = style.displayName;
             shownPips = -1;
-
-            if (previous >= 0) RefreshSlot(previous);
-            RefreshSlot(index);
-            Punch(currentHead.rectTransform, 0.18f);
-            Punch(slots[index].root, 0.2f);
-            return true;
         }
 
-        public void SetAmmo(int magazine, int magazineSize, int reserve)
+        /// <param name="ammo">든 무기에 남은 탄약</param>
+        /// <param name="ammoMax">든 무기의 최대 탄약</param>
+        /// <param name="offhandAmmo">바꿔 들 무기에 남은 탄약</param>
+        public void SetAmmo(int ammo, int ammoMax, int offhandAmmo)
         {
-            magazineText.SetText("{0}", magazine);
-            reserveText.SetText("예비 {0}", reserve);
+            magazineText.SetText("{0}", ammo);
+            offhandText.SetText("{0}", offhandAmmo);
             if (selected < 0) return;
 
-            int count = Mathf.Clamp(magazineSize, 0, pips.Length);
+            int count = Mathf.Clamp(ammoMax, 0, pips.Length);
             if (count != shownPips) LayoutPips(count);
 
-            // 탄창이 조각 수보다 크면 비율로 나눠 표시한다
-            int full = Mathf.Clamp(Mathf.CeilToInt(Ratio(magazine, magazineSize) * count), 0, count);
+            // 탄약이 조각 수보다 크면 비율로 나눠 표시한다
+            int full = Mathf.Clamp(Mathf.CeilToInt(Ratio(ammo, ammoMax) * count), 0, count);
             WeaponStyle style = weapons[selected];
             for (int i = 0; i < count; i++)
                 pips[i].sprite = i < full ? style.pipFull : style.pipEmpty;
@@ -203,22 +169,10 @@ namespace Kimmin.UI
         public void PlayFire()
         {
             Punch(crosshair.rectTransform, 0.22f);
-            Punch(currentHead.rectTransform, 0.08f);
+            if (selected >= 0) Punch(wheel.HeadOf(selected), 0.08f);
         }
-
-        private bool[] Owned => owned ??= new bool[weapons.Length];
-
-        private bool IsWeapon(int index) => index >= 0 && index < weapons.Length;
 
         private static float Ratio(float current, float max) => max > 0f ? Mathf.Clamp01(current / max) : 0f;
-
-        private void RefreshSlot(int index)
-        {
-            WeaponSlot slot = slots[index];
-            bool has = Owned[index];
-            slot.head.color = has ? Color.white : headLocked; // 못 얻은 무기는 실루엣만 보인다
-            slot.card.sprite = index == selected ? cardSelected : has ? cardNormal : cardLocked;
-        }
 
         private void LayoutPips(int count)
         {
