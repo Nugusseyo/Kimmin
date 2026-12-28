@@ -68,7 +68,7 @@ namespace Kimmin.UI
         [SerializeField] private TMP_Text magazineText;
         [SerializeField, Tooltip("바꿔 들 무기에 남은 탄약")] private TMP_Text offhandText;
         [SerializeField] private Image crosshair;
-        [SerializeField, Tooltip("차징 테두리와 가스 막대")] private AimMeters meters;
+        [SerializeField, Tooltip("차징 테두리와 가스 막대. 비워 두면 표시하지 않는다")] private AimMeters meters;
 
         [Header("탄약 조각 (조준점 둘레)")]
         [SerializeField] private Image[] pips;
@@ -289,14 +289,23 @@ namespace Kimmin.UI
         }
 
         /// <summary>벌 스나이퍼를 모은 정도(0~1). 모으지 않을 때는 0을 넣는다. 매 프레임 불러도 된다.</summary>
-        public void SetCharge(float ratio) => meters.SetCharge(ratio);
+        public void SetCharge(float ratio)
+        {
+            if (meters != null) meters.SetCharge(ratio);
+        }
 
         /// <summary>스컹크처럼 게이지를 쓰는 무기를 들었을 때 부른다. 매 프레임 불러도 된다.</summary>
         /// <param name="min">다시 뿌리는 데 필요한 최소량. 0이면 눈금이 없다</param>
-        public void SetGauge(float current, float max, float min) => meters.SetGauge(Ratio(current, max), Ratio(min, max));
+        public void SetGauge(float current, float max, float min)
+        {
+            if (meters != null) meters.SetGauge(Ratio(current, max), Ratio(min, max));
+        }
 
         /// <summary>게이지를 쓰지 않는 무기를 들었을 때 부른다.</summary>
-        public void HideGauge() => meters.HideGauge();
+        public void HideGauge()
+        {
+            if (meters != null) meters.HideGauge();
+        }
 
         /// <param name="ammo">든 무기에 남은 탄약. 게이지 무기는 남은 게이지</param>
         /// <param name="ammoMax">든 무기의 최대 탄약. 0이면 탄약 조각을 숨긴다(게이지 무기)</param>
