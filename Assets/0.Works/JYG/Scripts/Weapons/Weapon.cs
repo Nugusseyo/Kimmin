@@ -9,9 +9,12 @@ namespace JYG.Weapons
     public abstract class Weapon : MonoBehaviour, IWeapon
     {
         [Header("손잡이")]
-        [Tooltip("캐릭터의 오른손과 왼손이 잡을 위치")]
+        [Tooltip("오른손이 잡을 곳. 손끝이 이 위치에 닿고, 손은 앞(파란 축)을 향한다")]
         [SerializeField] private Transform rightGrip;
+        [Tooltip("왼손이 잡을 곳. 손끝이 이 위치에 닿고, 손은 앞(파란 축)을 향한다")]
         [SerializeField] private Transform leftGrip;
+        [Tooltip("이 무기를 들 때 캐릭터가 서는 위치를 옮기는 양 (오른쪽, 앞)")]
+        [SerializeField] private Vector2 standOffset;
 
         private readonly Dictionary<WeaponStatType, WeaponStat> _stats = new();
         private CancellationTokenSource _reloadCts;
@@ -26,6 +29,7 @@ namespace JYG.Weapons
 
         public Transform RightGrip => rightGrip;
         public Transform LeftGrip => leftGrip;
+        public Vector2 StandOffset => standOffset;
         public WeaponDataSO Data { get; private set; }
         public int CurrentAmmo { get; private set; }
         public int RemainingReloads { get; private set; }
@@ -44,8 +48,16 @@ namespace JYG.Weapons
         public float ProjectileSpeed => GetStat(WeaponStatType.ProjectileSpeed);
         public float SpreadAngle => Mathf.Min(GetStat(WeaponStatType.SpreadAngle), WeaponDataSO.MaxSpreadAngle);
         public float GaugePerHit => GetStat(WeaponStatType.GaugePerHit);
-        /// <summary>1초에 쏠 수 있는 최대 횟수. 0이면 제한이 없다.</summary>
-        public float FireRate => GetStat(WeaponStatType.FireRate);
+        /// <summary>한 발 쏘고 다음 발을 쏠 수 있을 때까지의 시간(초).</summary>
+        public float FireInterval => Mathf.Max(WeaponDataSO.MinFireInterval, GetStat(WeaponStatType.FireInterval));
+        public int PeckCount => Mathf.Max(1, Mathf.RoundToInt(GetStat(WeaponStatType.PeckCount)));
+        public float PeckRate => Mathf.Max(0.1f, GetStat(WeaponStatType.PeckRate));
+        public float ChargeTime => GetStat(WeaponStatType.ChargeTime);
+        public float MinChargePower => GetStat(WeaponStatType.MinChargePower);
+        public float MaxChargePower => GetStat(WeaponStatType.MaxChargePower);
+        public float PoisonDamage => GetStat(WeaponStatType.PoisonDamage);
+        public float PoisonDuration => GetStat(WeaponStatType.PoisonDuration);
+        public float SprayRange => GetStat(WeaponStatType.SprayRange);
 
         /// <summary>SO의 기본값을 복사해 온다. 이후의 스탯 변동은 SO에 영향을 주지 않는다.</summary>
         public virtual void Init(WeaponDataSO data)
@@ -60,7 +72,15 @@ namespace JYG.Weapons
             _stats[WeaponStatType.ProjectileSpeed] = new WeaponStat(data.ProjectileSpeed);
             _stats[WeaponStatType.SpreadAngle] = new WeaponStat(data.SpreadAngle);
             _stats[WeaponStatType.GaugePerHit] = new WeaponStat(data.GaugePerHit);
-            _stats[WeaponStatType.FireRate] = new WeaponStat(data.FireRate);
+            _stats[WeaponStatType.FireInterval] = new WeaponStat(data.FireInterval);
+            _stats[WeaponStatType.PeckCount] = new WeaponStat(data.PeckCount);
+            _stats[WeaponStatType.PeckRate] = new WeaponStat(data.PeckRate);
+            _stats[WeaponStatType.ChargeTime] = new WeaponStat(data.ChargeTime);
+            _stats[WeaponStatType.MinChargePower] = new WeaponStat(data.MinChargePower);
+            _stats[WeaponStatType.MaxChargePower] = new WeaponStat(data.MaxChargePower);
+            _stats[WeaponStatType.PoisonDamage] = new WeaponStat(data.PoisonDamage);
+            _stats[WeaponStatType.PoisonDuration] = new WeaponStat(data.PoisonDuration);
+            _stats[WeaponStatType.SprayRange] = new WeaponStat(data.SprayRange);
 
             Refill();
         }
@@ -87,6 +107,16 @@ namespace JYG.Weapons
             CurrentAmmo--;
             StartCooldown();
             Changed?.Invoke();
+        }
+
+        /// <summary>공격 버튼을 뗐을 때 부른다. 떼는 순간에 쏘는 무기만 override한다.</summary>
+        public virtual void Release()
+        {
+        }
+
+        /// <summary>쏘려던 동작을 쏘지 않고 그만둔다. 플레이어가 죽어 조작이 막힐 때 부른다.</summary>
+        public virtual void CancelAttack()
+        {
         }
 
         public void Reload()
@@ -127,12 +157,10 @@ namespace JYG.Weapons
 
         private void StartCooldown()
         {
-            if (FireRate <= 0f) return;
-
             // 프레임 간격만큼 늦게 쏜 시간을 다음 발에서 빼 줘야 프레임과 상관없이 연사 속도가 일정하다.
             float lateness = Time.time - _nextFireTime;
             float startTime = lateness < Time.deltaTime ? _nextFireTime : Time.time;
-            _nextFireTime = startTime + 1f / FireRate;
+            _nextFireTime = startTime + FireInterval;
         }
 
         protected void RaiseHit() => Hit?.Invoke(this);

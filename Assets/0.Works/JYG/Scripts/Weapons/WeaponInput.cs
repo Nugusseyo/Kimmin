@@ -32,6 +32,7 @@ namespace JYG.Weapons
         private void OnDisable()
         {
             _controls.Player.Disable();
+            _controller.CancelAttack();
             Cursor.lockState = CursorLockMode.None;
         }
 
@@ -47,10 +48,11 @@ namespace JYG.Weapons
 
             if (_controls.Player.Swap.WasPressedThisFrame()) _controller.SwapStored();
             if (IsAttacking()) _controller.Execute();
+            if (_controls.Player.Attack.WasReleasedThisFrame()) _controller.Release();
             if (_controls.Player.Skill.WasPressedThisFrame()) _laserSkill.Execute();
         }
 
-        // 연발 무기는 누르고 있는 동안, 나머지는 누른 순간에만 쏜다.
+        // 연발 무기와 모아 쏘는 무기는 누르고 있는 동안, 나머지는 누른 순간에만 쏜다.
         private bool IsAttacking()
         {
             InputAction attack = _controls.Player.Attack;

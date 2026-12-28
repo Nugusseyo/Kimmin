@@ -2,15 +2,21 @@ using UnityEngine;
 
 namespace JYG.Weapons
 {
+    [RequireComponent(typeof(WeaponAnimator))]
     public class Gun : Weapon
     {
         [SerializeField] private Transform firePoint;
 
         private WeaponAim _aim;
+        private WeaponAnimator _animator;
 
-        protected virtual void Awake()
+        protected Vector3 MuzzlePosition => firePoint.position;
+        protected float FireAnimationSpeed => _animator.FireSpeed;
+
+        private void Awake()
         {
             _aim = GetComponentInParent<WeaponAim>();
+            _animator = GetComponent<WeaponAnimator>();
         }
 
         public override void Execute()
@@ -18,15 +24,17 @@ namespace JYG.Weapons
             // base.Execute()가 탄약을 줄이므로, 발사 가능 여부는 그 전에 확인한다.
             bool canExecute = CanExecute;
             base.Execute();
-            if (canExecute) Shoot(_aim.Target);
+            if (!canExecute) return;
+
+            _animator.PlayFire();
+            Shoot(_aim.Target);
         }
 
         /// <summary>발사한다. 한 번에 여러 발이면 퍼뜨린다. 발사 시점이나 연출이 다른 총은 override한다.</summary>
         protected virtual void Shoot(AimTarget target)
         {
-            Vector3 origin = firePoint.position;
-            Vector3 toAim = (target.IsValid ? target.Position : _aim.AimPoint) - origin;
-            // 반동으로 총이 흔들리는 중에도 조준한 곳으로 나가도록, 총구 방향 대신 조준점을 향한다.
+            Vector3 origin = MuzzlePosition;
+            Vector3 toAim = GetMuzzleToAim(target);
             Quaternion aimRotation = Quaternion.LookRotation(toAim);
             float distance = toAim.magnitude;
 
@@ -43,6 +51,9 @@ namespace JYG.Weapons
 
             RaiseFired();
         }
+
+        /// <summary>총구에서 조준한 곳까지의 방향과 거리. 반동으로 총이 흔들리는 중에도 조준한 곳으로 나가도록, 총구 방향 대신 이것을 쓴다.</summary>
+        protected Vector3 GetMuzzleToAim(AimTarget target) => (target.IsValid ? target.Position : _aim.AimPoint) - MuzzlePosition;
 
         /// <summary>한 발을 내보낸다. 기본은 투사체이고, 대상이 있으면 따라간다. 투사체가 아닌 것을 쏘는 총은 override한다.</summary>
         /// <param name="distance">조준한 지점까지의 거리</param>

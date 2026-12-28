@@ -7,6 +7,8 @@ namespace JYG.Weapons
     {
         // 무기를 꺼내는 애니메이션처럼 총이 멀리 있을 때까지 끌어오지는 않는다.
         private const float MaxGunPull = 0.1f;
+        // 무기를 바꿀 때 몸이 순간 이동하지 않게 한다. 클수록 새 자리로 빨리 옮겨 선다.
+        private const float StanceSpeed = 12f;
 
         [SerializeField] private WeaponController weaponController;
         [SerializeField] private Transform weaponHolder;
@@ -35,6 +37,7 @@ namespace JYG.Weapons
         private Transform[] _bones;
         private Vector3[] _positions;
         private Quaternion[] _rotations;
+        private Vector2 _standOffset;
 
         private void Awake()
         {
@@ -43,6 +46,7 @@ namespace JYG.Weapons
             _bones = _bones[1..];
             _positions = new Vector3[_bones.Length];
             _rotations = new Quaternion[_bones.Length];
+            _standOffset = standOffset;
             SavePose();
         }
 
@@ -58,11 +62,14 @@ namespace JYG.Weapons
         {
             SavePose();
 
+            Weapon weapon = weaponController.CurrentWeapon;
+            UpdateStance(weapon);
+
             Vector3 aim = weaponHolder.forward;
             Quaternion aimYaw = Quaternion.LookRotation(Vector3.ProjectOnPlane(aim, Vector3.up));
             Quaternion bodyRotation = aimYaw * Quaternion.Euler(0f, bodyYaw, 0f);
 
-            Vector3 position = weaponHolder.position + aimYaw * new Vector3(standOffset.x, 0f, standOffset.y);
+            Vector3 position = weaponHolder.position + aimYaw * new Vector3(_standOffset.x, 0f, _standOffset.y);
             position.y = weaponController.transform.position.y;
             transform.SetPositionAndRotation(position, bodyRotation);
 
@@ -71,7 +78,6 @@ namespace JYG.Weapons
             // 몸을 튼 만큼 머리를 되돌려 조준 방향을 보게 한다.
             head.rotation = Quaternion.AngleAxis(-bodyYaw, Vector3.up) * head.rotation;
 
-            Weapon weapon = weaponController.CurrentWeapon;
             Quaternion limbRotation = bodyRotation;
             if (recoil != null)
             {
@@ -96,8 +102,15 @@ namespace JYG.Weapons
 
             if (weapon == null) return;
 
-            if (weapon.RightGrip != null) rightArm.Solve(weapon.RightGrip.position, limbRotation);
-            if (weapon.LeftGrip != null) leftArm.Solve(weapon.LeftGrip.position, limbRotation);
+            if (weapon.RightGrip != null) rightArm.Grip(weapon.RightGrip, limbRotation);
+            if (weapon.LeftGrip != null) leftArm.Grip(weapon.LeftGrip, limbRotation);
+        }
+
+        // 무기마다 크기와 손잡이 위치가 달라서, 팔이 편하게 닿는 자리로 옮겨 선다.
+        private void UpdateStance(Weapon weapon)
+        {
+            Vector2 offset = standOffset + (weapon != null ? weapon.StandOffset : Vector2.zero);
+            _standOffset = Vector2.Lerp(_standOffset, offset, 1f - Mathf.Exp(-StanceSpeed * Time.deltaTime));
         }
 
         private static Pose GetWorldPose(Transform bone) => new(bone.position, bone.rotation);

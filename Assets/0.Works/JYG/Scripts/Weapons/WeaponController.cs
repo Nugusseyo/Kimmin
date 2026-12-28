@@ -69,9 +69,21 @@ namespace JYG.Weapons
             if (CurrentWeapon == null) return;
 
             CurrentWeapon.Execute();
+            if (CurrentWeapon.IsDepleted) ReplaceDepletedWeapon();
+        }
 
-            if (CurrentWeapon.IsDepleted)
-                ReplaceDepletedWeapon();
+        /// <summary>공격 버튼을 뗐을 때 부른다. 모아 쏘는 무기는 이때 나간다.</summary>
+        public void Release()
+        {
+            if (CurrentWeapon == null) return;
+
+            CurrentWeapon.Release();
+            if (CurrentWeapon.IsDepleted) ReplaceDepletedWeapon();
+        }
+
+        public void CancelAttack()
+        {
+            if (CurrentWeapon != null) CurrentWeapon.CancelAttack();
         }
 
         public void Reload()

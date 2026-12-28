@@ -1,0 +1,99 @@
+using System.Collections.Generic;
+using JCJ;
+using UnityEngine;
+
+namespace JYG.Weapons
+{
+    /// <summary>
+    /// 누르고 있는 동안 총알을 쓰며 앞으로 불을 뿜는 총. 발사 간격마다 불길 안의 모든 적에게 피해를 준다.
+    /// 불길은 SprayRange만큼 뻗고 SpreadAngle만큼 퍼진다.
+    /// </summary>
+    public class Flamethrower : Gun
+    {
+        // 다음 발이 한두 프레임 늦어도 불길이 끊겨 보이지 않게 한다.
+        private const float FlameGraceTime = 0.05f;
+
+        [SerializeField] private LayerMask hitLayers = Physics.DefaultRaycastLayers;
+        [Tooltip("불길. 뻗는 거리와 퍼지는 각도는 스탯에 맞춰진다")]
+        [SerializeField] private ParticleSystem flame;
+
+        private readonly Collider[] _colliders = new Collider[128];
+        private readonly RaycastHit[] _hits = new RaycastHit[32];
+        private readonly HashSet<IDamageable> _burned = new();
+        private float _flameEndTime;
+
+        protected override void Shoot(AimTarget target)
+        {
+            Vector3 direction = GetMuzzleToAim(target).normalized;
+            ShowFlame(direction);
+            Burn(MuzzlePosition, direction);
+            RaiseFired();
+        }
+
+        private void Update()
+        {
+            ParticleSystem.EmissionModule emission = flame.emission;
+            emission.enabled = Time.time < _flameEndTime;
+        }
+
+        private void ShowFlame(Vector3 direction)
+        {
+            _flameEndTime = Time.time + FireInterval + FlameGraceTime;
+            flame.transform.rotation = Quaternion.LookRotation(direction);
+
+            ParticleSystem.MainModule main = flame.main;
+            main.startSpeed = SprayRange / main.startLifetime.constantMax;
+            ParticleSystem.ShapeModule shape = flame.shape;
+            shape.angle = SpreadAngle;
+        }
+
+        private void Burn(Vector3 origin, Vector3 direction)
+        {
+            // 적은 Update에서 움직이므로, 콜라이더를 현재 위치로 맞춘 뒤 검사한다.
+            Physics.SyncTransforms();
+            int count = Physics.OverlapSphereNonAlloc(origin, SprayRange, _colliders, hitLayers, QueryTriggerInteraction.Ignore);
+
+            _burned.Clear();
+            for (int i = 0; i < count; i++)
+            {
+                IDamageable victim = GetVictim(_colliders[i]);
+                if (victim == null || !victim.IsAlive || _burned.Contains(victim)) continue;
+                if (!IsInFlame(_colliders[i], origin, direction, out Vector3 point)) continue;
+
+                _burned.Add(victim);
+                victim.TakeDamage(new DamageInfo(Damage, point, direction));
+                RaiseHit();
+            }
+        }
+
+        // 적은 몸통과 약점의 콜라이더가 함께 잡히므로, 적 하나를 한 번만 태우도록 체력을 기준으로 삼는다.
+        private static IDamageable GetVictim(Collider target)
+        {
+            var enemy = target.GetComponentInParent<Enemy>();
+            return enemy != null ? enemy.Health : target.GetComponentInParent<IDamageable>();
+        }
+
+        /// <summary>콜라이더가 원뿔 모양의 불길에 닿았는지 확인한다.</summary>
+        /// <param name="point">불길의 중심선에 가장 가까운 지점</param>
+        private bool IsInFlame(Collider target, Vector3 origin, Vector3 direction, out Vector3 point)
+        {
+            float distance = Vector3.Dot(target.bounds.center - origin, direction);
+            point = target.ClosestPoint(origin + direction * Mathf.Clamp(distance, 0f, SprayRange));
+
+            Vector3 offset = point - origin;
+            return offset.magnitude <= SprayRange
+                && Vector3.Angle(direction, offset) <= SpreadAngle
+                && !IsBlocked(origin, offset);
+        }
+
+        // 불길은 적을 뚫고 번지지만 벽은 지나가지 못한다.
+        private bool IsBlocked(Vector3 origin, Vector3 offset)
+        {
+            int count = Physics.RaycastNonAlloc(origin, offset.normalized, _hits, offset.magnitude, hitLayers, QueryTriggerInteraction.Ignore);
+            for (int i = 0; i < count; i++)
+                if (_hits[i].collider.GetComponentInParent<IDamageable>() == null) return true;
+
+            return false;
+        }
+    }
+}

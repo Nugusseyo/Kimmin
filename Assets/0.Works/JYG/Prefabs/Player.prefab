@@ -209,8 +209,10 @@ MonoBehaviour:
   weaponDatas:
   - {fileID: 11400000, guid: 627806612b4775642bad58fe363ce071, type: 2}
   - {fileID: 11400000, guid: 7fcf65926d014164aa16615784a73278, type: 2}
-  - {fileID: 11400000, guid: bd3c568ff661668488a53d29fc1028bc, type: 2}
+  - {fileID: 11400000, guid: eacd8599259ff1546b777c949ebd25e4, type: 2}
   - {fileID: 11400000, guid: e69f11f64b68de144a2c2daa8395f475, type: 2}
+  - {fileID: 11400000, guid: eb05e533dd7bef54cab3329b3f3ada93, type: 2}
+  - {fileID: 11400000, guid: 2c9f303c58ade5a439c211b177057056, type: 2}
 --- !u!114 &2529098454196580222
 MonoBehaviour:
   m_ObjectHideFlags: 0
