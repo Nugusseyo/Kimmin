@@ -76,6 +76,6 @@ namespace JCJ.Integration
 
         private void OnUpgraded(WeaponType weapon, UpgradeStat stat, float value) => ShowGold();
 
-        private void ShowGold() => hud.SetFeed(shop.Shop.Balance);
+        private void ShowGold() => hud.SetGold(shop.Shop.Balance);
     }
 }

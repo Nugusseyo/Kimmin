@@ -24,7 +24,6 @@ namespace JCJ.Integration.Tests
                 var weapon = Weapons.Weapons[i];
                 var profile = Shop.Profile((WeaponType)i);
                 Assert.AreEqual(profile.displayName, weapon.Data.DisplayName);
-                Assert.AreEqual(i, weapon.Data.ProjectilePrefab.GetComponent<WeaponBullet>().WeaponNumber);
                 foreach (var rule in profile.rules)
                     switch (rule.stat)
                     {
@@ -40,7 +39,7 @@ namespace JCJ.Integration.Tests
         [UnityTest]
         public IEnumerator Kill_PaysShop_AndUpgradeChangesWeapon()
         {
-            var feed = Object.FindAnyObjectByType<CombatHud>().transform.Find("FeedPanel/Amount").GetComponent<TMP_Text>();
+            var feed = Object.FindAnyObjectByType<CombatHud>().transform.Find("GoldPanel/Amount").GetComponent<TMP_Text>();
             var start = Shop.Shop.Balance;
             Assert.AreEqual(start.ToString("N0"), feed.text);
 

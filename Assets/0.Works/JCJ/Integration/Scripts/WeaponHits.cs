@@ -1,131 +1,75 @@
-using System.Collections.Generic;
 using JYG.Weapons;
 using UnityEngine;
 
 namespace JCJ.Integration
 {
     /// <summary>
-    /// 플레이어에 붙인다. JYG 무기의 명중을 모아 적에게 한 번만 피해를 주고 스킬 게이지를 채운다.
-    /// 탄환 하나가 한 번의 물리 계산에서 여러 콜라이더에 닿을 수 있어, 가장 좋은 부위 하나만 고른다.
+    /// 플레이어에 붙인다. 피해는 JYG의 탄환이 직접 주고, 여기서는 명중할 때마다 스킬 게이지를 채우고 상점 능력을 더한다.
+    /// 탄환은 피해를 준 직후에 WeaponHit을 알리므로 바로 앞에 온 피격 이벤트가 그 탄환이 맞힌 곳이다.
     /// </summary>
-    [DefaultExecutionOrder(-100)]
+    [RequireComponent(typeof(WeaponController))]
     public sealed class WeaponHits : MonoBehaviour
     {
-        private struct Hit
-        {
-            public WeaponHitReceiver Receiver;
-            public float Damage;
-            /// <summary>같은 탄환인지 구별하는 용도. 처리할 때는 이미 파괴된 뒤라 참조만 비교한다. 레이저는 null.</summary>
-            public object Bullet;
-            public int WeaponNumber;
-            public Vector3 Point;
-            public Vector3 Direction;
-        }
-
         [SerializeField] private WeaponUpgrades upgrades;
         [SerializeField] private SkillGauge gauge;
         [SerializeField] private ShotEffects shotEffects;
         [Tooltip("탄환으로 준 피해 1마다 차는 스킬 게이지")]
         [SerializeField, Min(0)] private float gaugePerDamage = 0.12f;
 
-        private readonly List<Hit> hits = new List<Hit>();
+        private WeaponController weapons;
+        private Enemy hitEnemy;
+        private EnemyWeakPoint hitWeakPoint;
+        private Vector3 hitPoint;
+
+        private void Awake() => weapons = GetComponent<WeaponController>();
 
         private void OnEnable()
         {
-            EnemyEvents.Spawned += OnSpawned;
-            EnemyEvents.ProjectileFired += OnProjectileFired;
+            EnemyEvents.BodyHit += OnBodyHit;
+            EnemyEvents.WeakPointHit += OnWeakPointHit;
+            weapons.WeaponHit += OnWeaponHit;
         }
 
         private void OnDisable()
         {
-            EnemyEvents.Spawned -= OnSpawned;
-            EnemyEvents.ProjectileFired -= OnProjectileFired;
-            hits.Clear();
+            EnemyEvents.BodyHit -= OnBodyHit;
+            EnemyEvents.WeakPointHit -= OnWeakPointHit;
+            weapons.WeaponHit -= OnWeaponHit;
+            Forget();
         }
 
-        private void OnSpawned(EnemySpawnedInfo info) => Attach(info.Enemy);
-        private void OnProjectileFired(ProjectileFiredInfo info) => Attach(info.Projectile);
+        // 레이저나 쪼기처럼 탄환이 아닌 피해가 다음 탄환의 명중으로 오해되지 않게 한다.
+        private void LateUpdate() => Forget();
 
-        // 풀에서 다시 나온 적에는 이미 붙어 있다.
-        private void Attach(Component owner)
+        private void OnBodyHit(BodyHitInfo info) => Remember(info.Enemy, null, info.Position);
+
+        private void OnWeakPointHit(WeakPointHitInfo info) =>
+            Remember(info.WeakPoint.GetComponentInParent<Enemy>(), info.WeakPoint, info.Position);
+
+        private void Remember(Enemy enemy, EnemyWeakPoint weakPoint, Vector3 point)
         {
-            if (owner.GetComponentInChildren<WeaponHitReceiver>(true)) return;
-            foreach (var part in owner.GetComponentsInChildren<Collider>(true))
-                if (!part.TryGetComponent<WeaponHitReceiver>(out _))
-                    part.gameObject.AddComponent<WeaponHitReceiver>().Bind(this, part);
+            hitEnemy = enemy;
+            hitWeakPoint = weakPoint;
+            hitPoint = point;
         }
 
-        // 한 번의 충돌에서 피해량(Projectile)과 탄환(WeaponBullet)이 따로 알려 오고, 어느 쪽이 먼저 올지는 정해져 있지 않다.
-        internal void Report(WeaponHitReceiver receiver, float damage)
-        {
-            var index = FindHalf(receiver, needsDamage: true);
-            var hit = index < 0 ? new Hit { Receiver = receiver } : hits[index];
-            hit.Damage = damage;
-            Store(index, hit);
-        }
+        private void Forget() => Remember(null, null, default);
 
-        internal void Claim(WeaponHitReceiver receiver, WeaponBullet bullet, Vector3 point)
+        private void OnWeaponHit(Weapon weapon)
         {
-            var index = FindHalf(receiver, needsDamage: false);
-            var hit = index < 0 ? new Hit { Receiver = receiver } : hits[index];
-            hit.Bullet = bullet;
-            hit.WeaponNumber = bullet.WeaponNumber;
-            hit.Point = point;
-            hit.Direction = bullet.transform.forward;
-            Store(index, hit);
-        }
+            gauge.Add(weapon.Damage * gaugePerDamage);
+            // 적의 투사체를 맞혔을 때는 맞은 적이 없다.
+            if (!hitEnemy) return;
 
-        private int FindHalf(WeaponHitReceiver receiver, bool needsDamage)
-        {
-            for (var i = 0; i < hits.Count; i++)
-                if (hits[i].Receiver == receiver && (needsDamage ? hits[i].Damage == 0f : hits[i].Bullet == null)) return i;
-            return -1;
-        }
-
-        private void Store(int index, in Hit hit)
-        {
-            if (index < 0) hits.Add(hit);
-            else hits[index] = hit;
-        }
-
-        private void Update()
-        {
-            for (var i = 0; i < hits.Count; i++)
-                if (IsBestOfBullet(i)) Resolve(hits[i]);
-            hits.Clear();
-        }
-
-        // 한 탄환이 여러 곳에 닿았으면 약점을, 약점이 없으면 먼저 닿은 곳을 고른다.
-        private bool IsBestOfBullet(int index)
-        {
-            var hit = hits[index];
-            if (hit.Bullet == null) return true;
-            var weak = hit.Receiver.IsWeakPoint;
-            for (var i = 0; i < hits.Count; i++)
-            {
-                if (i == index || hits[i].Bullet != hit.Bullet) continue;
-                var otherWeak = hits[i].Receiver.IsWeakPoint;
-                if (otherWeak && !weak || otherWeak == weak && i < index) return false;
-            }
-            return true;
-        }
-
-        private void Resolve(in Hit hit)
-        {
-            var receiver = hit.Receiver;
-            if (!receiver || !receiver.IsAlive) return;
-            if (hit.Bullet == null)
-            {
-                var origin = transform.position + Vector3.up;
-                var nearest = receiver.Collider.ClosestPoint(origin);
-                receiver.Deliver(hit.Damage, nearest, (nearest - origin).normalized);
-                return;
-            }
-
-            var traits = upgrades.TraitsOf(hit.WeaponNumber);
-            receiver.Deliver(hit.Damage * traits.PartScale(receiver), hit.Point, hit.Direction);
-            gauge.Add(hit.Damage * gaugePerDamage);
-            shotEffects.Apply(traits, receiver, hit.Damage, hit.Point, hit.Direction);
+            var enemy = hitEnemy;
+            var weakPoint = hitWeakPoint;
+            var point = hitPoint;
+            var traits = upgrades.TraitsOf(upgrades.NumberOf(weapon));
+            var direction = (point - weapon.transform.position).normalized;
+            if (weakPoint && weakPoint.IsAlive && traits.WeakPointBonus > 0f)
+                weakPoint.TakeDamage(new DamageInfo(weapon.Damage * traits.WeakPointBonus, point, direction));
+            shotEffects.Apply(traits, enemy, weapon.Damage, point, direction);
+            Forget();
         }
     }
 }

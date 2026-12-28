@@ -40,13 +40,13 @@ namespace JCJ.Integration
         private readonly List<Enemy> targets = new List<Enemy>();
         private readonly List<Peck> pecks = new List<Peck>();
 
-        /// <param name="direct">탄환에 직접 맞은 부위. 이미 피해를 받았다</param>
-        internal void Apply(in ShotTraits traits, WeaponHitReceiver direct, float damage, Vector3 point,
+        /// <param name="direct">탄환에 직접 맞은 적. 이미 피해를 받았다</param>
+        internal void Apply(in ShotTraits traits, Enemy direct, float damage, Vector3 point,
             Vector3 direction)
         {
-            if (traits.BlastRadius > 0f) Blast(direct.Enemy, damage, point, traits.BlastRadius);
-            if (traits.Pierce > 0) Pierce(traits, direct.Enemy, damage, point, direction);
-            if (traits.PeckDuration > 0f && direct.Enemy) StartPecks(traits, direct.Enemy, damage, point);
+            if (traits.BlastRadius > 0f) Blast(direct, damage, point, traits.BlastRadius);
+            if (traits.Pierce > 0) Pierce(traits, direct, damage, point, direction);
+            if (traits.PeckDuration > 0f) StartPecks(traits, direct, damage, point);
         }
 
         private void Blast(Enemy direct, float damage, Vector3 center, float radius)
@@ -73,14 +73,16 @@ namespace JCJ.Integration
             var count = Physics.RaycastNonAlloc(point, direction, rays, pierceRange);
             System.Array.Sort(rays, 0, count, Nearest);
             struck.Clear();
-            if (direct) struck.Add(direct);
+            struck.Add(direct);
             var left = traits.Pierce;
             for (var i = 0; i < count && left > 0; i++)
             {
                 // 적이 아닌 것(건물, 바닥)에 막히면 멈춘다.
-                if (!rays[i].collider.TryGetComponent<WeaponHitReceiver>(out var next)) break;
-                if (!next.Enemy || !next.IsAlive || !struck.Add(next.Enemy)) continue;
-                next.Deliver(damage * traits.PartScale(next), rays[i].point, direction);
+                var part = rays[i].collider.GetComponentInParent<IDamageable>();
+                if (part == null) break;
+                var enemy = rays[i].collider.GetComponentInParent<Enemy>();
+                if (!enemy || !part.IsAlive || !struck.Add(enemy)) continue;
+                part.TakeDamage(new DamageInfo(damage * traits.PartScale(part), rays[i].point, direction));
                 left--;
             }
         }

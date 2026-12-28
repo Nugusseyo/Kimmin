@@ -25,6 +25,6 @@ namespace JCJ.Integration
             PeckChain = peckChain;
         }
 
-        internal float PartScale(WeaponHitReceiver receiver) => receiver.IsWeakPoint ? 1f + WeakPointBonus : 1f;
+        internal float PartScale(IDamageable part) => part is EnemyWeakPoint ? 1f + WeakPointBonus : 1f;
     }
 }
