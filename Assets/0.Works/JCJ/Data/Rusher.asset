@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9e19906d388826c4a9ae87b91d7500cc, type: 3}
+  m_Name: Rusher
+  m_EditorClassIdentifier: JCJ.Enemy::JCJ.EnemyData
+  <DisplayName>k__BackingField: Rusher
+  <MaxHealth>k__BackingField: 30
+  <Gold>k__BackingField: 5
+  <IsBoss>k__BackingField: 0
+  <MoveSpeed>k__BackingField: 7
+  <KnockbackResistance>k__BackingField: 0
+  <HoverHeight>k__BackingField: 0
+  <BobAmplitude>k__BackingField: 0
+  <BobFrequency>k__BackingField: 2
+  <Damage>k__BackingField: 5
+  <AttackRange>k__BackingField: 4
+  <AttackInterval>k__BackingField: 1.2
+  <TelegraphTime>k__BackingField: 0.4
+  <SpawnDuration>k__BackingField: 0.4
+  <DeathDuration>k__BackingField: 1.1

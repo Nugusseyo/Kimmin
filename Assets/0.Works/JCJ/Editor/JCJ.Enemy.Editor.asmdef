@@ -1,0 +1,6 @@
+{
+    "name": "JCJ.Enemy.Editor",
+    "rootNamespace": "JCJ.Editor",
+    "references": ["JCJ.Enemy", "UnityEngine.UI"],
+    "includePlatforms": ["Editor"]
+}
