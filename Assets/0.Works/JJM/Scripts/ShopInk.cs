@@ -4,7 +4,7 @@ using UnityEngine.UI;
 namespace JJM.Shop
 {
     [RequireComponent(typeof(CanvasRenderer))]
-    public sealed class ShopInk : MaskableGraphic
+    public sealed partial class ShopInk : MaskableGraphic
     {
         public int steps = 5;
         public int filled;
@@ -37,6 +37,8 @@ namespace JJM.Shop
                     if (inner > 0) mesh.AddTriangle(b, b + 1, a + 1);
                 }
             }
+            DrawSparks(mesh, rect, pitch, radius);
         }
     }
 }
+

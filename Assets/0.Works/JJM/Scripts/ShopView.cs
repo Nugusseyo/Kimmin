@@ -39,6 +39,8 @@ namespace JJM.Shop
 
         public void Bind(IShop shop, WeaponProfile profile)
         {
+            foreach (var row in rows)
+                if (row.TryGetComponent<ShopHighlight>(out var focus)) focus.meter?.ClearSparks();
             this.shop = shop;
             this.profile = profile;
             weapon = profile.weapon;
@@ -54,6 +56,7 @@ namespace JJM.Shop
             int level = shop.Level(index);
             notice.text = $"{profile.displayName}   /   {rule.title} 강화 완료    Lv. {level}    -{rule.Price(level-1)} G";
             Refresh();
+            if (rows[index].TryGetComponent<ShopHighlight>(out var focus)) focus.meter?.Celebrate(level);
             Purchased?.Invoke(rule.stat, rule.Value(level));
         }
 
@@ -66,3 +69,4 @@ namespace JJM.Shop
         }
     }
 }
+

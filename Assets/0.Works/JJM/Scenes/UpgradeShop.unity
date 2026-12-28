@@ -289,6 +289,30 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 1293929020185424127, guid: 5ac183341a2822d48a1ff0516dc6c2a3, type: 3}
+      propertyPath: m_Text
+      value: "1.4\uCD08    \u2192    1.25\uCD08"
+      objectReference: {fileID: 0}
+    - target: {fileID: 1363600699617526055, guid: 5ac183341a2822d48a1ff0516dc6c2a3, type: 3}
+      propertyPath: m_Text
+      value: "7\uBC1C    \u2192    8\uBC1C"
+      objectReference: {fileID: 0}
+    - target: {fileID: 2043509161024759009, guid: 5ac183341a2822d48a1ff0516dc6c2a3, type: 3}
+      propertyPath: m_Text
+      value: "18\uBC1C    \u2192    26\uBC1C"
+      objectReference: {fileID: 0}
+    - target: {fileID: 3030127309861761884, guid: 5ac183341a2822d48a1ff0516dc6c2a3, type: 3}
+      propertyPath: m_Text
+      value: "\uACE0\uC591\uC774 \uC5F0\uBC1C \uAC15\uD654 \uD56D\uBAA9\uC744 \uC120\uD0DD\uD558\uC138\uC694."
+      objectReference: {fileID: 0}
+    - target: {fileID: 3616749391834285264, guid: 5ac183341a2822d48a1ff0516dc6c2a3, type: 3}
+      propertyPath: m_Text
+      value: "10    \u2192    15"
+      objectReference: {fileID: 0}
+    - target: {fileID: 3697099703129323771, guid: 5ac183341a2822d48a1ff0516dc6c2a3, type: 3}
+      propertyPath: m_Text
+      value: "\uCD08\uB2F9 \uBC1C\uC0AC \uC218"
+      objectReference: {fileID: 0}
     - target: {fileID: 3790669041921575067, guid: 5ac183341a2822d48a1ff0516dc6c2a3, type: 3}
       propertyPath: m_Pivot.x
       value: 0
@@ -369,9 +393,29 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 3911527390169313024, guid: 5ac183341a2822d48a1ff0516dc6c2a3, type: 3}
+      propertyPath: weapon
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 5063913906637190537, guid: 5ac183341a2822d48a1ff0516dc6c2a3, type: 3}
+      propertyPath: m_Text
+      value: "\uD0C4\uCC3D \uC6A9\uB7C9"
+      objectReference: {fileID: 0}
     - target: {fileID: 5485548603804409983, guid: 5ac183341a2822d48a1ff0516dc6c2a3, type: 3}
       propertyPath: m_Name
       value: UpgradeShopPopup
+      objectReference: {fileID: 0}
+    - target: {fileID: 5568577247649149539, guid: 5ac183341a2822d48a1ff0516dc6c2a3, type: 3}
+      propertyPath: m_Text
+      value: "150 G   \uAC15\uD654"
+      objectReference: {fileID: 0}
+    - target: {fileID: 8104136916484694908, guid: 5ac183341a2822d48a1ff0516dc6c2a3, type: 3}
+      propertyPath: m_Text
+      value: "\uACE0\uC591\uC774 \uC5F0\uBC1C"
+      objectReference: {fileID: 0}
+    - target: {fileID: 8228739099856818816, guid: 5ac183341a2822d48a1ff0516dc6c2a3, type: 3}
+      propertyPath: m_Text
+      value: "\uBC1C\uB2F9 \uD53C\uD574"
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
