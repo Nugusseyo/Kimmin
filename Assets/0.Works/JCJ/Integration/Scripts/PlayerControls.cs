@@ -58,6 +58,7 @@ namespace JCJ.Integration
             Cursor.visible = false;
             // 발사 전에 조준을 먼저 갱신해야 현재 방향으로 나간다.
             Aim();
+            if (!weapons.CurrentWeapon) return;
             if (GameKeys.Swap.WasPressed) weapons.SwapStored();
             // 설정 화면에서 바꿀 수 있는 키 가운데 우클릭(조준)을 JYG가 정한 스킬 키로 쓴다.
             if (GameKeys.Aim.WasPressed) laser.Execute();
@@ -101,7 +102,7 @@ namespace JCJ.Integration
         private void TryFire()
         {
             var weapon = weapons.CurrentWeapon;
-            if (IsResting(weapon)) return;
+            if (!weapon || IsResting(weapon)) return;
             // 누르고 있는 동안에는 되풀이하지 않는다.
             if (!weapon.CanExecute && GameKeys.Fire.WasPressed) DryFired?.Invoke();
             Fire(weapon, upgrades.TraitsOf(upgrades.NumberOf(weapon)).Interval);

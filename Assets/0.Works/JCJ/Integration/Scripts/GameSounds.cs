@@ -102,6 +102,12 @@ namespace JCJ.Integration
         private void OnWeaponsChanged()
         {
             var weapon = weapons.CurrentWeapon;
+            if (!weapon)
+            {
+                heldWeapon = null;
+                wasReloading = false;
+                return;
+            }
             if (weapon != heldWeapon)
             {
                 // 시작할 때 첫 무기를 드는 것은 교체가 아니다.

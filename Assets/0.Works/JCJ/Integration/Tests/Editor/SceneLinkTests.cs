@@ -62,6 +62,24 @@ namespace JCJ.Integration.Tests
         }
 
         [Test]
+        public void WeaponDatas_HavePrefabs()
+        {
+            foreach (var root in scene.GetRootGameObjects())
+            {
+                foreach (var weapons in root.GetComponentsInChildren<WeaponController>(true))
+                {
+                    var datas = new SerializedObject(weapons).FindProperty("weaponDatas");
+                    for (var i = 0; i < datas.arraySize; i++)
+                    {
+                        var data = datas.GetArrayElementAtIndex(i).objectReferenceValue as WeaponDataSO;
+                        Assert.IsNotNull(data, $"Player 무기 목록 {i}번이 비었다");
+                        Assert.IsNotNull(data.WeaponPrefab, $"{data.name}의 Weapon Prefab이 비었다");
+                    }
+                }
+            }
+        }
+
+        [Test]
         public void TeamInputs_StayOff_SoOneClickFiresOnce()
         {
             foreach (var root in scene.GetRootGameObjects())

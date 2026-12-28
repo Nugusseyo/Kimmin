@@ -82,6 +82,7 @@ namespace JCJ.Integration
         private void ShowAmmo()
         {
             var weapon = weapons.CurrentWeapon;
+            if (!weapon) return;
             shownAmmo = AmmoOf(weapon);
             shownOffhand = AmmoOf(weapons.StoredWeapon);
             hud.SetAmmo(shownAmmo, weapon is IGaugeWeapon ? 0 : weapon.MagazineSize, shownOffhand);
@@ -94,7 +95,7 @@ namespace JCJ.Integration
         private void TurnCrosshair()
         {
             var weapon = weapons.CurrentWeapon;
-            if (weapon.IsReloading) crosshair.Rotate(0f, 0f, -360f * Time.deltaTime / Mathf.Max(0.1f, weapon.ReloadTime));
+            if (weapon && weapon.IsReloading) crosshair.Rotate(0f, 0f, -360f * Time.deltaTime / Mathf.Max(0.1f, weapon.ReloadTime));
             else crosshair.localRotation = Quaternion.identity;
         }
 
