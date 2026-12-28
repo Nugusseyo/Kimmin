@@ -29,6 +29,7 @@ namespace JCJ
         private float bodyWidth;
         private float headOffset;
         private float lastRatio;
+        private float lastShieldRatio;
         private float timer;
         private bool isElite;
 
@@ -41,10 +42,12 @@ namespace JCJ
             }
             enemy = target;
             bodyWidth = target.BodyWidth;
-            headOffset = target.WeakPoints.Count > 0 ? weakPointOffset : offset;
+            headOffset = target.WeakPoints.Count > 0 ? weakPointOffset
+                : target.Health.HasShield ? offset + 12f : offset;
             lastRatio = target.Health.Ratio;
+            lastShieldRatio = target.Health.ShieldRatio;
             timer = visibleTime;
-            graphic.ResetTo(target.RatioBeforeHit);
+            graphic.ResetTo(target.RatioBeforeHit, target.ShieldRatioBeforeHit);
             isElite = target.IsElite;
             graphic.frameColor = isElite ? eliteColor : Color.clear;
             graphic.enabled = eliteLabel.enabled = false;
@@ -60,13 +63,19 @@ namespace JCJ
             {
                 position = enemy.HeadPosition;
                 var ratio = enemy.Health.Ratio;
-                if (ratio < lastRatio) timer = visibleTime;
+                var shieldRatio = enemy.Health.ShieldRatio;
+                if (ratio < lastRatio || shieldRatio < lastShieldRatio) timer = visibleTime;
                 lastRatio = ratio;
+                lastShieldRatio = shieldRatio;
             }
             else
             {
                 // 죽은 적은 풀에서 재사용될 수 있으므로 더 이상 참조하지 않는다.
-                if (enemy) lastRatio = enemy.Health.IsAlive ? lastRatio : 0f;
+                if (enemy)
+                {
+                    lastRatio = enemy.Health.IsAlive ? lastRatio : 0f;
+                    lastShieldRatio = enemy.Health.IsAlive ? lastShieldRatio : 0f;
+                }
                 enemy = null;
                 timer = Mathf.Min(timer, fadeTime);
             }
@@ -86,7 +95,7 @@ namespace JCJ
             var focus = !enemy || enemy.DamagedRecently ? 1f : idleAlpha;
             group.alpha = Mathf.MoveTowards(group.alpha, focus, deltaTime * 4f);
             group.alpha = Mathf.Min(group.alpha, timer / fadeTime);
-            graphic.Tick(lastRatio, new Vector2(width, height), deltaTime);
+            graphic.Tick(lastRatio, lastShieldRatio, new Vector2(width, height), deltaTime);
             return true;
         }
 

@@ -66,7 +66,9 @@ namespace JCJ
         /// <summary>처치하면 받는 골드.</summary>
         public int Gold => Mathf.RoundToInt(data.Gold * power.Gold);
         /// <summary>한동안 맞지 않다가 다시 맞기 직전의 체력 비율. 체력바 잔상의 시작점.</summary>
-        internal float RatioBeforeHit { get; private set; }
+        internal float RatioBeforeHit => health ? health.RatioBeforeHit : 1f;
+        /// <summary>한동안 맞지 않다가 다시 맞기 직전의 쉴드 비율.</summary>
+        internal float ShieldRatioBeforeHit => health ? health.ShieldRatioBeforeHit : 0f;
         internal bool DamagedRecently => Time.time - lastDamageTime < 0.5f;
         public Transform AttachPoint => attachPoint ? attachPoint : transform;
         public bool IsAlive => State is EnemyState.Spawning or EnemyState.Approaching
@@ -84,7 +86,7 @@ namespace JCJ
             transform.localScale = Vector3.one * power.Scale;
             health.Died += OnHealthDied;
             health.Damaged += OnDamaged;
-            health.ResetTo(data.MaxHealth * power.Health);
+            health.ResetTo(data.MaxHealth * power.Health, data.MaxShield * power.Health);
             foreach (var weakPoint in weakPoints) weakPoint.ResetState(this, power.Health);
             // 보스가 떨어지는 동안 빈 땅이 맞지 않도록 등장이 끝나면 켠다.
             SetHittable(false);
@@ -174,7 +176,6 @@ namespace JCJ
 
         private void OnDamaged(DamageInfo info)
         {
-            if (!DamagedRecently) RatioBeforeHit = Mathf.Clamp01((health.Current + info.Amount) / health.Max);
             lastDamageTime = Time.time;
             AddPush(info);
             // 등장 중에는 움직이지 않으므로 넉백이 쌓였다가 한꺼번에 튀지 않게 한다.
@@ -182,7 +183,7 @@ namespace JCJ
             if (view) view.PlayHit();
             if (info.Part == HitPart.WeakPoint) return;
             EnemyEvents.RaiseBodyHit(new BodyHitInfo(this, info.Amount, info.PointOr(AttachPoint.position),
-                info.Part == HitPart.Shield, !health.IsAlive));
+                health.LastHitAbsorbedByShield, !health.IsAlive, health.LastHitBrokeShield));
         }
 
         // 산탄처럼 한꺼번에 맞은 힘은 더한다. 넉백이 없는 무기도 피해가 크면 쓰러지는 몸을 날려 보낸다.
@@ -190,7 +191,8 @@ namespace JCJ
         {
             if (hitFrame != Time.frameCount) hitPush = Vector3.zero;
             hitFrame = Time.frameCount;
-            hitPush += info.Direction * Mathf.Max(info.Knockback, DeathPush * info.Amount / health.Max);
+            hitPush += info.Direction * Mathf.Max(info.Knockback,
+                DeathPush * info.Amount / Mathf.Max(1f, health.Max + health.ShieldMax));
         }
 
         private void OnHealthDied()

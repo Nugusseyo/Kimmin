@@ -147,8 +147,10 @@ namespace JCJ
         private void OnBodyHit(BodyHitInfo info)
         {
             var color = info.Blocked ? ShieldSpark : HitSpark;
-            Burst(sparks, 3, info.Position, 4f, 0.09f, color);
-            Flash(flashes, info.Position, 0.5f, color);
+            Burst(sparks, info.ShieldBroken ? 16 : 3, info.Position, info.ShieldBroken ? 9f : 4f,
+                info.ShieldBroken ? 0.18f : 0.09f, color);
+            Flash(flashes, info.Position, info.ShieldBroken ? 2.4f : 0.5f, color);
+            if (info.ShieldBroken) Flash(rings, info.Position, 3.6f, color);
         }
 
         private void OnWeakPointHit(WeakPointHitInfo info)

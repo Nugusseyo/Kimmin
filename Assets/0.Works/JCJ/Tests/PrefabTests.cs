@@ -46,6 +46,7 @@ namespace JCJ.Tests
             var enemy = Load(name).GetComponent<Enemy>();
             var data = enemy.Data;
             Assert.Greater(data.MaxHealth, 0f);
+            Assert.GreaterOrEqual(data.MaxShield, 0f);
             Assert.GreaterOrEqual(data.AttackRange, 1f);
             Assert.GreaterOrEqual(data.AttackInterval, 0.1f);
             Assert.GreaterOrEqual(data.DeathDuration, 0.5f, "쓰러지는 동작이 보일 시간이 있어야 한다");
@@ -120,6 +121,15 @@ namespace JCJ.Tests
             Assert.IsTrue(system.GetComponentInChildren<EnemySounds>(true));
             Assert.IsTrue(system.GetComponentInChildren<HitFeedbackHud>(true));
             Assert.IsTrue(system.GetComponentInChildren<HealthBarHud>(true));
+        }
+
+        [Test]
+        public void Tank_HasShieldHealthAndNoWeakPoint()
+        {
+            var tank = Load("Enemy_Tank").GetComponent<Enemy>();
+            Assert.Greater(tank.Data.MaxShield, 0f, "방패 적은 쉴드 피로 버틴다");
+            Assert.IsEmpty(tank.GetComponentsInChildren<EnemyWeakPoint>(true), "머리 약점은 없다");
+            Assert.IsTrue(tank.GetComponentInChildren<EnemyShield>(), "방패는 그대로 맞는다");
         }
 
         [Test]
