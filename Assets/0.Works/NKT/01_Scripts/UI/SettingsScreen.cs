@@ -5,6 +5,7 @@ using Kimmin.Settings;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.Controls;
+using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 namespace Kimmin.UI
@@ -24,6 +25,10 @@ namespace Kimmin.UI
         [SerializeField] private SettingsPreview preview;
         [SerializeField, Tooltip("선택지를 전부 펼치는 목록")] private SettingsList list;
 
+        [Header("타이틀로 나가기")]
+        [SerializeField, Tooltip("타이틀 씬에서는 숨긴다")] private SettingsExitButton exitButton;
+        [SerializeField, Tooltip("다른 씬으로 넘어갈 때 화면을 덮는 판")] private RectTransform cover;
+        [SerializeField, Tooltip("빌드 설정에도 들어 있어야 한다")] private string titleScene = "Title";
 
         [Header("탭마다 바뀌는 색")]
         [SerializeField, Tooltip("탭 순서대로")] private SettingsTheme[] themes;
@@ -38,8 +43,12 @@ namespace Kimmin.UI
         private float previousTimeScale = 1f;
         private CursorLockMode previousLock;
         private bool previousCursor;
+        private bool leaving;
 
         public bool IsOpen { get; private set; }
+
+        /// <summary>상점처럼 Esc로 닫는 화면이 떠 있는 동안 꺼 둔다. 톱니로는 계속 열 수 있다.</summary>
+        public bool OpensWithEsc { get; set; } = true;
 
         /// <summary>열리면 true, 닫히면 false.</summary>
         public event Action<bool> OpenChanged;
@@ -52,6 +61,8 @@ namespace Kimmin.UI
             keyGrid.Bind(this);
             keyGrid.Cancel();
             list.Close();
+            exitButton.gameObject.SetActive(gameObject.scene.name != titleScene);
+            cover.gameObject.SetActive(false);
             window.SetActive(false);
         }
 
@@ -60,6 +71,7 @@ namespace Kimmin.UI
 
         private void Update()
         {
+            if (leaving) return;
             Keyboard keys = Keyboard.current;
             if (keyGrid.IsBusy)
             {
@@ -71,7 +83,7 @@ namespace Kimmin.UI
             {
                 if (list.IsOpen) list.Close();
                 else if (IsOpen) Close();
-                else Open();
+                else if (OpensWithEsc) Open();
                 return;
             }
             if (!IsOpen) return;
@@ -147,12 +159,29 @@ namespace Kimmin.UI
             OpenChanged?.Invoke(false);
         }
 
+        /// <summary>하던 판을 버리고 타이틀로 간다. 멈춘 시간은 씬이 바뀌며 닫힐 때 풀린다.</summary>
+        public void ExitToTitle()
+        {
+            if (!IsOpen || leaving) return;
+            if (!Application.CanStreamedLevelBeLoaded(titleScene))
+            {
+                Debug.LogError($"[SettingsScreen] '{titleScene}' 씬을 열 수 없다. 빌드 설정에 넣었는지 볼 것", this);
+                return;
+            }
+            leaving = true;
+            cover.gameObject.SetActive(true);
+            cover.anchoredPosition = Vector2.left * cover.rect.width;
+            cover.DOAnchorPosX(0f, 0.45f).SetEase(Ease.InOutCubic).SetUpdate(true).SetLink(cover.gameObject)
+                .OnComplete(() => SceneManager.LoadScene(titleScene));
+        }
+
         public void ShowTab(int index)
         {
             tab = (index + pages.Length) % pages.Length;
             slab.sprite = Theme.slab;
             claw.color = Theme.accent;
             keyGrid.SetTheme(Theme);
+            exitButton.Refresh();
             for (int i = 0; i < tabs.Length; i++) tabs[i].SetSelected(i == tab, Theme);
             for (int i = 0; i < rows.Length; i++) rows[i].Bind(this, i, i < pages[tab].Length ? pages[tab][i] : null, Theme);
             keyGrid.gameObject.SetActive(HasKeys);
@@ -175,7 +204,7 @@ namespace Kimmin.UI
             for (int i = 0; i < rows.Length; i++) rows[i].SetSelected(i == row);
         }
 
-        private SettingsTheme Theme => themes[tab];
+        public SettingsTheme Theme => themes[tab];
 
         // 키 설정은 마지막 탭(조작)에만 있다
         private bool HasKeys => tab == pages.Length - 1;

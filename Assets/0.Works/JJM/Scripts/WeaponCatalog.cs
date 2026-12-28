@@ -60,7 +60,7 @@ namespace JJM.Shop
                 Rule(UpgradeStat.Damage,"가시당 피해","",7,2,150),
                 Rule(UpgradeStat.Pellets,"가시 개수","발",6,1,150),
                 Rule(UpgradeStat.ReloadSeconds,"재장전 시간","초",2,-.15f),
-                Rule(UpgradeStat.SpreadDegrees,"탄 퍼짐 각도","°",40,-4)),
+                Rule(UpgradeStat.SpreadDegrees,"탄 퍼짐 각도","도",40,-4)),
             new WeaponProfile(WeaponType.BeeSniper, "벌 스나이퍼",
                 Rule(UpgradeStat.Damage,"침 피해","",80,20,150),
                 Rule(UpgradeStat.PierceCount,"추가 관통","명",0,1,150),

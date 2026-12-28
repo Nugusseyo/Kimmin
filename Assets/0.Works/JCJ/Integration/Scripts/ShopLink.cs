@@ -6,7 +6,9 @@ using UnityEngine.InputSystem;
 
 namespace JCJ.Integration
 {
-    /// <summary>처치 골드를 상점 지갑과 HUD에 넣고, Tab으로 상점을 여닫는다.</summary>
+    /// <summary>처치 골드를 상점 지갑과 HUD에 넣고, Tab으로 상점을 여닫는다. Esc로도 닫는다.</summary>
+    // 같은 Esc로 상점이 닫히고 설정이 열리지 않도록, 설정 화면이 Esc를 본 다음에 실행한다.
+    [DefaultExecutionOrder(100)]
     public sealed class ShopLink : MonoBehaviour
     {
         [SerializeField] private ShopInstaller shop;
@@ -15,10 +17,9 @@ namespace JCJ.Integration
         [SerializeField] private SurvivalDirector director;
         [SerializeField] private WeaponController weapons;
         [SerializeField] private WeaponUpgrades upgrades;
-        [Tooltip("상점 옆에서 강화할 무기를 고르는 단추 묶음")]
-        [SerializeField] private ShopWeaponTabs tabs;
 
         private bool isOpen;
+        private bool wasInSettings;
 
         private void OnEnable()
         {
@@ -40,7 +41,6 @@ namespace JCJ.Integration
         private void Start()
         {
             shop.gameObject.SetActive(false);
-            tabs.gameObject.SetActive(false);
             ShowGold();
         }
 
@@ -49,26 +49,31 @@ namespace JCJ.Integration
             // 상점의 닫기 단추는 팝업만 끄므로 여기서 뒤처리를 한다.
             if (isOpen && !shop.gameObject.activeSelf) Close();
 
+            // 상점 위에 띄운 설정을 Esc로 닫을 때 상점까지 닫지 않는다.
+            var inSettings = settings.IsOpen || wasInSettings;
+            wasInSettings = settings.IsOpen;
             var keyboard = Keyboard.current;
-            if (keyboard == null || !keyboard.tabKey.wasPressedThisFrame || settings.IsOpen) return;
-            if (isOpen) Close();
-            else if (director.State == SurvivalState.Running) Open();
+            if (inSettings || keyboard == null) return;
+
+            var tab = keyboard.tabKey.wasPressedThisFrame;
+            if (isOpen && (tab || keyboard.escapeKey.wasPressedThisFrame)) Close();
+            else if (tab && director.State == SurvivalState.Running) Open();
         }
 
         internal void Open()
         {
             isOpen = true;
-            tabs.Select((WeaponType)upgrades.NumberOf(weapons.CurrentWeapon));
+            settings.OpensWithEsc = false;
+            shop.view.Weapon = (WeaponType)upgrades.NumberOf(weapons.CurrentWeapon);
             shop.gameObject.SetActive(true);
-            tabs.gameObject.SetActive(true);
             GamePause.Set(true);
         }
 
         private void Close()
         {
             isOpen = false;
+            settings.OpensWithEsc = true;
             shop.gameObject.SetActive(false);
-            tabs.gameObject.SetActive(false);
             GamePause.Set(false);
         }
 
