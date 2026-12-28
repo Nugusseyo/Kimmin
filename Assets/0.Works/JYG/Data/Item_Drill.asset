@@ -20,6 +20,6 @@ MonoBehaviour:
   <Damage>k__BackingField: 15
   <HitCount>k__BackingField: 12
   <HitInterval>k__BackingField: 0.12
-  <GrindSpeed>k__BackingField: 1.5
+  <GrindSpeed>k__BackingField: 0.6
   <Reach>k__BackingField: 0.45
   <MaxDistance>k__BackingField: 40

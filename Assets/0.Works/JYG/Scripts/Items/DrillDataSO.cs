@@ -16,7 +16,7 @@ namespace JYG.Items
         [field: Tooltip("갈아 내는 간격(초)")]
         [field: SerializeField, Min(0.01f)] public float HitInterval { get; private set; } = 0.12f;
         [field: Tooltip("적을 가는 동안 나아가는 속도(m/s)")]
-        [field: SerializeField, Min(0f)] public float GrindSpeed { get; private set; } = 1.5f;
+        [field: SerializeField, Min(0f)] public float GrindSpeed { get; private set; } = 0.6f;
         [field: Tooltip("적의 몸이 이 거리(m) 안에 있으면 갈아 낸다")]
         [field: SerializeField, Min(0f)] public float Reach { get; private set; } = 0.45f;
         [field: Tooltip("아무도 맞지 않아도 이 거리(m)를 가면 부서진다")]

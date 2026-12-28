@@ -22,7 +22,7 @@ namespace JYG.Items
 
         [Header("가시의 움직임(초)")]
         [SerializeField, Min(0f)] private float riseTime = 0.12f;
-        [SerializeField, Min(0f)] private float holdTime = 0.6f;
+        [SerializeField, Min(0f)] private float holdTime = 0.35f;
         [SerializeField, Min(0f)] private float sinkTime = 0.2f;
 
         private SpikeTrapDataSO _data;
