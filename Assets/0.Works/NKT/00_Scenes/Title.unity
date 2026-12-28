@@ -2169,7 +2169,7 @@ MonoBehaviour:
   - {fileID: 386016047}
   - {fileID: 1309395248}
   settings: {fileID: 1120999559}
-  gameScene: NKT
+  gameScene: Game
   panel: {fileID: 538502125}
   logo: {fileID: 1922783369}
   cover: {fileID: 225891922}

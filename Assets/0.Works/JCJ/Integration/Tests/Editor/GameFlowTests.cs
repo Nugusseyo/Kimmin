@@ -18,6 +18,7 @@ namespace JCJ.Integration.Tests
     public sealed class GameFlowTests : GameSession
     {
         private Mouse mouse;
+        private Keyboard keyboard;
         private InputSettings.BackgroundBehavior focus;
         private InputSettings.EditorInputBehaviorInPlayMode routing;
 
@@ -105,6 +106,52 @@ namespace JCJ.Integration.Tests
         }
 
         [UnityTest]
+        public IEnumerator Hud_ShowsDamage_AndWaveNumberComesBack()
+        {
+            var hud = Object.FindAnyObjectByType<CombatHud>();
+            var damage = hud.transform.Find("PlayerPanel/Damage0").GetComponent<TMP_Text>();
+            Assert.IsFalse(damage.gameObject.activeSelf);
+            Player.TakeDamage(new DamageInfo(5f));
+            Assert.IsTrue(damage.gameObject.activeSelf);
+            Assert.AreEqual("-5", damage.text);
+            yield return Until(() => !damage.gameObject.activeSelf, 3f);
+            Assert.IsFalse(damage.gameObject.activeSelf, "잠깐 떴다가 사라진다");
+
+            var number = (RectTransform)hud.transform.Find("Wave/Number");
+            var boss = hud.transform.Find("Wave/Boss").gameObject;
+            yield return Until(() => number.localScale.x <= 1f, 3f);
+            var home = number.anchoredPosition;
+            hud.SetWave(7);
+            yield return Until(() => number.localScale.x > 1.5f, 2f);
+            Assert.AreNotEqual(home, number.anchoredPosition);
+            hud.ShowBoss();
+            Assert.AreEqual("7", number.GetComponent<TMP_Text>().text, "도중에 끊겨도 바뀐 숫자가 남는다");
+            Assert.AreEqual(home, number.anchoredPosition);
+            Assert.IsTrue(boss.activeSelf);
+            yield return Until(() => !boss.activeSelf, 4f);
+            Assert.IsFalse(boss.activeSelf);
+        }
+
+        [UnityTest]
+        public IEnumerator Shop_BuysUpgrade_AndSwitchesWeaponByTab()
+        {
+            Object.FindAnyObjectByType<ShopLink>().Open();
+            Shop.AddGold(1000);
+            var before = Shop.Shop.Balance;
+            Shop.view.rows[0].buy.onClick.Invoke();
+            Assert.AreEqual(1, Shop.Shop.Level(0));
+            Assert.Less(Shop.Shop.Balance, before);
+
+            var next = ((int)Shop.view.Weapon + 1) % 5;
+            Shop.transform.Find("Shop").GetComponentsInChildren<Button>()
+                .Single(button => button.name.StartsWith($"Tab{next}_")).onClick.Invoke();
+            Assert.AreEqual(next, (int)Shop.view.Weapon);
+            Assert.AreEqual(Shop.Profile(Shop.view.Weapon).displayName,
+                Shop.transform.Find("Shop/Weapon Name").GetComponent<TMP_Text>().text);
+            yield return null;
+        }
+
+        [UnityTest]
         public IEnumerator Shop_StopsTime_UntilItsCloseButtonIsUsed()
         {
             var link = Object.FindAnyObjectByType<ShopLink>();
@@ -117,6 +164,84 @@ namespace JCJ.Integration.Tests
             yield return Until(() => Time.timeScale > 0f, 3f);
             Assert.AreEqual(1f, Time.timeScale);
             Assert.IsFalse(Shop.gameObject.activeSelf);
+        }
+
+        [UnityTest]
+        public IEnumerator Esc_ClosesShop_WithoutOpeningSettings()
+        {
+            RouteInput();
+            keyboard = InputSystem.AddDevice<Keyboard>();
+            var settings = Object.FindAnyObjectByType<SettingsScreen>();
+            Object.FindAnyObjectByType<ShopLink>().Open();
+
+            // 톱니로 상점 위에 연 설정은 설정만 닫힌다.
+            settings.Open();
+            yield return null;
+            yield return PressEsc();
+            Assert.IsFalse(settings.IsOpen);
+            Assert.IsTrue(Shop.gameObject.activeSelf);
+
+            yield return PressEsc();
+            Assert.IsFalse(Shop.gameObject.activeSelf);
+            Assert.IsFalse(settings.IsOpen, "상점을 닫은 Esc로 설정이 열리지 않는다");
+            Assert.AreEqual(1f, Time.timeScale);
+
+            yield return PressEsc();
+            Assert.IsTrue(settings.IsOpen, "상점을 닫은 뒤에는 다시 Esc로 설정을 연다");
+        }
+
+        [UnityTest]
+        public IEnumerator Settings_OverShop_ExitToTitleOnSecondClick()
+        {
+            RouteInput();
+            mouse = InputSystem.AddDevice<Mouse>();
+            Object.FindAnyObjectByType<ShopLink>().Open();
+            Object.FindAnyObjectByType<SettingsScreen>().Open();
+            yield return Until(() => false, 0.5f);
+
+            var button = Object.FindAnyObjectByType<SettingsExitButton>();
+            var label = button.GetComponentInChildren<TMP_Text>();
+            var first = label.text;
+            Vector2 point = button.transform.position;
+            yield return Click(point);
+            Assert.AreNotEqual(first, label.text, "한 번 누르면 되묻는다");
+            Assert.IsNull(Object.FindAnyObjectByType<TitleScreen>());
+
+            yield return MoveMouse(point + Vector2.up * Screen.height * 0.4f);
+            Assert.AreEqual(first, label.text, "벗어나면 없던 일이 된다");
+
+            yield return Click(point);
+            yield return Click(point);
+            yield return Until(() => Object.FindAnyObjectByType<TitleScreen>(), 5f);
+            Assert.IsNotNull(Object.FindAnyObjectByType<TitleScreen>());
+            yield return null;
+            Assert.AreEqual(1f, Time.timeScale);
+            Object.FindAnyObjectByType<SettingsScreen>().Open();
+            Assert.IsNull(Object.FindAnyObjectByType<SettingsExitButton>(), "타이틀에서는 숨긴다");
+        }
+
+        private IEnumerator MoveMouse(Vector2 point)
+        {
+            InputSystem.QueueStateEvent(mouse, new MouseState { position = point });
+            yield return Until(() => false, 0.1f);
+        }
+
+        private IEnumerator Click(Vector2 point)
+        {
+            yield return MoveMouse(point);
+            InputSystem.QueueStateEvent(mouse, new MouseState { position = point }.WithButton(MouseButton.Left));
+            yield return Until(() => false, 0.1f);
+            yield return MoveMouse(point);
+        }
+
+        private IEnumerator PressEsc()
+        {
+            InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.Escape));
+            yield return null;
+            yield return null;
+            InputSystem.QueueStateEvent(keyboard, new KeyboardState());
+            yield return null;
+            yield return null;
         }
 
         [UnityTest]
@@ -140,18 +265,29 @@ namespace JCJ.Integration.Tests
             yield return Until(() => false, 1.5f);
             Assert.Greater(edge.alpha, 0.2f, "체력이 30% 이하면 붉은 기가 남는다");
 
-            var notice = Barricade.transform.Find("BreakNotice/Plate").gameObject;
-            Assert.IsFalse(notice.activeSelf);
+        }
+
+        [UnityTest]
+        public IEnumerator Barricade_Break_BurstsHudBoxes()
+        {
+            var box = Object.FindAnyObjectByType<CombatHud>().transform.Find("PlayerPanel/Barricade/Box2").GetComponent<Image>();
+            var home = box.rectTransform.anchoredPosition;
             Barricade.TakeDamage(new DamageInfo(99999f));
-            Assert.IsTrue(notice.activeSelf, "바리케이드가 부서지면 알린다");
-            yield return Until(() => !notice.activeSelf, 5f);
-            Assert.IsFalse(notice.activeSelf);
+            yield return Until(() => box.rectTransform.anchoredPosition.y > home.y + 100f, 1f);
+            Assert.Greater(box.rectTransform.anchoredPosition.y, home.y + 100f, "상자가 칸 밖으로 튀어나온다");
+            Assert.AreEqual("box_broken", box.sprite.name);
+            yield return Until(() => box.sprite.name == "box_empty" && box.color.a >= 1f, 3f);
+            Assert.AreEqual("box_empty", box.sprite.name);
+            Assert.AreEqual(1f, box.color.a, 0.01f);
+            Assert.AreEqual(home, box.rectTransform.anchoredPosition, "빈 칸은 제자리에 남는다");
+            Assert.AreEqual(Vector3.one, box.rectTransform.localScale);
         }
 
         [UnityTest]
         public IEnumerator Trigger_WhileReloading_ClicksOncePerPress()
         {
-            PlugMouse();
+            RouteInput();
+            mouse = InputSystem.AddDevice<Mouse>();
             var controls = Weapons.GetComponent<PlayerControls>();
             int shots = 0, clicks = 0;
             controls.Fired += _ => shots++;
@@ -170,7 +306,7 @@ namespace JCJ.Integration.Tests
         }
 
         // 에디터가 뒤에 있어도 입력이 게임에 들어가게 한다.
-        private void PlugMouse()
+        private void RouteInput()
         {
             var settings = InputSystem.settings;
             focus = settings.backgroundBehavior;
@@ -178,15 +314,16 @@ namespace JCJ.Integration.Tests
             settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
             settings.editorInputBehaviorInPlayMode =
                 InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
-            mouse = InputSystem.AddDevice<Mouse>();
         }
 
         [TearDown]
-        public void UnplugMouse()
+        public void UnplugDevices()
         {
-            if (mouse == null) return;
-            InputSystem.RemoveDevice(mouse);
+            if (mouse == null && keyboard == null) return;
+            if (mouse != null) InputSystem.RemoveDevice(mouse);
+            if (keyboard != null) InputSystem.RemoveDevice(keyboard);
             mouse = null;
+            keyboard = null;
             InputSystem.settings.backgroundBehavior = focus;
             InputSystem.settings.editorInputBehaviorInPlayMode = routing;
         }
@@ -200,7 +337,7 @@ namespace JCJ.Integration.Tests
         }
 
         [UnityTest]
-        public IEnumerator Defeat_ShowsResult_AndRestartsClean()
+        public IEnumerator Defeat_ShowsGameOver_AndRestartsClean()
         {
             Shop.AddGold(777);
             Director.enabled = true;
@@ -209,12 +346,18 @@ namespace JCJ.Integration.Tests
             Object.FindAnyObjectByType<ShopLink>().Open();
             yield return Until(() => Time.timeScale > 0f, 1f);
             Assert.IsFalse(Shop.gameObject.activeSelf);
-            var result = Object.FindAnyObjectByType<ResultScreen>();
-            yield return Until(() => Time.timeScale == 0f, 5f);
+            var gameOver = Object.FindAnyObjectByType<GameOverScreen>();
+            yield return Until(() => gameOver.IsOpen, 5f);
+            Assert.IsTrue(gameOver.IsOpen);
             Assert.AreEqual(SurvivalState.Failed, Director.State);
             Assert.AreEqual(0f, Time.timeScale);
 
-            result.GetComponentInChildren<Button>().onClick.Invoke();
+            // 등장 연출이 끝나야 고를 수 있다. 고르면 화면을 덮은 뒤 씬을 다시 연다.
+            yield return Until(() =>
+            {
+                if (gameOver) gameOver.Choose(0);
+                return !gameOver;
+            }, 5f);
             yield return null;
             yield return null;
             FindParts();

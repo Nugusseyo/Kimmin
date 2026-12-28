@@ -17,15 +17,14 @@ namespace JJM.Shop
             }
             if (!view.TryGetComponent<ShopInstaller>(out var installer)) return;
             var p = installer.Profile(view.Weapon);
-            if (p == null || p.rules.Length != view.rows.Length || !view.notice) return;
+            if (p == null || p.rules.Length != view.rows.Length) return;
             Undo.RegisterFullObjectHierarchyUndo(view.gameObject, "Preview weapon upgrades");
-            if (view.weaponName) view.weaponName.text = p.displayName;
-            view.notice.text = p.displayName + " 강화 항목을 선택하세요.";
+            view.ShowWeapon(p);
             for (int i = 0; i < view.rows.Length; i++)
                 if (view.rows[i]) view.rows[i].Render(p.rules[i], 0, true);
-            foreach (var t in view.GetComponentsInChildren<UnityEngine.UI.Text>(true))
-                if (PrefabUtility.IsPartOfPrefabInstance(t))
-                    PrefabUtility.RecordPrefabInstancePropertyModifications(t);
+            foreach (var part in view.GetComponentsInChildren<Component>(true))
+                if (PrefabUtility.IsPartOfPrefabInstance(part))
+                    PrefabUtility.RecordPrefabInstancePropertyModifications(part);
         }
     }
 }
