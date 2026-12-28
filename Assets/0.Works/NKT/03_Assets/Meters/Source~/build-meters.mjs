@@ -32,6 +32,7 @@ const arts = {
   charge_arrow_1: [140, 50, 2, `<g transform="translate(70 25)">${arrow(48)}</g>`],
   charge_arrow_2: [140, 50, 2, `<g transform="translate(70 25)">${arrow(37)}</g>`],
   charge_arrow_3: [140, 50, 2, `<g transform="translate(70 25)">${arrow(26)}</g>`],
+  magazine_bar: [40, 18, 2, `<path d="M8 3H37L32 15H3Z" fill="${WHITE}" stroke="${WHITE}" stroke-width="3" stroke-linejoin="round"/>`],
   gas_track: [200, 200, 2, center(200, arc(INK, 23) + arc(GRAY, 14))],
   gas_fill: [200, 200, 2, center(200, arc('#ffffff', 14))], // 색은 유니티에서 입힌다
 };

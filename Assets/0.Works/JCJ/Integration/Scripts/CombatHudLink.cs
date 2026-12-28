@@ -86,6 +86,14 @@ namespace JCJ.Integration
             shownAmmo = AmmoOf(weapon);
             shownOffhand = AmmoOf(weapons.StoredWeapon);
             hud.SetAmmo(shownAmmo, weapon is IGaugeWeapon ? 0 : weapon.MagazineSize, shownOffhand);
+            ShowMagazines(weapon);
+        }
+
+        // 빈 탄창은 세지 않는다. 장전 횟수는 장전이 끝날 때 줄어들므로 장전하는 동안에도 수가 맞는다.
+        private void ShowMagazines(Weapon weapon)
+        {
+            if (weapon is IGaugeWeapon) hud.SetMagazines(0, 0);
+            else hud.SetMagazines(weapon.RemainingReloads + (weapon.CurrentAmmo > 0 ? 1 : 0), weapon.ReloadCount + 1);
         }
 
         private static int AmmoOf(Weapon weapon) =>

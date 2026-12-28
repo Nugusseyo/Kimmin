@@ -268,6 +268,33 @@ namespace JCJ.Integration.Tests
         }
 
         [UnityTest]
+        public IEnumerator Magazines_CountDown_UntilWeaponChanges()
+        {
+            var bars = Object.FindAnyObjectByType<CombatHud>().transform.Find("WeaponPanel/Magazines").GetComponentsInChildren<Image>(true);
+            for (var i = 0; i < Weapons.Weapons.Count; i++)
+            {
+                yield return Hold(i);
+                Assert.AreEqual(Weapons.CurrentWeapon.ReloadCount + 1, bars.Count(bar => bar.enabled), $"{i}번 무기의 탄창 수");
+            }
+
+            yield return Hold((int)WeaponType.BeeSniper);
+            var sniper = Weapons.CurrentWeapon;
+            sniper.AddFlat(WeaponStatType.ReloadTime, 0.1f - sniper.ReloadTime);
+            var off = new System.Collections.Generic.List<int>();
+            for (var left = sniper.ReloadCount; left >= 0; left--)
+            {
+                while (Weapons.CurrentWeapon == sniper && sniper.CurrentAmmo > 0) Weapons.Execute();
+                if (left == 0) break;
+                Weapons.Reload();
+                yield return Until(() => sniper.CurrentAmmo > 0, 2f);
+                yield return null;
+                off.Add(bars.Count(bar => bar.enabled && bar.color == bars[sniper.ReloadCount].color));
+            }
+            Assert.AreEqual(Enumerable.Range(1, sniper.ReloadCount), off, "장전할 때마다 하나씩 꺼진다");
+            Assert.AreNotEqual(sniper, Weapons.CurrentWeapon, "마지막 탄창을 비우면 무기가 바뀐다");
+        }
+
+        [UnityTest]
         public IEnumerator Crosshair_FollowsHeldWeapon()
         {
             var crosshair = Object.FindAnyObjectByType<CombatHud>().transform.Find("Aim/Crosshair").GetComponent<Image>();

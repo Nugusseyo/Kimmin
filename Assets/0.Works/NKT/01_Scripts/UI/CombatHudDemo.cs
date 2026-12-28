@@ -28,6 +28,8 @@ namespace Kimmin.UI
 
         private const int Bee = 4, Skunk = 5;
         private const float ChargeSeconds = 1.5f, GasMax = 100f, GasMin = 10f, GasDrain = 25f, GasFill = 12f;
+        private const int Magazines = 3;
+        private int[] magazines;
         private float charge, gas = GasMax;
         private bool holding;
 
@@ -36,6 +38,8 @@ namespace Kimmin.UI
 
         private void Start()
         {
+            magazines = new int[ammo.Length];
+            Array.Fill(magazines, Magazines);
             hud.SetHealth(health, 100f);
             hud.SetBaseHealth(baseHealth, 100f);
             ShowWave();
@@ -105,7 +109,7 @@ namespace Kimmin.UI
             if (held || order[1] == Skunk) ShowAmmo();
         }
 
-        /// <summary>다 쓴 무기는 탄약을 채워 맨 뒤로 보내고 첫 번째 대기 무기를 든다.</summary>
+        /// <summary>탄창을 모두 쓴 무기는 다시 채워 맨 뒤로 보내고 첫 번째 대기 무기를 든다.</summary>
         public void Fire()
         {
             int weapon = order[0];
@@ -117,6 +121,12 @@ namespace Kimmin.UI
                 return;
             }
             ammo[weapon].left = ammo[weapon].max;
+            if (--magazines[weapon] > 0)
+            {
+                ShowAmmo();
+                return;
+            }
+            magazines[weapon] = Magazines;
             order[0] = order[2];
             for (int i = 2; i < order.Length - 1; i++) order[i] = order[i + 1];
             order[^1] = weapon;
@@ -142,6 +152,8 @@ namespace Kimmin.UI
         {
             int main = order[0];
             hud.SetAmmo(Left(main), main == Skunk ? 0 : ammo[main].max, Left(order[1]));
+            if (main == Skunk) hud.SetMagazines(0, 0);
+            else hud.SetMagazines(magazines[main], Magazines);
         }
 
         private int Left(int weapon) => weapon == Skunk ? Mathf.CeilToInt(gas) : ammo[weapon].left;

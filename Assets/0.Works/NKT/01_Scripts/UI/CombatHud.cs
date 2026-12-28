@@ -70,6 +70,14 @@ namespace Kimmin.UI
         [SerializeField] private Image crosshair;
         [SerializeField, Tooltip("조준경과 가스 막대. 비워 두면 표시하지 않는다")] private AimMeters meters;
 
+        [Header("남은 탄창 (탄약 숫자 옆)")]
+        [SerializeField, Tooltip("아래부터 채운다")] private Image[] magazines;
+        [SerializeField, Tooltip("막대 사이의 간격. 많으면 전체 높이에 맞춰 좁힌다")] private float magazineStep = 19f;
+        [SerializeField] private float magazineHeight = 82f;
+        [SerializeField] private Color magazineOn = Color.yellow;
+        [SerializeField] private Color magazineOff = Color.gray;
+        [SerializeField, Tooltip("이 탄창을 다 쓰면 다음 무기로 바뀐다")] private Color magazineLast = Color.red;
+
         [Header("탄약 조각 (조준점 둘레)")]
         [SerializeField] private Image[] pips;
         [SerializeField] private float pipRadius = 104f;
@@ -331,6 +339,22 @@ namespace Kimmin.UI
             WeaponStyle style = weapons[selected];
             for (int i = 0; i < count; i++)
                 pips[i].sprite = i < full ? style.pipFull : style.pipEmpty;
+        }
+
+        /// <summary>남은 탄창을 막대로 보여준다. 다 쓰면 무기가 저절로 바뀐다.</summary>
+        /// <param name="left">남은 탄창. 지금 끼운 것도 센다</param>
+        /// <param name="total">처음에 가진 탄창. 0이면 막대를 숨긴다(게이지 무기)</param>
+        public void SetMagazines(int left, int total)
+        {
+            int count = Mathf.Clamp(total, 0, magazines.Length);
+            float step = count > 1 ? Mathf.Min(magazineStep, magazineHeight / (count - 1)) : 0f;
+            for (int i = 0; i < magazines.Length; i++)
+            {
+                magazines[i].enabled = i < count;
+                if (i >= count) continue;
+                magazines[i].rectTransform.anchoredPosition = new Vector2(0f, (i - (count - 1) * 0.5f) * step);
+                magazines[i].color = i >= left ? magazineOff : left == 1 ? magazineLast : magazineOn;
+            }
         }
 
         /// <summary>발사 순간에 부른다. 조준점이 벌어지고 무기 얼굴이 움찔한다.</summary>
