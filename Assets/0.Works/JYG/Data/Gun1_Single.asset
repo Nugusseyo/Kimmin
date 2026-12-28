@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fac0955c2651fbe4da7eed3525c265f8, type: 3}
+  m_Name: Gun1_Single
+  m_EditorClassIdentifier: Assembly-CSharp::JYG.Weapons.WeaponDataSO
+  <DisplayName>k__BackingField: "\uB2E8\uBC1C\uCD1D"
+  <WeaponPrefab>k__BackingField: {fileID: 3523084012585760809, guid: 106654f2e388d7341b7e93a3b8cb4003, type: 3}
+  <ProjectilePrefab>k__BackingField: {fileID: 3712709040634936024, guid: 5c24e28e086d61d4f92da28648801ffc, type: 3}
+  <Damage>k__BackingField: 10
+  <ProjectileCount>k__BackingField: 1
+  <MagazineSize>k__BackingField: 10
+  <ReloadCount>k__BackingField: 2
+  <ReloadTime>k__BackingField: 1
+  <ProjectileSpeed>k__BackingField: 20
+  <SpreadAngle>k__BackingField: 1
+  <GaugePerHit>k__BackingField: 5
