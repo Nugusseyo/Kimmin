@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 namespace JYG.Weapons
 {
@@ -45,8 +46,18 @@ namespace JYG.Weapons
             UpdateAim();
 
             if (_controls.Player.Swap.WasPressedThisFrame()) _controller.SwapStored();
-            if (_controls.Player.Attack.WasPressedThisFrame()) _controller.Execute();
+            if (IsAttacking()) _controller.Execute();
             if (_controls.Player.Skill.WasPressedThisFrame()) _laserSkill.Execute();
+        }
+
+        // 연발 무기는 누르고 있는 동안, 나머지는 누른 순간에만 쏜다.
+        private bool IsAttacking()
+        {
+            InputAction attack = _controls.Player.Attack;
+            if (attack.WasPressedThisFrame()) return true;
+
+            Weapon weapon = _controller.CurrentWeapon;
+            return weapon != null && weapon.Data.IsAutomatic && attack.IsPressed();
         }
 
         /// <summary>이동량을 누적해 화면 안의 조준 좌표를 만든다.</summary>

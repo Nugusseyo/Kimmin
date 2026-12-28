@@ -1,5 +1,36 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
+--- !u!1 &355366055182196973
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2116305956776897505}
+  m_Layer: 0
+  m_Name: RightGrip
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2116305956776897505
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 355366055182196973}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0.50000006, y: -0.5, z: -0.5, w: 0.49999997}
+  m_LocalPosition: {x: -0.009012948, y: -0.0065100878, z: -0.0000000018626451}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 8236287070049819870}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &6621498884918412471
 GameObject:
   m_ObjectHideFlags: 0
@@ -10,6 +41,7 @@ GameObject:
   m_Component:
   - component: {fileID: 7728254309869571166}
   - component: {fileID: 3523084012585760809}
+  - component: {fileID: 9089140664621922208}
   m_Layer: 0
   m_Name: DogLauncher
   m_TagString: Untagged
@@ -46,10 +78,56 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b300c65fabf381c439cde14e701b09f9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::JYG.Weapons.Launcher
+  rightGrip: {fileID: 2116305956776897505}
+  leftGrip: {fileID: 4498959421950951950}
   firePoint: {fileID: 3243662682028261812}
+  launchDelay: 0.17
+--- !u!114 &9089140664621922208
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6621498884918412471}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f677b5609960ca04297d8af8dbdec3ca, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::JYG.Weapons.WeaponAnimator
   animator: {fileID: 879407001596376444}
   reloadClip: {fileID: 4719939627493765462, guid: 661217b5ad60580419eae30a78accc5e, type: 3}
-  launchDelay: 0.17
+  fireClip: {fileID: -8698811977567849088, guid: 661217b5ad60580419eae30a78accc5e, type: 3}
+--- !u!1 &7293790732132884164
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 4498959421950951950}
+  m_Layer: 0
+  m_Name: LeftGrip
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &4498959421950951950
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7293790732132884164}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0.50000006, y: -0.5, z: -0.5, w: 0.49999997}
+  m_LocalPosition: {x: -0.010346278, y: 0.021756576, z: 0.0000000018626451}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 8236287070049819870}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &8645334840075095055
 GameObject:
   m_ObjectHideFlags: 0
@@ -159,7 +237,13 @@ PrefabInstance:
       objectReference: {fileID: 2100000, guid: 1d6c224d9b4b15749bb1d226d4eda91d, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
-    m_AddedGameObjects: []
+    m_AddedGameObjects:
+    - targetCorrespondingSourceObject: {fileID: -2639638324218457063, guid: 661217b5ad60580419eae30a78accc5e, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2116305956776897505}
+    - targetCorrespondingSourceObject: {fileID: -2639638324218457063, guid: 661217b5ad60580419eae30a78accc5e, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 4498959421950951950}
     m_AddedComponents:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 661217b5ad60580419eae30a78accc5e, type: 3}
       insertIndex: -1
@@ -195,5 +279,10 @@ Animator:
 --- !u!4 &3357869905339264812 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 661217b5ad60580419eae30a78accc5e, type: 3}
+  m_PrefabInstance: {fileID: 2959768333421234375}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &8236287070049819870 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: -2639638324218457063, guid: 661217b5ad60580419eae30a78accc5e, type: 3}
   m_PrefabInstance: {fileID: 2959768333421234375}
   m_PrefabAsset: {fileID: 0}

@@ -21,6 +21,8 @@ namespace JYG.Weapons
         public event Action Changed;
         /// <summary>보유한 무기의 공격이 적중할 때마다 발생한다.</summary>
         public event Action<Weapon> WeaponHit;
+        /// <summary>보유한 무기에서 투사체가 나갈 때마다 발생한다.</summary>
+        public event Action<Weapon> WeaponFired;
 
         public IReadOnlyList<Weapon> Weapons => _weapons;
         public IReadOnlyCollection<Weapon> WaitingWeapons => _waitingWeapons;
@@ -37,6 +39,7 @@ namespace JYG.Weapons
                 weapon.gameObject.SetActive(false);
                 weapon.Changed += () => Changed?.Invoke();
                 weapon.Hit += hitWeapon => WeaponHit?.Invoke(hitWeapon);
+                weapon.Fired += firedWeapon => WeaponFired?.Invoke(firedWeapon);
                 _weapons.Add(weapon);
             }
 

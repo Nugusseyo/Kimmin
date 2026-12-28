@@ -8,19 +8,31 @@ namespace JYG.Weapons
 {
     public abstract class Weapon : MonoBehaviour, IWeapon
     {
+        [Header("손잡이")]
+        [Tooltip("캐릭터의 오른손과 왼손이 잡을 위치")]
+        [SerializeField] private Transform rightGrip;
+        [SerializeField] private Transform leftGrip;
+
         private readonly Dictionary<WeaponStatType, WeaponStat> _stats = new();
         private CancellationTokenSource _reloadCts;
+        private float _nextFireTime;
 
         /// <summary>탄약, 장전 상태, 스탯 등 표시할 값이 바뀌면 발생한다.</summary>
         public event Action Changed;
         /// <summary>공격이 살아 있는 대상에 적중할 때마다 발생한다.</summary>
         public event Action<Weapon> Hit;
+        /// <summary>투사체가 실제로 나가는 순간마다 발생한다.</summary>
+        public event Action<Weapon> Fired;
 
+        public Transform RightGrip => rightGrip;
+        public Transform LeftGrip => leftGrip;
         public WeaponDataSO Data { get; private set; }
         public int CurrentAmmo { get; private set; }
         public int RemainingReloads { get; private set; }
         public bool IsReloading { get; private set; }
-        public bool CanExecute => !IsReloading && CurrentAmmo > 0;
+        public bool CanExecute => !IsReloading && CurrentAmmo > 0 && !IsCoolingDown;
+        /// <summary>방금 쏴서 다음 발을 기다리는 상태.</summary>
+        public bool IsCoolingDown => Time.time < _nextFireTime;
         /// <summary>총알과 장전 횟수를 모두 쓴 상태.</summary>
         public bool IsDepleted => CurrentAmmo <= 0 && RemainingReloads <= 0;
 
@@ -32,6 +44,8 @@ namespace JYG.Weapons
         public float ProjectileSpeed => GetStat(WeaponStatType.ProjectileSpeed);
         public float SpreadAngle => Mathf.Min(GetStat(WeaponStatType.SpreadAngle), WeaponDataSO.MaxSpreadAngle);
         public float GaugePerHit => GetStat(WeaponStatType.GaugePerHit);
+        /// <summary>1초에 쏠 수 있는 최대 횟수. 0이면 제한이 없다.</summary>
+        public float FireRate => GetStat(WeaponStatType.FireRate);
 
         /// <summary>SO의 기본값을 복사해 온다. 이후의 스탯 변동은 SO에 영향을 주지 않는다.</summary>
         public virtual void Init(WeaponDataSO data)
@@ -46,6 +60,7 @@ namespace JYG.Weapons
             _stats[WeaponStatType.ProjectileSpeed] = new WeaponStat(data.ProjectileSpeed);
             _stats[WeaponStatType.SpreadAngle] = new WeaponStat(data.SpreadAngle);
             _stats[WeaponStatType.GaugePerHit] = new WeaponStat(data.GaugePerHit);
+            _stats[WeaponStatType.FireRate] = new WeaponStat(data.FireRate);
 
             Refill();
         }
@@ -61,6 +76,8 @@ namespace JYG.Weapons
         /// <summary>탄약을 1발 쓰고, 탄창이 비어 있으면 장전한다. 실제 공격은 자식이 override해서 구현한다.</summary>
         public virtual void Execute()
         {
+            if (IsCoolingDown) return;
+
             if (!CanExecute)
             {
                 Reload();
@@ -68,6 +85,7 @@ namespace JYG.Weapons
             }
 
             CurrentAmmo--;
+            StartCooldown();
             Changed?.Invoke();
         }
 
@@ -107,7 +125,18 @@ namespace JYG.Weapons
             Changed?.Invoke();
         }
 
+        private void StartCooldown()
+        {
+            if (FireRate <= 0f) return;
+
+            // 프레임 간격만큼 늦게 쏜 시간을 다음 발에서 빼 줘야 프레임과 상관없이 연사 속도가 일정하다.
+            float lateness = Time.time - _nextFireTime;
+            float startTime = lateness < Time.deltaTime ? _nextFireTime : Time.time;
+            _nextFireTime = startTime + 1f / FireRate;
+        }
+
         protected void RaiseHit() => Hit?.Invoke(this);
+        protected void RaiseFired() => Fired?.Invoke(this);
 
         // UniTask는 비활성화돼도 멈추지 않는다. 보관한 무기는 그대로 계속 장전하고, 파괴될 때만 취소한다.
         protected virtual void OnDestroy()

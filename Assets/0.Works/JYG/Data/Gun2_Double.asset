@@ -23,3 +23,4 @@ MonoBehaviour:
   <ProjectileSpeed>k__BackingField: 20
   <SpreadAngle>k__BackingField: 2
   <GaugePerHit>k__BackingField: 2.5
+  <Recoil>k__BackingField: 0.8

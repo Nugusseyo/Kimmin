@@ -208,6 +208,7 @@ MonoBehaviour:
   weaponHolder: {fileID: 8208004065672901973}
   weaponDatas:
   - {fileID: 11400000, guid: 627806612b4775642bad58fe363ce071, type: 2}
+  - {fileID: 11400000, guid: 7fcf65926d014164aa16615784a73278, type: 2}
   - {fileID: 11400000, guid: bd3c568ff661668488a53d29fc1028bc, type: 2}
   - {fileID: 11400000, guid: e69f11f64b68de144a2c2daa8395f475, type: 2}
 --- !u!114 &2529098454196580222
@@ -241,6 +242,8 @@ MonoBehaviour:
   aimLayers:
     serializedVersion: 2
     m_Bits: 51
+  autoAim: 1
+  autoAimRadius: 2.5
 --- !u!114 &6572493674630528939
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -370,7 +373,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalScale: {x: 0.55, y: 0.55, z: 0.55}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 2016205858224751701}
