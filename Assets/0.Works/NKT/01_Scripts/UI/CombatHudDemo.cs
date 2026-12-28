@@ -8,7 +8,8 @@ namespace Kimmin.UI
 {
     /// <summary>
     /// 전투 로직이 붙기 전까지 HUD를 눌러 보는 용도. 실제 게임 연결 후 이 컴포넌트는 지운다.
-    /// 발사와 무기 교체는 세팅의 키 설정을 따른다. H 플레이어 피격, B 바리케이드 피격, F 사료 획득
+    /// 발사와 무기 교체는 세팅의 키 설정을 따른다. H 플레이어 피격, B 바리케이드 피격, G 골드 획득.
+    /// 플레이어나 바리케이드 체력이 0이 되면 게임 오버 화면이 뜬다
     /// </summary>
     public class CombatHudDemo : MonoBehaviour
     {
@@ -20,18 +21,19 @@ namespace Kimmin.UI
         }
 
         [SerializeField] private CombatHud hud;
+        [SerializeField] private GameOverScreen gameOver;
         [SerializeField, Tooltip("무기 번호 순서")] private Ammo[] ammo;
         [SerializeField, Tooltip("든 무기, 바꿔 들 무기, 대기 순서")] private int[] order = { 0, 1, 2, 3, 4 };
 
-        private float health = 84f, baseHealth = 74f, timeLeft = 42f;
-        private int feed = 1240, wave = 7;
+        private float health = 84f, baseHealth = 74f, timeLeft = 42f, playTime;
+        private int gold = 1240, wave = 7, kills = 214;
 
         private void Start()
         {
             hud.SetHealth(health, 100f);
             hud.SetBaseHealth(baseHealth, 100f);
             ShowWave();
-            hud.SetFeed(feed);
+            hud.SetGold(gold);
             ShowWeapons();
         }
 
@@ -39,6 +41,7 @@ namespace Kimmin.UI
         {
             if (Time.timeScale == 0f) return; // 세팅 화면이 열려 있다
 
+            playTime += Time.deltaTime;
             timeLeft -= Time.deltaTime;
             if (timeLeft <= 0f)
             {
@@ -55,10 +58,11 @@ namespace Kimmin.UI
             Keyboard keys = Keyboard.current;
             if (keys != null)
             {
-                if (keys.hKey.wasPressedThisFrame) hud.SetHealth(health = health > 0f ? health - 12f : 100f, 100f);
-                if (keys.bKey.wasPressedThisFrame) hud.SetBaseHealth(baseHealth = baseHealth > 0f ? baseHealth - 6f : 100f, 100f);
-                if (keys.fKey.wasPressedThisFrame) hud.SetFeed(feed += 50);
+                if (keys.hKey.wasPressedThisFrame) hud.SetHealth(health -= 12f, 100f);
+                if (keys.bKey.wasPressedThisFrame) hud.SetBaseHealth(baseHealth -= 6f, 100f);
+                if (keys.gKey.wasPressedThisFrame) hud.SetGold(gold += 50);
             }
+            if (health <= 0f || baseHealth <= 0f) gameOver.Show(new RunResult(wave, playTime, kills, gold));
         }
 
         public void Swap()
@@ -72,6 +76,7 @@ namespace Kimmin.UI
         {
             int weapon = order[0];
             hud.PlayFire();
+            kills++;
             if (--ammo[weapon].left > 0)
             {
                 ShowAmmo();

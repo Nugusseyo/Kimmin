@@ -56,7 +56,7 @@ add('box_empty', 68, 60, `<path d="M8 9L59 6L60 50L8 52Z" fill="none" stroke="#6
 const paw = f => `<path d="M24 25Q37 26 37 36Q34 46 24 42Q14 46 11 36Q11 26 24 25Z" ${f}/><ellipse cx="10" cy="21" rx="5" ry="7" ${f}/><ellipse cx="19" cy="11" rx="5" ry="7" ${f}/><ellipse cx="31" cy="11" rx="5" ry="7" ${f}/><ellipse cx="39" cy="22" rx="5" ry="7" ${f}/>`;
 add('paw_on', 50, 52, `<g transform="translate(1 2)">${paw(`fill="${INK}" ${line(9)}`)}${paw(`fill="${WHITE}"`)}</g>`);
 add('paw_off', 50, 52, `<g transform="translate(1 2)" opacity=".5">${paw(`fill="${INK}"`)}</g>`);
-add('icon_feed', 90, 96, body('M16 10L26 15L34 7L43 15L52 8L60 15L68 7L74 12L70 26L78 87Q44 94 9 86L19 25Z', YELLOW) + ink('M20 25L70 27', 5) + `<path d="M29 53Q22 42 34 44Q40 46 38 55L53 53Q50 45 57 43Q67 42 61 53Q72 58 61 65Q54 68 53 61L38 62Q37 70 29 66Q18 60 29 53Z" fill="${INK}"/>`);
+add('icon_gold', 90, 96, slabby('M46 9A37 37 0 1 1 45.9 9Z', 'yellow', 7, -3, 6, 'gold') + `<circle cx="46" cy="46" r="28" fill="none" stroke="${INK}" stroke-width="3" opacity=".35"/><g transform="translate(46 47) scale(1.05)" fill="${INK}"><path d="M0 2Q17 3 17 16Q13 28 0 23Q-13 28 -17 16Q-17 3 0 2Z"/><ellipse cx="-19" cy="-3" rx="6" ry="9"/><ellipse cx="-7" cy="-15" rx="6" ry="9"/><ellipse cx="7" cy="-15" rx="6" ry="9"/><ellipse cx="19" cy="-3" rx="6" ry="9"/></g>`);
 
 // 탄약 조각(48x48, 위쪽이 바깥). 무기마다 실루엣이 다르다
 const pips = {

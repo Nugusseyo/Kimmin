@@ -536,8 +536,8 @@ MonoBehaviour:
   timeNormal: {r: 0.972549, g: 0.96862745, b: 0.95686275, a: 1}
   timeUrgent: {r: 0.9411765, g: 0.14901961, b: 0.23529412, a: 1}
   urgentSeconds: 10
-  feedIcon: {fileID: 7324704659867506606}
-  feedText: {fileID: 3788810382354010263}
+  goldIcon: {fileID: 7324704659867506606}
+  goldText: {fileID: 3788810382354010263}
   weapons:
   - displayName: "\uAC15\uC544\uC9C0 \uB300\uD3EC"
     pipFull: {fileID: 21300000, guid: 33913d84a4c68ee498368837061e1a36, type: 3}
@@ -1301,7 +1301,7 @@ GameObject:
   - component: {fileID: 2881268630347967018}
   - component: {fileID: 4128918324623367400}
   m_Layer: 5
-  m_Name: FeedPanel
+  m_Name: GoldPanel
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

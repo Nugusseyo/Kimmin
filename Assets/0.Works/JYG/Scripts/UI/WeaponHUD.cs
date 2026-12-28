@@ -57,7 +57,8 @@ namespace JYG.Weapons
         private void AppendWeapon(string label, Weapon weapon)
         {
             if (_builder.Length > 0) _builder.Append('\n');
-            _builder.Append($"{label}  {weapon.Data.DisplayName}  {weapon.CurrentAmmo} / {weapon.MagazineSize}  (장전 {weapon.RemainingReloads}회)");
+            string reloadState = weapon.IsReloading ? "장전 중..." : $"장전 {weapon.RemainingReloads}회";
+            _builder.Append($"{label}  {weapon.Data.DisplayName}  {weapon.CurrentAmmo} / {weapon.MagazineSize}  ({reloadState})");
         }
     }
 }

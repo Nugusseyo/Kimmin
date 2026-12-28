@@ -19,6 +19,8 @@ namespace JYG.Weapons
 
         /// <summary>현재 무기나 보유 무기의 상태가 바뀌면 발생한다.</summary>
         public event Action Changed;
+        /// <summary>보유한 무기의 공격이 적중할 때마다 발생한다.</summary>
+        public event Action<Weapon> WeaponHit;
 
         public IReadOnlyList<Weapon> Weapons => _weapons;
         public IReadOnlyCollection<Weapon> WaitingWeapons => _waitingWeapons;
@@ -34,6 +36,7 @@ namespace JYG.Weapons
                 weapon.Init(data);
                 weapon.gameObject.SetActive(false);
                 weapon.Changed += () => Changed?.Invoke();
+                weapon.Hit += hitWeapon => WeaponHit?.Invoke(hitWeapon);
                 _weapons.Add(weapon);
             }
 
@@ -44,7 +47,7 @@ namespace JYG.Weapons
             if (_weapons.Count > 0) Equip(_weapons[0]);
         }
 
-        /// <summary>들고 있는 무기를 총알과 장전 횟수 그대로 보관하고, 보관해 둔 무기를 꺼낸다.</summary>
+        /// <summary>들고 있는 무기를 보관하고, 보관해 둔 무기를 꺼낸다. 총알을 쓴 무기는 보관된 동안 스스로 장전한다.</summary>
         public void SwapStored()
         {
             if (StoredWeapon == null) return;
@@ -52,6 +55,10 @@ namespace JYG.Weapons
             Weapon next = StoredWeapon;
             StoredWeapon = CurrentWeapon;
             Equip(next);
+
+            // 총알이 남은 채로 꺼냈으면 장전을 기다리지 않고 바로 쏠 수 있어야 한다.
+            if (next.CurrentAmmo > 0) next.CancelReload();
+            StoredWeapon.Reload();
         }
 
         public void Execute()

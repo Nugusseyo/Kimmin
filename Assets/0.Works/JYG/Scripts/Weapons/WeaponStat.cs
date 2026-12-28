@@ -8,7 +8,8 @@ namespace JYG.Weapons
         ReloadTime,
         ProjectileSpeed,
         SpreadAngle,
-        ReloadCount
+        ReloadCount,
+        GaugePerHit
     }
 
     /// <summary>최종 값 = (기본값 + 고정 증가량) * 배율</summary>
