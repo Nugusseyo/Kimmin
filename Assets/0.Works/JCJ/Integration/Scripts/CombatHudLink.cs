@@ -35,6 +35,7 @@ namespace JCJ.Integration
             director.WaveChanged += hud.SetWave;
             player.Changed += ShowPlayer;
             barricade.Damaged += ShowBarricade;
+            barricade.Repaired += ShowBarricade;
             weapons.Changed += MarkWeapons;
             controls.Fired += OnFired;
             controls.DryFired += OnDryFired;
@@ -46,6 +47,7 @@ namespace JCJ.Integration
             director.WaveChanged -= hud.SetWave;
             player.Changed -= ShowPlayer;
             barricade.Damaged -= ShowBarricade;
+            barricade.Repaired -= ShowBarricade;
             weapons.Changed -= MarkWeapons;
             controls.Fired -= OnFired;
             controls.DryFired -= OnDryFired;
