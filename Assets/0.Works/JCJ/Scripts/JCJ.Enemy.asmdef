@@ -1,0 +1,6 @@
+{
+    "name": "JCJ.Enemy",
+    "rootNamespace": "JCJ",
+    "references": ["UniTask", "Unity.InputSystem", "UnityEngine.UI"],
+    "autoReferenced": true
+}
