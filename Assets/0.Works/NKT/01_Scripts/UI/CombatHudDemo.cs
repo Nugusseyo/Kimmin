@@ -1,6 +1,7 @@
 using System;
 using Kimmin.Settings;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 
 namespace Kimmin.UI
@@ -48,7 +49,8 @@ namespace Kimmin.UI
             hud.SetTimeLeft(timeLeft);
 
             if (GameKeys.Swap.WasPressed) Swap();
-            if (GameKeys.Fire.WasPressed) Fire();
+            // 톱니 같은 버튼을 누를 때는 쏘지 않는다
+            if (GameKeys.Fire.WasPressed && !EventSystem.current.IsPointerOverGameObject()) Fire();
 
             Keyboard keys = Keyboard.current;
             if (keys != null)

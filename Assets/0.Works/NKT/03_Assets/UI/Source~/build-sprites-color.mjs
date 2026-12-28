@@ -101,6 +101,12 @@ add('set_key', 100, 58, slabby(shape([[12, 6], [95, 6], [92, 45], [9, 45]]), WHI
 for (const [n, a, b] of [['pink', '#f0148c', '#ff7a1e'], ['cyan', '#35dcf0', '#1a7fe0'], ['yellow', '#ffc928', '#ff8f12'], ['off', '#3a3942', '#3a3942']]) add('block_' + n, 40, 84, `<linearGradient id="b${n}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient><path d="${shape([[8, 3], [38, 3], [32, 81], [2, 81]], .3)}" fill="url(#b${n})"/>`);
 add('set_arrow', 40, 52, '<path d="M6 5L36 26L7 47Z" fill="#fff"/>');
 add('claw_mark', 116, 150, `<g fill="#fff">${claw(24, 18, .95, 6)}</g>`);
+// 오른쪽 위 세팅 버튼. 가운데 구멍은 반대로 돌려 뚫는다
+const gear = Array.from({ length: 8 }, (_, i) => [[-15, 28], [-9, 39], [9, 39], [15, 28]].map(([deg, rad]) => {
+  const a = (i * 45 + deg) * Math.PI / 180;
+  return `${(48 + Math.sin(a) * rad).toFixed(1)} ${(45 - Math.cos(a) * rad).toFixed(1)}`;
+}).join('L')).join('L');
+add('icon_gear', 96, 96, slabby(`M${gear}ZM48 33A12 12 0 1 0 48 57A12 12 0 1 0 48 33Z`, WHITE, 7, -3, 6));
 // 한 장에 배치
 const W = 1400, GAP = 10;
 let x = GAP, y = GAP, row = 0;
