@@ -21,7 +21,6 @@ namespace JCJ.Integration
         private WeaponAim aim;
         private LaserSkill laser;
         private PlayerHealth health;
-        private Vector2 aimPosition;
         // 무기마다 따로 센다. 느린 무기를 쏘고 바꿔 들어도 새 무기는 바로 나간다.
         private readonly Dictionary<Weapon, float> nextShotTimes = new Dictionary<Weapon, float>();
 
@@ -36,7 +35,6 @@ namespace JCJ.Integration
             aim = GetComponent<WeaponAim>();
             laser = GetComponent<LaserSkill>();
             health = GetComponent<PlayerHealth>();
-            aimPosition = new Vector2(Screen.width, Screen.height) * 0.5f;
         }
 
         private void OnEnable() => GamePause.Set(false);
@@ -51,6 +49,8 @@ namespace JCJ.Integration
         {
             if (GamePause.IsPaused || !health.IsAlive) return;
 
+            Cursor.lockState = CursorLockMode.None;
+            Cursor.visible = false;
             // 발사 전에 조준을 먼저 갱신해야 현재 방향으로 나간다.
             Aim();
             if (GameKeys.Swap.WasPressed) weapons.SwapStored();
@@ -63,15 +63,10 @@ namespace JCJ.Integration
         private void Aim()
         {
             var mouse = Mouse.current;
-            if (mouse != null)
-            {
-                var move = mouse.delta.ReadValue() * GameSettings.MouseSensitivityScale;
-                if (GameSettings.InvertY.IsOn) move.y = -move.y;
-                aimPosition += move;
-            }
-            aimPosition.x = Mathf.Clamp(aimPosition.x, 0f, Screen.width);
-            aimPosition.y = Mathf.Clamp(aimPosition.y, 0f, Screen.height);
-            aim.Aim(aimPosition);
+            var point = mouse != null ? mouse.position.ReadValue() : aim.ScreenPosition;
+            point.x = Mathf.Clamp(point.x, 0f, Screen.width);
+            point.y = Mathf.Clamp(point.y, 0f, Screen.height);
+            aim.Aim(point);
         }
 
         private void TryFire()
