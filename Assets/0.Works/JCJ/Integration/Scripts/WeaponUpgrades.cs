@@ -34,6 +34,9 @@ namespace JCJ.Integration
 
         private void Start()
         {
+            var effects = new RunEffects(weapons);
+            shop.Run.CanUse = effects.CanUse;
+            shop.Run.Applied += effects.Apply;
             traits = new ShotTraits[weapons.Weapons.Count];
             for (var i = 0; i < traits.Length; i++)
             {
@@ -48,7 +51,13 @@ namespace JCJ.Integration
         {
             var number = (int)type;
             if (number >= traits.Length) return;
-            Apply(weapons.Weapons[number], stat, value);
+            // Add the weapon-only delta so run-wide multipliers remain intact.
+            if (stat == UpgradeStat.Damage || stat == UpgradeStat.PeckDamage)
+            {
+                var rule = System.Array.Find(shop.Profile(type).rules, r => r.stat == stat);
+                weapons.Weapons[number].AddFlat(WeaponStatType.Damage, rule.increment);
+            }
+            else Apply(weapons.Weapons[number], stat, value);
             traits[number] = ReadTraits(number);
         }
 

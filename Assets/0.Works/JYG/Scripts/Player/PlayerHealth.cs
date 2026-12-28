@@ -12,6 +12,23 @@ namespace JYG.Weapons
 
         public event Action Changed;
         public event Action Died;
+        public event Action Damaged;
+        public float DefensePercent { get; private set; }
+        public void AddDefense(float percent) => DefensePercent = Mathf.Clamp(DefensePercent + percent,0,80);
+
+        public void IncreaseMax(float amount)
+        {
+            if (!IsAlive || amount <= 0) return;
+            maxHealth += amount;
+            Heal(amount);
+        }
+
+        public void Heal(float amount)
+        {
+            if (!IsAlive || amount <= 0) return;
+            Current = Mathf.Min(maxHealth, Current + amount);
+            Changed?.Invoke();
+        }
 
         public float Max => maxHealth;
         public float Current { get; private set; }
@@ -27,7 +44,8 @@ namespace JYG.Weapons
         {
             if (!IsAlive || info.Amount <= 0f) return;
 
-            Current = Mathf.Max(0f, Current - info.Amount);
+            Current = Mathf.Max(0f, Current - info.Amount * (1f - DefensePercent / 100f));
+            Damaged?.Invoke();
             Changed?.Invoke();
 
             if (!IsAlive) Died?.Invoke();

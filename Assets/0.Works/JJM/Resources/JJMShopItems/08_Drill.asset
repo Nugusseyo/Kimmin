@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a5dbe1ec1f2c2cc43bc2f65b10f9875e, type: 3}
+  m_Name: 08_Drill
+  m_EditorClassIdentifier: Assembly-CSharp::JJM.Shop.ShopItem
+  title: "\uB4DC\uB9B4"
+  description: "\uC9C1\uC9C4\uD558\uBA70 \uC801\uC744 \uBC18\uBCF5 \uD0C0\uACA9\uD569\uB2C8\uB2E4. \uCD1D {count}\uD68C \uC801\uC911\uD558\uBA74 \uBD80\uC11C\uC9D1\uB2C8\uB2E4."
+  price: 150
+  effect: 17
+  amount: 15
+  icon: {fileID: 21300000, guid: e95bf373957df7e488bd850b9b2289e6, type: 3}
+  available: 1
+  subtitle: "\uC9C1\uC9C4 \uB2E4\uB2E8 \uD0C0\uACA9"
+  duration: 0
+  count: 12
+  radius: 0
+  secondary: 0

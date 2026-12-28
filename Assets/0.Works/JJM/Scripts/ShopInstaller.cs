@@ -10,6 +10,15 @@ namespace JJM.Shop
         public ShopView view;
         public WeaponProfile[] profiles = WeaponCatalog.Defaults();
         readonly Dictionary<WeaponType, UpgradeShop> shops = new();
+        [SerializeField, Min(1)] int baseRerollPrice = 25;
+        public UpgradeRule[] commonRules = {
+            new UpgradeRule("전체 공격력","%",0,10,150),
+            new UpgradeRule("최대 체력"," HP",0,20,100),
+            new UpgradeRule("스킬 충전량","%",0,15,100),
+            new UpgradeRule("피해 감소","%",0,5,150)
+        };
+        public RunShop Run { get; private set; }
+        public event Action BalanceChanged;
         GoldWallet wallet;
         public UpgradeShop Shop => shops[view.Weapon];
         public event Action<WeaponType, UpgradeStat, float> Upgraded;
@@ -17,6 +26,9 @@ namespace JJM.Shop
         void Awake()
         {
             wallet = new GoldWallet(startingGold);
+            Run = new RunShop(wallet, Resources.LoadAll<ShopItem>("JJMShopItems"), baseRerollPrice, commonRules);
+            Run.Spent += () => BalanceChanged?.Invoke();
+            Run.CanUse = effect => effect != RunEffect.Heal && effect != RunEffect.Energy;
             foreach (var profile in profiles)
             {
                 if (profile.rules.Length != view.rows.Length || shops.ContainsKey(profile.weapon))
@@ -41,7 +53,7 @@ namespace JJM.Shop
         void Display(WeaponType weapon)
         {
             var profile = Profile(weapon);
-            view.Bind(shops[weapon], profile);
+            view.Bind(shops[weapon], profile, Run);
         }
 
         void Notify(UpgradeStat stat, float value) => Upgraded?.Invoke(view.Weapon, stat, value);
