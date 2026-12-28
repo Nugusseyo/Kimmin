@@ -28,6 +28,7 @@ namespace JCJ.Integration
 
         private readonly List<int> order = new List<int>();
         private bool weaponsChanged = true;
+        private int shownAmmo = -1, shownOffhand = -1;
 
         private void OnEnable()
         {
@@ -65,7 +66,29 @@ namespace JCJ.Integration
             enemyHud.AimScreenPoint = aim.ScreenPosition;
             TurnCrosshair();
             if (weaponsChanged) ShowWeapons();
+            ShowMeters();
         }
+
+        // 차징과 게이지는 계속 변하므로 매 프레임 본다. 보관한 무기의 게이지도 차오를 수 있다.
+        private void ShowMeters()
+        {
+            var weapon = weapons.CurrentWeapon;
+            hud.SetCharge(weapon is IChargeWeapon charge ? charge.ChargeRatio : 0f);
+            if (weapon is IGaugeWeapon gauge) hud.SetGauge(gauge.Gauge, gauge.GaugeMax, gauge.GaugeMin);
+            else hud.HideGauge();
+            if (AmmoOf(weapon) != shownAmmo || AmmoOf(weapons.StoredWeapon) != shownOffhand) ShowAmmo();
+        }
+
+        private void ShowAmmo()
+        {
+            var weapon = weapons.CurrentWeapon;
+            shownAmmo = AmmoOf(weapon);
+            shownOffhand = AmmoOf(weapons.StoredWeapon);
+            hud.SetAmmo(shownAmmo, weapon is IGaugeWeapon ? 0 : weapon.MagazineSize, shownOffhand);
+        }
+
+        private static int AmmoOf(Weapon weapon) =>
+            weapon is IGaugeWeapon gauge ? Mathf.CeilToInt(gauge.Gauge) : weapon.CurrentAmmo;
 
         // 장전하는 동안 조준점이 한 바퀴 돈다. HUD에는 장전 중이라는 표시가 따로 없다.
         private void TurnCrosshair()
@@ -86,8 +109,7 @@ namespace JCJ.Integration
             order.Add(upgrades.NumberOf(weapons.StoredWeapon));
             foreach (var waiting in weapons.WaitingWeapons) order.Add(upgrades.NumberOf(waiting));
             hud.SetWeapons(order);
-            hud.SetAmmo(weapons.CurrentWeapon.CurrentAmmo, weapons.CurrentWeapon.MagazineSize,
-                weapons.StoredWeapon.CurrentAmmo);
+            ShowAmmo();
         }
 
         private void ShowPlayer() => hud.SetHealth(player.Current, player.Max);
