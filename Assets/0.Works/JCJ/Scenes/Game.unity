@@ -570,6 +570,62 @@ PrefabInstance:
       propertyPath: m_CastShadows
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: -8981401891950639328, guid: f2c7e51f6640e184eb54e918b612da05, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: f012691b738658f459c37e0503e58ea1, type: 2}
+    - target: {fileID: -8981401891950639328, guid: f2c7e51f6640e184eb54e918b612da05, type: 3}
+      propertyPath: 'm_Materials.Array.data[1]'
+      value: 
+      objectReference: {fileID: 2100000, guid: c3e4fe6a76800b74d93dd7cce858707c, type: 2}
+    - target: {fileID: -8981401891950639328, guid: f2c7e51f6640e184eb54e918b612da05, type: 3}
+      propertyPath: 'm_Materials.Array.data[2]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 680d02f7cfa458b4ba261559cce93ac3, type: 2}
+    - target: {fileID: -8981401891950639328, guid: f2c7e51f6640e184eb54e918b612da05, type: 3}
+      propertyPath: 'm_Materials.Array.data[3]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 5a5e03b1845ae144ab55525ebb357e18, type: 2}
+    - target: {fileID: -8981401891950639328, guid: f2c7e51f6640e184eb54e918b612da05, type: 3}
+      propertyPath: 'm_Materials.Array.data[4]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 0453fdb5e6f93d64697f8d4c610813ee, type: 2}
+    - target: {fileID: -8981401891950639328, guid: f2c7e51f6640e184eb54e918b612da05, type: 3}
+      propertyPath: 'm_Materials.Array.data[5]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 64cd7f7b594f2db4db509f699e95619b, type: 2}
+    - target: {fileID: -8981401891950639328, guid: f2c7e51f6640e184eb54e918b612da05, type: 3}
+      propertyPath: 'm_Materials.Array.data[6]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 9b8a06e94c0ef1a4f8bdc0b99eb01de7, type: 2}
+    - target: {fileID: -8981401891950639328, guid: f2c7e51f6640e184eb54e918b612da05, type: 3}
+      propertyPath: 'm_Materials.Array.data[7]'
+      value: 
+      objectReference: {fileID: 2100000, guid: a4f68ce15888ef84cbe8b60a329a0553, type: 2}
+    - target: {fileID: -8981401891950639328, guid: f2c7e51f6640e184eb54e918b612da05, type: 3}
+      propertyPath: 'm_Materials.Array.data[8]'
+      value: 
+      objectReference: {fileID: 2100000, guid: f16c9255249dc1f4797bfa0da8bb209d, type: 2}
+    - target: {fileID: -8981401891950639328, guid: f2c7e51f6640e184eb54e918b612da05, type: 3}
+      propertyPath: 'm_Materials.Array.data[9]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 04dbe63708b6a6041a89200f64e4469f, type: 2}
+    - target: {fileID: -8981401891950639328, guid: f2c7e51f6640e184eb54e918b612da05, type: 3}
+      propertyPath: 'm_Materials.Array.data[10]'
+      value: 
+      objectReference: {fileID: 2100000, guid: d9b90f5e2703cdf43b7460ee71bf49c9, type: 2}
+    - target: {fileID: -8981401891950639328, guid: f2c7e51f6640e184eb54e918b612da05, type: 3}
+      propertyPath: 'm_Materials.Array.data[11]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 74a0eb863ef29ea49bb6d134a7a63e96, type: 2}
+    - target: {fileID: -8981401891950639328, guid: f2c7e51f6640e184eb54e918b612da05, type: 3}
+      propertyPath: 'm_Materials.Array.data[12]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 6c491f989eccda7408a873fb35d35ba9, type: 2}
+    - target: {fileID: -8981401891950639328, guid: f2c7e51f6640e184eb54e918b612da05, type: 3}
+      propertyPath: 'm_Materials.Array.data[13]'
+      value: 
+      objectReference: {fileID: 2100000, guid: a11ede174320e9942846bc17fe2648f1, type: 2}
     - target: {fileID: -8679921383154817045, guid: f2c7e51f6640e184eb54e918b612da05, type: 3}
       propertyPath: m_LocalScale.x
       value: 0.6
@@ -873,6 +929,7 @@ MonoBehaviour:
   weaponController: {fileID: 861628907}
   weaponHolder: {fileID: 297852984}
   recoil: {fileID: 685122223}
+  itemHand: {fileID: 2011313756}
   standOffset: {x: -0.22, y: -0.1}
   bodyYaw: 20
   hips: {fileID: 685122200}
@@ -884,24 +941,28 @@ MonoBehaviour:
     lower: {fileID: 685122205}
     end: {fileID: 685122206}
     gripRatio: 0.3
+    maxWristBend: 60
     bendDirection: {x: 0.7, y: -1, z: -0.2}
   leftArm:
     upper: {fileID: 685122209}
     lower: {fileID: 685122210}
     end: {fileID: 685122211}
     gripRatio: 0.75
+    maxWristBend: 60
     bendDirection: {x: -0.5, y: -1, z: 0}
   rightLeg:
     upper: {fileID: 685122212}
     lower: {fileID: 685122213}
     end: {fileID: 685122214}
     gripRatio: 0
+    maxWristBend: 60
     bendDirection: {x: 0.9253673, y: -0.22158174, z: 0.3075662}
   leftLeg:
     upper: {fileID: 685122216}
     lower: {fileID: 685122217}
     end: {fileID: 685122218}
     gripRatio: 0
+    maxWristBend: 60
     bendDirection: {x: 0.62639165, y: 0.353145, z: 0.694926}
 --- !u!114 &703227309
 MonoBehaviour:
@@ -3967,6 +4028,17 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2011313756 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 7588335914854290225, guid: 94e3b6ae97a5e76459b2478e39ac3549, type: 3}
+  m_PrefabInstance: {fileID: 861628903}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d148655d7424ea441b984902ae1362d2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::JYG.Items.ItemHand
 --- !u!114 &2136714419
 MonoBehaviour:
   m_ObjectHideFlags: 0

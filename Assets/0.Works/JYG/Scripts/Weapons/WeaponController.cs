@@ -48,7 +48,7 @@ namespace JYG.Weapons
                 weapon.Changed += () => Changed?.Invoke();
                 weapon.Hit += hitWeapon => WeaponHit?.Invoke(hitWeapon);
                 weapon.Fired += firedWeapon => WeaponFired?.Invoke(firedWeapon);
-                weapon.Depleted += ReplaceDepletedWeapon;
+                weapon.Depleted += Replace;
                 _weapons.Add(weapon);
             }
 
@@ -93,7 +93,7 @@ namespace JYG.Weapons
             if (CurrentWeapon == null || IsHolstered) return;
 
             CurrentWeapon.Execute();
-            if (CurrentWeapon.IsDepleted) ReplaceDepletedWeapon(CurrentWeapon);
+            if (CurrentWeapon.IsDepleted) ReplaceDepletedWeapon();
         }
 
         /// <summary>공격 버튼을 뗐을 때 부른다. 모아 쏘는 무기는 이때 나간다.</summary>
@@ -102,7 +102,7 @@ namespace JYG.Weapons
             if (CurrentWeapon == null || IsHolstered) return;
 
             CurrentWeapon.Release();
-            if (CurrentWeapon.IsDepleted) ReplaceDepletedWeapon(CurrentWeapon);
+            if (CurrentWeapon.IsDepleted) ReplaceDepletedWeapon();
         }
 
         public void CancelAttack()
@@ -115,8 +115,11 @@ namespace JYG.Weapons
             if (CurrentWeapon != null) CurrentWeapon.Reload();
         }
 
+        // JCJ의 테스트가 이 이름으로 불러 다음 무기로 넘긴다.
+        private void ReplaceDepletedWeapon() => Replace(CurrentWeapon);
+
         // 다 쓴 무기는 가득 채워 대기열 맨 뒤로 보내고, 그 자리를 대기열의 다음 무기로 채운다.
-        private void ReplaceDepletedWeapon(Weapon depleted)
+        private void Replace(Weapon depleted)
         {
             _waitingWeapons.Enqueue(depleted);
             Weapon next = _waitingWeapons.Dequeue();
