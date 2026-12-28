@@ -36,7 +36,7 @@ namespace JYG.Weapons
         /// <summary>총알과 장전 횟수를 모두 쓴 상태.</summary>
         public bool IsDepleted => CurrentAmmo <= 0 && RemainingReloads <= 0;
 
-        public float Damage => GetStat(WeaponStatType.Damage);
+        public virtual float Damage => GetStat(WeaponStatType.Damage);
         public int ProjectileCount => Mathf.Max(1, Mathf.RoundToInt(GetStat(WeaponStatType.ProjectileCount)));
         public int MagazineSize => Mathf.Max(1, Mathf.RoundToInt(GetStat(WeaponStatType.MagazineSize)));
         public int ReloadCount => Mathf.RoundToInt(GetStat(WeaponStatType.ReloadCount));

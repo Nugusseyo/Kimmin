@@ -268,6 +268,71 @@ namespace JCJ.Integration.Tests
         }
 
         [UnityTest]
+        public IEnumerator Crosshair_FollowsHeldWeapon()
+        {
+            var crosshair = Object.FindAnyObjectByType<CombatHud>().transform.Find("Aim/Crosshair").GetComponent<Image>();
+            var seen = new System.Collections.Generic.HashSet<Sprite>();
+            for (var i = 0; i < Weapons.Weapons.Count; i++)
+            {
+                yield return Hold(i);
+                Assert.IsTrue(seen.Add(crosshair.sprite), $"{i}번 무기의 조준선이 앞의 무기와 같다");
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator Sniper_ChargesWhileHeld_AndFiresOnRelease()
+        {
+            yield return Hold((int)WeaponType.BeeSniper);
+            var sniper = (ChargeGun)Weapons.CurrentWeapon;
+            var scope = Object.FindAnyObjectByType<CombatHud>().transform.Find("Aim/Scope").gameObject;
+            var ammo = sniper.CurrentAmmo;
+            RouteInput();
+            mouse = InputSystem.AddDevice<Mouse>();
+            Weapons.GetComponent<PlayerControls>().enabled = true;
+            var press = new MouseState().WithButton(MouseButton.Left);
+
+            InputSystem.QueueStateEvent(mouse, press);
+            yield return Until(() => sniper.ChargeRatio > 0.3f, 4f);
+            yield return null;
+            Assert.IsTrue(scope.activeSelf, "모으는 동안 조준경이 뜬다");
+            Assert.AreEqual(ammo, sniper.CurrentAmmo, "떼기 전에는 쏘지 않는다");
+            InputSystem.QueueStateEvent(mouse, new MouseState());
+            yield return Until(() => sniper.CurrentAmmo < ammo, 1f);
+            Assert.AreEqual(ammo - 1, sniper.CurrentAmmo, "떼면 한 발 나간다");
+            Assert.That(sniper.Damage, Is.InRange(20f, 79f), "덜 모으면 약하다");
+            yield return null;
+            Assert.IsFalse(scope.activeSelf);
+
+            InputSystem.QueueStateEvent(mouse, press);
+            yield return Until(() => sniper.ChargeRatio >= 1f, 5f);
+            InputSystem.QueueStateEvent(mouse, new MouseState());
+            yield return Until(() => sniper.CurrentAmmo < ammo - 1, 1f);
+            Assert.AreEqual(80f, sniper.Damage, 0.01f, "다 모으면 상점에 적힌 피해가 나간다");
+
+            // 모으는 중에 상점을 열면 버린다.
+            InputSystem.QueueStateEvent(mouse, press);
+            yield return Until(() => sniper.ChargeRatio > 0.2f, 4f);
+            Object.FindAnyObjectByType<ShopLink>().Open();
+            yield return null;
+            yield return null;
+            Assert.AreEqual(0f, sniper.ChargeRatio);
+            Assert.AreEqual(ammo - 2, sniper.CurrentAmmo);
+        }
+
+        // 든 무기를 다 쓴 것으로 하고 다음 무기로 넘긴다.
+        private IEnumerator Hold(int number)
+        {
+            var next = typeof(WeaponController).GetMethod("ReplaceDepletedWeapon",
+                System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+            if (Weapons.StoredWeapon == Weapons.Weapons[number]) Weapons.SwapStored();
+            for (var i = 0; i < Weapons.Weapons.Count && Weapons.CurrentWeapon != Weapons.Weapons[number]; i++)
+                next.Invoke(Weapons, null);
+            Assert.AreEqual(Weapons.Weapons[number], Weapons.CurrentWeapon);
+            yield return null;
+            yield return null;
+        }
+
+        [UnityTest]
         public IEnumerator Hud_ShowsCharge_AndGauge()
         {
             // 연결 코드가 매 프레임 지우지 않게 끄고 HUD만 본다.
