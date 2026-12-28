@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: 244cdbe2f1209a54b9a8b61240f8ef3c
+guid: 9e654dc4f7eac7c43b8d900e5ea94b53
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: 4558134728196902633
-    second: charge_fill_0
+      213: -4442257561554254138
+    second: scope_hairs_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -102,13 +102,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: charge_fill_0
+      name: scope_hairs_0
       rect:
         serializedVersion: 2
         x: 0
         y: 0
-        width: 280
-        height: 280
+        width: 480
+        height: 480
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -117,8 +117,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 9ee4c80a26fb14f30800000000000000
-      internalID: 4558134728196902633
+      spriteID: 6c604caa84ee952c0800000000000000
+      internalID: -4442257561554254138
       vertices: []
       indices: 
       edges: []

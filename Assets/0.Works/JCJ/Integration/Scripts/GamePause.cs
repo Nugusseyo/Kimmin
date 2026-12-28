@@ -10,8 +10,8 @@ namespace JCJ.Integration
         internal static void Set(bool paused)
         {
             Time.timeScale = paused ? 0f : 1f;
-            // 조준점은 마우스 이동량으로 움직이므로 전투 중에는 커서를 잠근다.
-            Cursor.lockState = paused ? CursorLockMode.None : CursorLockMode.Locked;
+            // 조준점은 실제 마우스 위치를 따르므로 커서는 잠그지 않고, 전투 중에만 숨긴다.
+            Cursor.lockState = CursorLockMode.None;
             Cursor.visible = paused;
         }
     }

@@ -52,7 +52,7 @@ namespace JYG.Weapons
         /// <summary>이미 쓴 궁극기가 이어지는 중이면 false다.</summary>
         public virtual bool CanUseUltimate => true;
 
-        public float Damage => GetStat(WeaponStatType.Damage);
+        public virtual float Damage => GetStat(WeaponStatType.Damage);
         public int ProjectileCount => Mathf.Max(1, Mathf.RoundToInt(GetStat(WeaponStatType.ProjectileCount)));
         public int MagazineSize => Mathf.Max(1, Mathf.RoundToInt(GetStat(WeaponStatType.MagazineSize)));
         public int ReloadCount => Mathf.RoundToInt(GetStat(WeaponStatType.ReloadCount));

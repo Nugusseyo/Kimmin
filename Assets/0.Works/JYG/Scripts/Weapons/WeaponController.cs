@@ -35,6 +35,12 @@ namespace JYG.Weapons
         {
             foreach (WeaponDataSO data in weaponDatas)
             {
+                if (data == null || data.WeaponPrefab == null)
+                {
+                    Debug.LogError($"{name}: 무기 데이터나 Weapon Prefab이 비어 있다.", this);
+                    continue;
+                }
+
                 Weapon weapon = Instantiate(data.WeaponPrefab, weaponHolder);
                 weapon.name = data.name;
                 weapon.Init(data);

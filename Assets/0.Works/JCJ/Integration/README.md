@@ -20,7 +20,8 @@
 Player의 `WeaponController` 목록, 상점의 `WeaponType`, HUD의 무기, `GameSounds`의 Shots가 모두 이 순서여야 한다.
 
 ## 새로 들어오면 바꿀 곳
-- **벌 스나이퍼 차징, 스컹크 게이지**: 무기 스크립트에 `Kimmin.UI.IChargeWeapon`(모은 정도 0~1)이나 `IGaugeWeapon`(남은 양, 최대, 최소)을 붙이면 조준점에 저절로 나온다. HUD에는 5번 스컹크의 모습까지 들어 있다. 스컹크는 무기 목록의 여섯 번째(번호 5)에 넣는다. 다른 무기와 바꿔 넣으면 HUD의 무기 모습과 회전판 말도 같은 순서로 바꾼다. 회전판에는 앞의 다섯 개만 보인다.
+- **벌 스나이퍼 차징**: `JYG/Scripts/Weapons/ChargeGun.cs`. 누르면 모으고 떼면 쏜다. 다 모으는 시간은 상점의 충전 시간이고, 덜 모았을 때의 피해와 쏜 뒤 쉬는 시간은 `Integration/Weapons/BeeSniper.prefab`에서 바꾼다. 총 모델이 나오면 이 프리팹의 모양만 바꾼다.
+- **스컹크 게이지**: 무기 스크립트에 `Kimmin.UI.IGaugeWeapon`(남은 양, 최대, 최소)을 붙이면 조준점에 저절로 나온다. 차징하는 동안에는 `ScopeView`가 조준점 둘레를 확대해 보여 주고(배율은 CombatHUD 프리팹의 `Aim/Scope/Lens/View`), `ScopeMarks`가 약점, 말풍선 같은 표시를 확대된 자리로 옮긴다. HUD에는 5번 스컹크의 모습까지 들어 있다. 스컹크는 무기 목록의 여섯 번째(번호 5)에 넣는다. 다른 무기와 바꿔 넣으면 HUD의 무기 모습과 회전판 말도 같은 순서로 바꾼다. 회전판에는 앞의 다섯 개만 보인다.
 - **무기 모델**: `Integration/Weapons`의 해당 에셋에서 Weapon Prefab과 Projectile Prefab을 바꾼다. 상점에 있는 수치는 상점 값이 덮어쓴다.
 - **플레이어 모델**: JygSce의 캐릭터(`Gunplay`)를 Player 아래에 두었다. 무기를 따라 서는 `CharacterWeaponIK`, 반동 `JellyRecoil`, `JellyMesh`의 Weapon Controller 칸이 Player를 가리켜야 한다. 임시로 만든 `PlayerCat` 프리팹과 `PlayerView`는 씬에서 쓰지 않으니 지워도 된다.
 - **엄폐(숨기)**: 숨은 동안 피해를 막는 일은 `PlayerHealth.TakeDamage`에서 한다. 숨은 동안 쏘지 못하게 하려면 `PlayerControls.Update`의 첫 줄 조건에 더한다.

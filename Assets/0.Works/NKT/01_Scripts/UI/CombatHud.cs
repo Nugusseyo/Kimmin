@@ -68,17 +68,20 @@ namespace Kimmin.UI
         [SerializeField] private TMP_Text magazineText;
         [SerializeField, Tooltip("바꿔 들 무기에 남은 탄약")] private TMP_Text offhandText;
         [SerializeField] private Image crosshair;
-        [SerializeField, Tooltip("차징 테두리와 가스 막대. 비워 두면 표시하지 않는다")] private AimMeters meters;
+        [SerializeField, Tooltip("조준경과 가스 막대. 비워 두면 표시하지 않는다")] private AimMeters meters;
 
         [Header("탄약 조각 (조준점 둘레)")]
         [SerializeField] private Image[] pips;
         [SerializeField] private float pipRadius = 104f;
         [SerializeField, Tooltip("부채꼴 전체 각도")] private float pipArc = 150f;
         [SerializeField, Tooltip("부채꼴 가운데 방향. 0이 위, 180이 아래")] private float pipDirection = 180f;
+        [SerializeField, Tooltip("조준경이 떠 있을 때의 반지름. 조각은 왼쪽으로 옮긴다")] private float scopePipRadius = 184f;
+        [SerializeField, Tooltip("조준경이 떠 있을 때 조각 사이의 각도")] private float scopePipStep = 14f;
 
         private int selected = -1;
         private int shownSeconds = -1;
         private int shownPips = -1;
+        private bool scoped;
         private int shownPaws = -1;
         private int shownHealth = -1;
         private int nextDamageText;
@@ -291,7 +294,11 @@ namespace Kimmin.UI
         /// <summary>벌 스나이퍼를 모은 정도(0~1). 모으지 않을 때는 0을 넣는다. 매 프레임 불러도 된다.</summary>
         public void SetCharge(float ratio)
         {
-            if (meters != null) meters.SetCharge(ratio);
+            if (meters == null) return;
+            meters.SetCharge(ratio);
+            if (scoped == ratio > 0f) return;
+            scoped = !scoped;
+            if (shownPips >= 0) LayoutPips(shownPips);
         }
 
         /// <summary>스컹크처럼 게이지를 쓰는 무기를 들었을 때 부른다. 매 프레임 불러도 된다.</summary>
@@ -338,17 +345,20 @@ namespace Kimmin.UI
         private void LayoutPips(int count)
         {
             shownPips = count;
+            float radius = scoped ? scopePipRadius : pipRadius;
+            float arc = scoped ? Mathf.Min(scopePipStep * (count - 1), 120f) : pipArc;
+            float direction = scoped ? 90f : pipDirection;
             for (int i = 0; i < pips.Length; i++)
             {
                 bool used = i < count;
                 pips[i].gameObject.SetActive(used);
                 if (!used) continue;
                 float t = count > 1 ? (float)i / (count - 1) : 0.5f;
-                float angle = pipDirection + Mathf.Lerp(-pipArc * 0.5f, pipArc * 0.5f, t);
+                float angle = direction + Mathf.Lerp(-arc * 0.5f, arc * 0.5f, t);
                 Quaternion rotation = Quaternion.Euler(0f, 0f, angle);
                 RectTransform rect = pips[i].rectTransform;
                 rect.localRotation = rotation;
-                rect.anchoredPosition = rotation * Vector3.up * pipRadius;
+                rect.anchoredPosition = rotation * Vector3.up * radius;
             }
         }
 
