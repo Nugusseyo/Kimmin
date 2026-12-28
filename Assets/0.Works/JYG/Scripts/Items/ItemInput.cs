@@ -57,6 +57,14 @@ namespace JYG.Items
             else ReturnFireKey();
         }
 
+        // PlayerControls(JCJ)는 상점에서 정한 발사 간격을 따로 재므로, 캣닢으로 줄어든 무기의 간격을 모른다.
+        // 그래서 PlayerControls가 먼저 쏘게 두고, 쏘지 않은 프레임에 무기의 간격대로 이어 쏜다.
+        private void LateUpdate()
+        {
+            if (Time.timeScale == 0f || !_user.Health.IsAlive) return;
+            if (_user.Weapons.CurrentWeapon.IsBoosted && GameKeys.Fire.IsHeld) _user.Weapons.Execute();
+        }
+
         private void ReadKeys()
         {
             for (int i = 0; i < _slotActions.Length; i++)
