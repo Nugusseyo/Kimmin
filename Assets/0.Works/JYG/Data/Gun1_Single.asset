@@ -13,12 +13,13 @@ MonoBehaviour:
   m_Name: Gun1_Single
   m_EditorClassIdentifier: Assembly-CSharp::JYG.Weapons.WeaponDataSO
   <DisplayName>k__BackingField: "\uB2E8\uBC1C\uCD1D"
-  <WeaponPrefab>k__BackingField: {fileID: 7335804714819277173, guid: 48e3cb6d777140c4c9ec1ff78308f2f7, type: 3}
-  <ProjectilePrefab>k__BackingField: {fileID: 651679249136974971, guid: 711d35b4a46ed684c98bba7c871e5ad3, type: 3}
-  <Damage>k__BackingField: 1
+  <WeaponPrefab>k__BackingField: {fileID: 3523084012585760809, guid: 106654f2e388d7341b7e93a3b8cb4003, type: 3}
+  <ProjectilePrefab>k__BackingField: {fileID: 3712709040634936024, guid: 5c24e28e086d61d4f92da28648801ffc, type: 3}
+  <Damage>k__BackingField: 10
   <ProjectileCount>k__BackingField: 1
   <MagazineSize>k__BackingField: 10
   <ReloadCount>k__BackingField: 2
   <ReloadTime>k__BackingField: 1
   <ProjectileSpeed>k__BackingField: 20
   <SpreadAngle>k__BackingField: 1
+  <GaugePerHit>k__BackingField: 5

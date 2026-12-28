@@ -29,5 +29,7 @@ namespace JYG.Weapons
 
         [field: Tooltip("탄퍼짐. 조준 방향에서 벗어날 수 있는 최대 각도(도). 0이면 퍼지지 않는다")]
         [field: SerializeField, Range(0f, MaxSpreadAngle)] public float SpreadAngle { get; private set; } = 2f;
+        [field: Tooltip("투사체 하나가 적중할 때 차는 스킬 게이지")]
+        [field: SerializeField, Min(0f)] public float GaugePerHit { get; private set; } = 2f;
     }
 }

@@ -13,6 +13,8 @@ namespace JYG.Weapons
 
         /// <summary>탄약, 장전 상태, 스탯 등 표시할 값이 바뀌면 발생한다.</summary>
         public event Action Changed;
+        /// <summary>공격이 살아 있는 대상에 적중할 때마다 발생한다.</summary>
+        public event Action<Weapon> Hit;
 
         public WeaponDataSO Data { get; private set; }
         public int CurrentAmmo { get; private set; }
@@ -29,6 +31,7 @@ namespace JYG.Weapons
         public float ReloadTime => GetStat(WeaponStatType.ReloadTime);
         public float ProjectileSpeed => GetStat(WeaponStatType.ProjectileSpeed);
         public float SpreadAngle => Mathf.Min(GetStat(WeaponStatType.SpreadAngle), WeaponDataSO.MaxSpreadAngle);
+        public float GaugePerHit => GetStat(WeaponStatType.GaugePerHit);
 
         /// <summary>SO의 기본값을 복사해 온다. 이후의 스탯 변동은 SO에 영향을 주지 않는다.</summary>
         public virtual void Init(WeaponDataSO data)
@@ -42,6 +45,7 @@ namespace JYG.Weapons
             _stats[WeaponStatType.ReloadTime] = new WeaponStat(data.ReloadTime);
             _stats[WeaponStatType.ProjectileSpeed] = new WeaponStat(data.ProjectileSpeed);
             _stats[WeaponStatType.SpreadAngle] = new WeaponStat(data.SpreadAngle);
+            _stats[WeaponStatType.GaugePerHit] = new WeaponStat(data.GaugePerHit);
 
             Refill();
         }
@@ -75,6 +79,12 @@ namespace JYG.Weapons
             ReloadAsync(_reloadCts.Token).Forget();
         }
 
+        /// <summary>진행 중인 장전을 취소한다. 장전 횟수는 줄지 않는다.</summary>
+        public void CancelReload()
+        {
+            if (IsReloading) EndReload();
+        }
+
         public void AddFlat(WeaponStatType type, float amount)
         {
             _stats[type].AddFlat(amount);
@@ -97,8 +107,10 @@ namespace JYG.Weapons
             Changed?.Invoke();
         }
 
-        // UniTask는 비활성화돼도 멈추지 않으므로, 스왑이나 파괴 시 장전을 직접 취소한다.
-        protected virtual void OnDisable()
+        protected void RaiseHit() => Hit?.Invoke(this);
+
+        // UniTask는 비활성화돼도 멈추지 않는다. 보관한 무기는 그대로 계속 장전하고, 파괴될 때만 취소한다.
+        protected virtual void OnDestroy()
         {
             EndReload();
         }
@@ -114,7 +126,7 @@ namespace JYG.Weapons
                 .SuppressCancellationThrow();
             if (isCanceled) return;
 
-            // 완료 시점에 차감하므로, 스왑으로 취소된 장전은 횟수를 쓰지 않는다.
+            // 완료 시점에 차감하므로, 취소된 장전은 횟수를 쓰지 않는다.
             CurrentAmmo = MagazineSize;
             RemainingReloads--;
             EndReload();

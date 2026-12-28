@@ -1,5 +1,6 @@
 using System.Threading;
 using Cysharp.Threading.Tasks;
+using JCJ;
 using UnityEngine;
 
 namespace JYG.Weapons
@@ -43,7 +44,7 @@ namespace JYG.Weapons
             if (Physics.Raycast(origin.position, origin.forward, out RaycastHit hit, range, hitLayers, QueryTriggerInteraction.Ignore))
             {
                 end = hit.point;
-                hit.collider.GetComponentInParent<IDamageable>()?.TakeDamage(damage);
+                hit.collider.GetComponentInParent<IDamageable>()?.TakeDamage(new DamageInfo(damage, hit.point, origin.forward));
             }
 
             HideBeam();
