@@ -4716,12 +4716,12 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::JCJ.Integration.HurtFlash
   player: {fileID: 0}
-  lightAlpha: 0.35
-  flashAlpha: 0.85
+  lightAlpha: 0.19
+  flashAlpha: 0.42
   heavyRatio: 0.25
-  fadeTime: 0.5
+  fadeTime: 0.32
   lowRatio: 0.3
-  lowAlpha: 0.55
+  lowAlpha: 0.28
 --- !u!1 &8257642397067206774
 GameObject:
   m_ObjectHideFlags: 0

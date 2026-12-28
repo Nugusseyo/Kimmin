@@ -52,14 +52,14 @@ namespace JCJ.Integration
         private void OnEnable()
         {
             if (controls) controls.Fired += OnFired;
-            if (health) health.Changed += OnDamaged;
+            if (health) health.Damaged += OnDamaged;
             if (director) director.Cleared += Cheer;
         }
 
         private void OnDisable()
         {
             if (controls) controls.Fired -= OnFired;
-            if (health) health.Changed -= OnDamaged;
+            if (health) health.Damaged -= OnDamaged;
             if (director) director.Cleared -= Cheer;
         }
 
