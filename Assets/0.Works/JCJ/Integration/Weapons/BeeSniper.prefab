@@ -1,0 +1,100 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1001 &1070579693891447057
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 29048944454426036, guid: 48e3cb6d777140c4c9ec1ff78308f2f7, type: 3}
+      propertyPath: m_Name
+      value: BeeSniper
+      objectReference: {fileID: 0}
+    - target: {fileID: 4594567912417534475, guid: 48e3cb6d777140c4c9ec1ff78308f2f7, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4594567912417534475, guid: 48e3cb6d777140c4c9ec1ff78308f2f7, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4594567912417534475, guid: 48e3cb6d777140c4c9ec1ff78308f2f7, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4594567912417534475, guid: 48e3cb6d777140c4c9ec1ff78308f2f7, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 4594567912417534475, guid: 48e3cb6d777140c4c9ec1ff78308f2f7, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4594567912417534475, guid: 48e3cb6d777140c4c9ec1ff78308f2f7, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4594567912417534475, guid: 48e3cb6d777140c4c9ec1ff78308f2f7, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4594567912417534475, guid: 48e3cb6d777140c4c9ec1ff78308f2f7, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4594567912417534475, guid: 48e3cb6d777140c4c9ec1ff78308f2f7, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4594567912417534475, guid: 48e3cb6d777140c4c9ec1ff78308f2f7, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents:
+    - {fileID: 7335804714819277173, guid: 48e3cb6d777140c4c9ec1ff78308f2f7, type: 3}
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 29048944454426036, guid: 48e3cb6d777140c4c9ec1ff78308f2f7, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1522679198688456967}
+  m_SourcePrefab: {fileID: 100100000, guid: 48e3cb6d777140c4c9ec1ff78308f2f7, type: 3}
+--- !u!1 &1061799836437394597 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 29048944454426036, guid: 48e3cb6d777140c4c9ec1ff78308f2f7, type: 3}
+  m_PrefabInstance: {fileID: 1070579693891447057}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1522679198688456967
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1061799836437394597}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 28994cc75603ace458c67b5a20acc0af, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::JYG.Weapons.ChargeGun
+  rightGrip: {fileID: 4234560614054737042}
+  leftGrip: {fileID: 8789366019977548783}
+  firePoint: {fileID: 4971230536890129996}
+  minPower: 0.15
+  recovery: 0.3
+--- !u!4 &4234560614054737042 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 3755818463985327491, guid: 48e3cb6d777140c4c9ec1ff78308f2f7, type: 3}
+  m_PrefabInstance: {fileID: 1070579693891447057}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &4971230536890129996 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 5343007874938074973, guid: 48e3cb6d777140c4c9ec1ff78308f2f7, type: 3}
+  m_PrefabInstance: {fileID: 1070579693891447057}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &8789366019977548783 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 8584264808013232894, guid: 48e3cb6d777140c4c9ec1ff78308f2f7, type: 3}
+  m_PrefabInstance: {fileID: 1070579693891447057}
+  m_PrefabAsset: {fileID: 0}

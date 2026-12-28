@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: 4_BeeSniper
   m_EditorClassIdentifier: Assembly-CSharp::JYG.Weapons.WeaponDataSO
   <DisplayName>k__BackingField: "\uBC8C \uC2A4\uB098\uC774\uD37C"
-  <WeaponPrefab>k__BackingField: {fileID: 7335804714819277173, guid: 48e3cb6d777140c4c9ec1ff78308f2f7, type: 3}
+  <WeaponPrefab>k__BackingField: {fileID: 1522679198688456967, guid: b92b925b173f7e84bba783760ead47f6, type: 3}
   <ProjectilePrefab>k__BackingField: {fileID: 6258640582747659322, guid: aae35846f881dc54285b26121f49b93f, type: 3}
   <Damage>k__BackingField: 80
   <ProjectileCount>k__BackingField: 1
@@ -23,3 +23,6 @@ MonoBehaviour:
   <ProjectileSpeed>k__BackingField: 32
   <SpreadAngle>k__BackingField: 0
   <GaugePerHit>k__BackingField: 9.6
+  <IsAutomatic>k__BackingField: 0
+  <FireRate>k__BackingField: 0
+  <Recoil>k__BackingField: 1

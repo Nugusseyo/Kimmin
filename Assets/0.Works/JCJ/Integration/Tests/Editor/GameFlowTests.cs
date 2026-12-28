@@ -268,26 +268,107 @@ namespace JCJ.Integration.Tests
         }
 
         [UnityTest]
+        public IEnumerator Crosshair_FollowsHeldWeapon()
+        {
+            var crosshair = Object.FindAnyObjectByType<CombatHud>().transform.Find("Aim/Crosshair").GetComponent<Image>();
+            var seen = new System.Collections.Generic.HashSet<Sprite>();
+            for (var i = 0; i < Weapons.Weapons.Count; i++)
+            {
+                yield return Hold(i);
+                Assert.IsTrue(seen.Add(crosshair.sprite), $"{i}번 무기의 조준선이 앞의 무기와 같다");
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator Sniper_ChargesWhileHeld_AndFiresOnRelease()
+        {
+            yield return Hold((int)WeaponType.BeeSniper);
+            var sniper = (ChargeGun)Weapons.CurrentWeapon;
+            var scope = Object.FindAnyObjectByType<CombatHud>().transform.Find("Aim/Scope").gameObject;
+            var ammo = sniper.CurrentAmmo;
+            RouteInput();
+            mouse = InputSystem.AddDevice<Mouse>();
+            Weapons.GetComponent<PlayerControls>().enabled = true;
+            var press = new MouseState().WithButton(MouseButton.Left);
+
+            InputSystem.QueueStateEvent(mouse, press);
+            yield return Until(() => sniper.ChargeRatio > 0.3f, 4f);
+            yield return null;
+            Assert.IsTrue(scope.activeSelf, "모으는 동안 조준경이 뜬다");
+            Assert.AreEqual(ammo, sniper.CurrentAmmo, "떼기 전에는 쏘지 않는다");
+            InputSystem.QueueStateEvent(mouse, new MouseState());
+            yield return Until(() => sniper.CurrentAmmo < ammo, 1f);
+            Assert.AreEqual(ammo - 1, sniper.CurrentAmmo, "떼면 한 발 나간다");
+            Assert.That(sniper.Damage, Is.InRange(20f, 79f), "덜 모으면 약하다");
+            yield return null;
+            Assert.IsFalse(scope.activeSelf);
+
+            InputSystem.QueueStateEvent(mouse, press);
+            yield return Until(() => sniper.ChargeRatio >= 1f, 5f);
+            InputSystem.QueueStateEvent(mouse, new MouseState());
+            yield return Until(() => sniper.CurrentAmmo < ammo - 1, 1f);
+            Assert.AreEqual(80f, sniper.Damage, 0.01f, "다 모으면 상점에 적힌 피해가 나간다");
+
+            // 모으는 중에 상점을 열면 버린다.
+            InputSystem.QueueStateEvent(mouse, press);
+            yield return Until(() => sniper.ChargeRatio > 0.2f, 4f);
+            Object.FindAnyObjectByType<ShopLink>().Open();
+            yield return null;
+            yield return null;
+            Assert.AreEqual(0f, sniper.ChargeRatio);
+            Assert.AreEqual(ammo - 2, sniper.CurrentAmmo);
+        }
+
+        // 든 무기를 다 쓴 것으로 하고 다음 무기로 넘긴다.
+        private IEnumerator Hold(int number)
+        {
+            var next = typeof(WeaponController).GetMethod("ReplaceDepletedWeapon",
+                System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+            if (Weapons.StoredWeapon == Weapons.Weapons[number]) Weapons.SwapStored();
+            for (var i = 0; i < Weapons.Weapons.Count && Weapons.CurrentWeapon != Weapons.Weapons[number]; i++)
+                next.Invoke(Weapons, null);
+            Assert.AreEqual(Weapons.Weapons[number], Weapons.CurrentWeapon);
+            yield return null;
+            yield return null;
+        }
+
+        [UnityTest]
         public IEnumerator Hud_ShowsCharge_AndGauge()
         {
             // 연결 코드가 매 프레임 지우지 않게 끄고 HUD만 본다.
             Object.FindAnyObjectByType<CombatHudLink>().enabled = false;
             var hud = Object.FindAnyObjectByType<CombatHud>();
             var aim = hud.transform.Find("Aim");
-            var fill = aim.Find("Crosshair/ChargeFill").GetComponent<Image>();
-            var full = aim.Find("Crosshair/ChargeFull").GetComponent<Image>();
+            var scope = aim.Find("Scope").gameObject;
             var gas = aim.Find("Gas").gameObject;
-            Assert.IsFalse(fill.enabled || full.enabled || gas.activeSelf, "다른 무기를 들면 아무것도 없다");
+            Assert.IsFalse(scope.activeSelf || gas.activeSelf, "다른 무기를 들면 아무것도 없다");
 
             hud.SetCharge(0.6f);
-            Assert.IsTrue(fill.enabled);
-            Assert.AreEqual(0.6f, fill.fillAmount, 0.001f);
-            hud.SetCharge(1f);
-            Assert.IsTrue(full.enabled);
-            Assert.IsFalse(fill.enabled);
             yield return null;
+            Assert.IsTrue(scope.activeSelf);
+            Assert.IsFalse(aim.Find("Crosshair").GetComponent<Image>().enabled, "조준경이 조준점을 대신한다");
+            var percent = scope.transform.Find("Charge/Percent").GetComponent<TMP_Text>();
+            Assert.AreEqual("60%", percent.GetParsedText());
+            var arrows = Enumerable.Range(0, 4).Select(n => scope.transform.Find("Charge/Arrow" + n).GetComponent<Image>()).ToArray();
+            Assert.AreEqual(arrows[0].color, arrows[2].color, "아래 세 개가 켜진다");
+            Assert.AreNotEqual(arrows[0].color, arrows[3].color);
+
+            // 확대 화면은 조준점이 가리키는 곳을 가운데에 두고 더 좁게 본다.
+            var lens = scope.GetComponentInChildren<ScopeView>();
+            var zoomed = GameObject.Find("Scope Camera").GetComponent<Camera>();
+            var ahead = Camera.main.ScreenPointToRay(lens.Center).GetPoint(20f);
+            var seen = zoomed.WorldToViewportPoint(ahead);
+            Assert.AreEqual(0.5f, seen.x, 0.01f);
+            Assert.AreEqual(0.5f, seen.y, 0.01f);
+            Assert.IsTrue(zoomed.enabled);
+
+            hud.SetCharge(1f);
+            yield return null;
+            Assert.AreEqual("100%", percent.GetParsedText());
+            Assert.AreEqual(arrows[0].color, arrows[3].color);
             hud.SetCharge(0f);
-            Assert.IsFalse(fill.enabled || full.enabled, "쏘면 사라진다");
+            Assert.IsFalse(scope.activeSelf, "쏘면 사라진다");
+            Assert.IsFalse(zoomed.enabled, "쓰지 않을 때는 그리지 않는다");
 
             var gasFill = gas.transform.Find("Fill").GetComponent<Image>();
             hud.SetGauge(100f, 100f, 10f);
@@ -318,18 +399,19 @@ namespace JCJ.Integration.Tests
             mouse = InputSystem.AddDevice<Mouse>();
             UnityEditor.SceneManagement.EditorSceneManager.LoadSceneInPlayMode("Assets/0.Works/NKT/00_Scenes/NKT.unity",
                 new UnityEngine.SceneManagement.LoadSceneParameters(UnityEngine.SceneManagement.LoadSceneMode.Single));
-            yield return Until(() => Object.FindAnyObjectByType<CombatHudDemo>() != null, 5f);
+            yield return SceneReady("Assets/0.Works/NKT/00_Scenes/NKT.unity");
             yield return Until(() => Time.unscaledDeltaTime < 0.05f, 3f);
             var aim = Object.FindAnyObjectByType<CombatHud>().transform.Find("Aim");
-            var full = aim.Find("Crosshair/ChargeFull").GetComponent<Image>();
+            var scope = aim.Find("Scope").gameObject;
+            var percent = scope.transform.Find("Charge/Percent").GetComponent<TMP_Text>();
             var press = new MouseState { position = new Vector2(Screen.width, Screen.height) * 0.5f }.WithButton(MouseButton.Left);
 
             InputSystem.QueueStateEvent(mouse, press);
-            yield return Until(() => full.enabled, 8f);
-            Assert.IsTrue(full.enabled, "누르고 있으면 다 모인다");
+            yield return Until(() => percent.text == "100%", 8f);
+            Assert.AreEqual("100%", percent.text, "누르고 있으면 다 모인다");
             InputSystem.QueueStateEvent(mouse, new MouseState());
-            yield return Until(() => !full.enabled, 1f);
-            Assert.IsFalse(full.enabled, "떼면 쏘고 사라진다");
+            yield return Until(() => !scope.activeSelf, 1f);
+            Assert.IsFalse(scope.activeSelf, "떼면 쏘고 사라진다");
 
             Object.FindAnyObjectByType<CombatHudDemo>().Swap();
             yield return null;

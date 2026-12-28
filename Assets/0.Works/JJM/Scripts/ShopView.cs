@@ -6,6 +6,8 @@ using UnityEngine.UI;
 
 namespace JJM.Shop
 {
+    public enum ShopPage { Weapon, Stats, Items }
+
     public sealed class ShopView : MonoBehaviour
     {
         [SerializeField] WeaponType weapon;
@@ -25,8 +27,81 @@ namespace JJM.Shop
         IShop shop;
         WeaponProfile profile;
 
+        [Header("상점 메뉴")]
+        public Button[] pages;
+        public Button reroll;
+        public TMP_Text rollLabel;
+        public Sprite playerIcon, itemIcon;
+        public ShopPage Page { get; private set; }
+        RunShop run;
+        int hover = -1;
+
+        void WirePages()
+        {
+            for (int i = 0; pages != null && i < pages.Length; i++)
+            {
+                var page = (ShopPage)i;
+                pages[i].onClick.AddListener(() => { Deselect(); Show(page); });
+            }
+            if (reroll) reroll.onClick.AddListener(() =>
+            {
+                Deselect();
+                if (Page == ShopPage.Items && run.Reroll()) Refresh();
+            });
+        }
+
+        public void Show(ShopPage page)
+        {
+            if (profile == null || (page != ShopPage.Weapon && run == null)) return;
+            Page = page;
+            hover = -1;
+            foreach (var button in tabs) button.gameObject.SetActive(page == ShopPage.Weapon);
+            if (reroll) reroll.gameObject.SetActive(page == ShopPage.Items);
+            for (int i = 0; pages != null && i < pages.Length; i++)
+            {
+                bool selected = i == (int)page;
+                pages[i].image.sprite = selected ? tabOn : tabOff;
+                pages[i].GetComponentInChildren<TMP_Text>().color = selected ? Color.black : Color.white;
+            }
+            if (page == ShopPage.Weapon) ShowWeapon(profile);
+            else
+            {
+                weaponName.text = page == ShopPage.Stats ? "기본 스탯" : "아이템";
+                head.sprite = page == ShopPage.Stats ? playerIcon : itemIcon;
+            }
+            Refresh();
+        }
+
+        public void Hover(int index, bool enter)
+        {
+            if (Page != ShopPage.Items) return;
+            if (enter) hover = index;
+            else if (hover == index) hover = -1;
+            Refresh();
+        }
+
+        void RenderPage()
+        {
+            if (Page == ShopPage.Items && reroll)
+            {
+                reroll.interactable = run.CanRoll;
+                rollLabel.text = run.CanRoll ? $"{run.Price:N0} G" : $"<color=#FFB4A2>{run.Price:N0} G</color>";
+            }
+            for (int i = 0; i < rows.Length; i++)
+            {
+                if (Page == ShopPage.Stats) rows[i].RenderStat(run,i,shop.Balance);
+                else if (Page == ShopPage.Items)
+                {
+                    var item = run.Offer(i);
+                    rows[i].RenderItem(item,run.Sold(i),item && run.Usable(item.effect),shop.Balance,hover == i);
+                }
+                else rows[i].Render(profile.rules[i],shop.Level(i),shop.CanBuy(i));
+            }
+        }
+
         void Awake()
         {
+            WirePages();
             for (int i = 0; i < rows.Length; i++)
             {
                 int index = i;
@@ -48,6 +123,7 @@ namespace JJM.Shop
             if (!Enum.IsDefined(typeof(WeaponType), value)) return;
             weapon = value;
             if (profile == null || profile.weapon != value) WeaponChanged?.Invoke(value);
+            else if (Page != ShopPage.Weapon) Show(ShopPage.Weapon);
         }
 
         // Inspector changes bypass the property setter.
@@ -56,13 +132,13 @@ namespace JJM.Shop
             if (profile != null && profile.weapon != weapon) SetWeapon(weapon);
         }
 
-        public void Bind(IShop shop, WeaponProfile profile)
+        public void Bind(IShop shop, WeaponProfile profile, RunShop run = null)
         {
+            this.run = run;
             this.shop = shop;
             this.profile = profile;
             weapon = profile.weapon;
-            ShowWeapon(profile);
-            Refresh();
+            Show(ShopPage.Weapon);
         }
 
         /// <summary>고른 무기의 이름, 얼굴, 단추를 바꾼다.</summary>
@@ -82,7 +158,22 @@ namespace JJM.Shop
         void Purchase(int index)
         {
             Deselect();
-            if (shop == null || !shop.TryBuy(index)) return;
+            if (shop == null) return;
+            if (Page == ShopPage.Items)
+            {
+                if (run.BuyItem(index)) Refresh();
+                return;
+            }
+            if (Page == ShopPage.Stats)
+            {
+                if (run.BuyStat(index))
+                {
+                    Refresh();
+                    rows[index].Celebrate(run.Level(index));
+                }
+                return;
+            }
+            if (!shop.TryBuy(index)) return;
             var rule = profile.rules[index];
             int level = shop.Level(index);
             Refresh();
@@ -100,8 +191,7 @@ namespace JJM.Shop
         {
             if (shop == null) return;
             gold.text = shop.Balance.ToString("N0");
-            for (int i = 0; i < rows.Length; i++)
-                rows[i].Render(profile.rules[i], shop.Level(i), shop.CanBuy(i));
+            RenderPage();
         }
     }
 }
