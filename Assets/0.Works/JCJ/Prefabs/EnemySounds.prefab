@@ -1,0 +1,104 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &3498761442529960841
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 765949513822365634}
+  - component: {fileID: 1101780178222329335}
+  m_Layer: 0
+  m_Name: EnemySounds
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &765949513822365634
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3498761442529960841}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1101780178222329335
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3498761442529960841}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7766e76a3314ce94faf137312681d864, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: JCJ.Enemy::JCJ.EnemySounds
+  masterVolume: 1
+  output: {fileID: 0}
+  voiceCount: 16
+  spatialBlend: 0.6
+  fullVolumeDistance: 20
+  land:
+    clips:
+    - {fileID: 8300000, guid: cfbf619ed3a184b4a9f027edc6da0e6a, type: 3}
+    volume: 1
+    pitchVariation: 0.02
+    minInterval: 0.2
+  footstep:
+    clips:
+    - {fileID: 8300000, guid: a439961fc4f77cd44842cec02aaa4850, type: 3}
+    - {fileID: 8300000, guid: 3eb78e08ccd7d5246966c705729ac5fa, type: 3}
+    - {fileID: 8300000, guid: 3d07186607047ea49994cc38abf7cb52, type: 3}
+    volume: 0.55
+    pitchVariation: 0.06
+    minInterval: 0.15
+  landStrength: 0.6
+  bossShout:
+    clips:
+    - {fileID: 8300000, guid: 5553b64005c010a43bdcdb7829cee707, type: 3}
+    - {fileID: 8300000, guid: 42f809092a4ceb54a8c38d4f0e38e9fd, type: 3}
+    - {fileID: 8300000, guid: 45782f6728efb624a9013b26f2e2acab, type: 3}
+    volume: 0.7
+    pitchVariation: 0.04
+    minInterval: 0.35
+  shout:
+    clips:
+    - {fileID: 8300000, guid: a878f35334d8584449eaf1234c4c1a65, type: 3}
+    - {fileID: 8300000, guid: 6dac4de788742f546ad54553d3fdfddd, type: 3}
+    - {fileID: 8300000, guid: 5166f03fb947a794ab525f23fb7a4154, type: 3}
+    volume: 0.35
+    pitchVariation: 0.1
+    minInterval: 0.12
+  bodyHit:
+    clips:
+    - {fileID: 8300000, guid: 53f4c3cfc473824459f40dfac6e057b3, type: 3}
+    - {fileID: 8300000, guid: 6842112e741743b4a9623fe7c38d3203, type: 3}
+    - {fileID: 8300000, guid: 1f5b641276d88b2418831ce097040f67, type: 3}
+    volume: 0.4
+    pitchVariation: 0.08
+    minInterval: 0.045
+  weakPointHit:
+    clips:
+    - {fileID: 8300000, guid: d1eda84118e32c34a8436347292c3da0, type: 3}
+    - {fileID: 8300000, guid: 527f4525974a1f04d9c6c805d9fad1aa, type: 3}
+    - {fileID: 8300000, guid: 499c1ac0674652342a384e604fe008a1, type: 3}
+    volume: 0.6
+    pitchVariation: 0.05
+    minInterval: 0.045
+  weakPointBreak:
+    clips:
+    - {fileID: 8300000, guid: f42b340673673aa4b9dd54e7c35f1a75, type: 3}
+    volume: 0.9
+    pitchVariation: 0.04
+    minInterval: 0.1
