@@ -18,6 +18,7 @@ namespace JJM.Shop
         public readonly UpgradeRule[] rules;
         public event Action<RunEffect,float> Applied;
         public event Action Spent;
+        public event Action<ShopItem> ItemPurchased;
         public Func<RunEffect,bool> CanUse;
         public int Rerolls { get; private set; }
         public long Price => (long)basePrice * (Rerolls + 1L) * (Rerolls + 1L);
@@ -76,7 +77,12 @@ namespace JJM.Shop
             var item = offers[i];
             if (!item || sold[i] || !Usable(item.effect) || !wallet.TrySpend(item.price)) return false;
             sold[i] = true;
-            Apply(item.effect, item.amount);
+            if (item.IsConsumable)
+            {
+                ItemPurchased?.Invoke(item);
+                Spent?.Invoke();
+            }
+            else Apply(item.effect, item.amount);
             return true;
         }
 

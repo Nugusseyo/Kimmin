@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a5dbe1ec1f2c2cc43bc2f65b10f9875e, type: 3}
+  m_Name: 01_CannedFood
+  m_EditorClassIdentifier: Assembly-CSharp::JJM.Shop.ShopItem
+  title: "\uD1B5\uC870\uB9BC"
+  description: "{duration}\uCD08 \uB3D9\uC548 \uCCB4\uB825\uC744 \uCD1D {amount} \uD68C\uBCF5\uD569\uB2C8\uB2E4."
+  price: 80
+  effect: 10
+  amount: 40
+  icon: {fileID: 21300000, guid: f5ad53092dd72c4449b85fe35c728202, type: 3}
+  available: 1
+  subtitle: "\uC9C0\uC18D \uD68C\uBCF5"
+  duration: 5
+  count: 0
+  radius: 0
+  secondary: 0

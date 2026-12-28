@@ -17,8 +17,63 @@ namespace JJM.Shop
         [SerializeField] Sprite blockOn, blockOff, plateOn, plateOff;
         [SerializeField] Color priceColor = Color.black, shortColor = Color.red, maxColor = Color.gray;
 
+        [Header("아이템")]
+        public TMP_Text itemSummary, itemDetail;
+        public Image itemIcon;
+        public Sprite defaultItemIcon;
+
+        void ItemsVisible(bool show)
+        {
+            now.transform.parent.gameObject.SetActive(!show);
+            if (itemSummary) itemSummary.gameObject.SetActive(show);
+            if (itemDetail) itemDetail.gameObject.SetActive(show);
+            if (itemIcon) itemIcon.gameObject.SetActive(show);
+        }
+
+        public void RenderStat(RunShop run, int index, int balance)
+        {
+            var effect = (RunEffect)index;
+            var rule = run.rules[index];
+            int level = run.Level(index);
+            bool capped = !run.Usable(effect);
+            Render(rule,level,!capped && balance >= rule.Price(level));
+            float value = run.Total(effect);
+            float after = value + rule.increment;
+            if (effect == RunEffect.Defense) after = Mathf.Min(80,after);
+            now.text = $"+{value:0.##}{rule.unit}";
+            if (level < rule.maxLevel) next.text = $"+{after:0.##}{rule.unit}";
+            if (capped)
+            {
+                arrow.SetActive(false);
+                next.text = "";
+                coin.SetActive(false);
+                price.text = "최대";
+                price.color = maxColor;
+            }
+        }
+
+        public void RenderItem(ShopItem item, bool sold, bool usable, int balance, bool hover)
+        {
+            ItemsVisible(true);
+            foreach (var block in blocks) block.gameObject.SetActive(false);
+            title.text = item ? item.title : "상품 없음";
+            bool active = item && !sold && usable && balance >= item.price;
+            coin.SetActive(item && !sold);
+            price.text = !item ? "-" : sold ? "품절" : item.price.ToString("N0");
+            price.color = sold ? maxColor : active ? priceColor : shortColor;
+            plate.sprite = active ? plateOn : plateOff;
+            buy.interactable = active;
+            if (!itemSummary) return;
+            itemIcon.sprite = item && item.icon ? item.icon : defaultItemIcon;
+            itemIcon.enabled = item && itemIcon.sprite;
+            itemSummary.text = item ? item.Summary : "";
+            itemDetail.text = !item ? "" : hover && !string.IsNullOrWhiteSpace(item.description)
+                ? item.Details : sold ? "구매 완료" : !usable ? "사용 불가" : item.Usage;
+        }
+
         public void Render(UpgradeRule rule, int current, bool available)
         {
+            ItemsVisible(false);
             bool max = current >= rule.maxLevel;
             string Format(int n) => rule.Value(n).ToString("0.##") + rule.unit;
 
