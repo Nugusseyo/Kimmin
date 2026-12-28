@@ -36,21 +36,25 @@ namespace JCJ
     public readonly struct BodyHitInfo
     {
         public readonly Enemy Enemy;
-        /// <summary>실제로 들어간 피해량. 방패에 막혔으면 줄어든 값.</summary>
+        /// <summary>실제로 들어간 피해량. 쉴드가 받았으면 쉴드에 들어간 값.</summary>
         public readonly float Damage;
         public readonly Vector3 Position;
-        /// <summary>방패에 막혔는지.</summary>
+        /// <summary>쉴드 피가 피해를 받았는지.</summary>
         public readonly bool Blocked;
         /// <summary>이번 공격으로 적이 죽었는지.</summary>
         public readonly bool Killed;
+        /// <summary>이번 공격으로 쉴드가 다 깨졌는지.</summary>
+        public readonly bool ShieldBroken;
 
-        public BodyHitInfo(Enemy enemy, float damage, Vector3 position, bool blocked, bool killed)
+        public BodyHitInfo(Enemy enemy, float damage, Vector3 position, bool blocked, bool killed,
+            bool shieldBroken = false)
         {
             Enemy = enemy;
             Damage = damage;
             Position = position;
             Blocked = blocked;
             Killed = killed;
+            ShieldBroken = shieldBroken;
         }
     }
 

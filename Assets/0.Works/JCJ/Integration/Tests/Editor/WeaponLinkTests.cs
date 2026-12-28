@@ -38,18 +38,20 @@ namespace JCJ.Integration.Tests
         }
 
         [UnityTest]
-        public IEnumerator Bullet_TouchingBodyAndWeakPoint_CountsAsWeakPoint()
+        public IEnumerator Bullet_HittingTank_DrainsShieldBeforeHealth()
         {
             Listen();
             var tank = SpawnStill("Tank", Front);
             yield return Ready(tank);
-            var before = tank.Health.Current;
-            yield return Shoot((int)WeaponType.CatRepeater, tank.WeakPoints[0].transform.position);
+            var health = tank.Health.Current;
+            var shield = tank.Health.ShieldCurrent;
+            yield return Shoot((int)WeaponType.CatRepeater, tank.AttachPoint.position);
 
-            Assert.AreEqual(1, weakHits.Count);
-            Assert.AreEqual(0, bodyHits.Count);
-            Assert.AreEqual(before - weakHits[0].Damage, tank.Health.Current, 0.01f);
-            Assert.Greater(weakHits[0].Damage, 10f);
+            Assert.AreEqual(1, bodyHits.Count);
+            Assert.AreEqual(0, weakHits.Count);
+            Assert.IsTrue(bodyHits[0].Blocked, "쉴드가 남아 있으면 파란 쉴드 피해로 알린다");
+            Assert.AreEqual(health, tank.Health.Current, "쉴드가 남아 있으면 체력은 그대로다");
+            Assert.AreEqual(shield - bodyHits[0].Damage, tank.Health.ShieldCurrent, 0.01f);
         }
 
         [UnityTest]

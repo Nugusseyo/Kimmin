@@ -117,35 +117,55 @@ namespace JCJ.Tests
         }
 
         [Test]
-        public void Shield_ReducesDamageAndReportsBlocked()
+        public void Shield_AbsorbsDamageBeforeHealthAndReportsBlocked()
         {
-            var enemy = CreateEnemy();
+            var enemy = CreateEnemy(data => data.MaxShield = 15f);
             var shield = AddShield(enemy);
             Spawn(enemy, 10f);
 
             shield.TakeDamage(new DamageInfo(10f));
-            Assert.AreEqual(27f, enemy.Health.Current, 0.001f, "방패는 피해의 30%만 들여보낸다");
+            Assert.AreEqual(30f, enemy.Health.Current, "쉴드가 남아 있으면 체력은 그대로다");
+            Assert.AreEqual(5f, enemy.Health.ShieldCurrent, 0.001f);
             enemy.Health.TakeDamage(new DamageInfo(10f));
-            Assert.AreEqual(17f, enemy.Health.Current, 0.001f, "방패가 있어도 몸에 직접 맞으면 그대로 들어간다");
+            Assert.AreEqual(0f, enemy.Health.ShieldCurrent, "몸에 맞아도 쉴드가 먼저 깎인다");
+            Assert.AreEqual(25f, enemy.Health.Current, 0.001f, "쉴드를 넘긴 피해만 체력에 들어간다");
+            enemy.Health.TakeDamage(new DamageInfo(10f));
+            Assert.AreEqual(15f, enemy.Health.Current, 0.001f, "쉴드가 깨진 뒤에는 체력이 깎인다");
 
-            Assert.AreEqual(2, Events.BodyHits.Count);
+            Assert.AreEqual(3, Events.BodyHits.Count);
             Assert.IsTrue(Events.BodyHits[0].Blocked);
-            Assert.AreEqual(3f, Events.BodyHits[0].Damage, 0.001f, "막힌 피해는 줄어든 값으로 알린다");
-            Assert.IsFalse(Events.BodyHits[1].Blocked);
-            Assert.AreEqual(10f, Events.BodyHits[1].Damage);
+            Assert.AreEqual(10f, Events.BodyHits[0].Damage, 0.001f, "쉴드에 들어간 피해도 그대로 알린다");
+            Assert.IsTrue(Events.BodyHits[1].ShieldBroken, "쉴드를 다 깎은 공격만 파괴로 알린다");
+            Assert.IsFalse(Events.BodyHits[2].Blocked);
+            Assert.AreEqual(10f, Events.BodyHits[2].Damage);
         }
 
         [Test]
         public void Shield_KillThroughItStillGivesGold()
         {
-            var enemy = CreateEnemy();
+            var enemy = CreateEnemy(data => data.MaxShield = 20f);
             var shield = AddShield(enemy);
             Spawn(enemy, 10f);
 
             shield.TakeDamage(new DamageInfo(100f));
             Assert.IsTrue(Events.BodyHits[0].Killed);
+            Assert.IsTrue(Events.BodyHits[0].ShieldBroken);
             Assert.AreEqual(1, Events.Killed.Count);
             Assert.IsFalse(shield.IsAlive, "쓰러진 적의 방패는 더 맞지 않는다");
+        }
+
+        [Test]
+        public void Shield_RestoresWithHealthScale()
+        {
+            var enemy = CreateEnemy(data => data.MaxShield = 20f);
+            Spawn(enemy, 10f);
+            enemy.Health.TakeDamage(new DamageInfo(8f));
+            Assert.AreEqual(12f, enemy.Health.ShieldCurrent, 0.001f);
+
+            enemy.Spawn(CreateContext(), new EnemyPower(3f));
+            Assert.AreEqual(60f, enemy.Health.ShieldMax, "체력을 3배로 늘렸으면 쉴드도 3배다");
+            Assert.AreEqual(60f, enemy.Health.ShieldCurrent);
+            Assert.AreEqual(90f, enemy.Health.Current);
         }
 
         [TestCase(0.3f, 3f)]
@@ -189,9 +209,7 @@ namespace JCJ.Tests
         {
             var item = CreateChild(enemy.transform, "Shield").gameObject;
             item.AddComponent<BoxCollider>();
-            var shield = item.AddComponent<EnemyShield>();
-            shield.damageMultiplier = 0.3f;
-            return shield;
+            return item.AddComponent<EnemyShield>();
         }
     }
 }

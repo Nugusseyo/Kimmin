@@ -258,79 +258,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: JCJ.Enemy::JCJ.EnemyProp
   liveEffect: {fileID: 0}
---- !u!1 &280654726804039059
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 8327057612628208207}
-  - component: {fileID: 1948654954079805780}
-  - component: {fileID: 2922425185583774194}
-  m_Layer: 0
-  m_Name: WeakPoint 1
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &8327057612628208207
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 280654726804039059}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 2.62, z: 0.2}
-  m_LocalScale: {x: 0.84, y: 0.84, z: 0.84}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 291340994434063565}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!135 &1948654954079805780
-SphereCollider:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 280654726804039059}
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_IsTrigger: 0
-  m_ProvidesContacts: 0
-  m_Enabled: 1
-  serializedVersion: 3
-  m_Radius: 0.5
-  m_Center: {x: 0, y: 0, z: 0}
---- !u!114 &2922425185583774194
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 280654726804039059}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 44039981c37de874c85ab5235f806b88, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: JCJ.Enemy::JCJ.EnemyWeakPoint
-  label: "\uD5EC\uBA67"
-  radius: 0.42
-  damageMultiplier: 2
-  alwaysExposed: 1
-  breakable: 0
-  breakHealth: 100
-  followBone: {fileID: 3064728756201561017}
 --- !u!1 &1809832937606589481
 GameObject:
   m_ObjectHideFlags: 0
@@ -502,39 +429,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e43fb802da4491a468e11606e2b7b786, type: 3}
   m_Name: 
   m_EditorClassIdentifier: JCJ.Enemy::JCJ.EnemyShield
-  damageMultiplier: 0.3
---- !u!1 &6058149294755629322
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 291340994434063565}
-  m_Layer: 0
-  m_Name: WeakPoints
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &291340994434063565
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6058149294755629322}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 8327057612628208207}
-  m_Father: {fileID: 2503833010988082720}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &6422024361936525404
 GameObject:
   m_ObjectHideFlags: 0
@@ -680,7 +574,6 @@ Transform:
   - {fileID: 5737934265686715031}
   - {fileID: 8513025507648602053}
   - {fileID: 6924372473147490180}
-  - {fileID: 291340994434063565}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &8842409228533692130
@@ -765,6 +658,7 @@ MonoBehaviour:
   strideSpeed: 2
   hitTwist: 6
   idleHop: 0
+  deathSpeed: 1
   stunEffect: {fileID: 0}
   telegraphColor: {r: 1, g: 0.15, b: 0.05, a: 1}
   outfits: []

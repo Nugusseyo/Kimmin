@@ -58,7 +58,7 @@ namespace JCJ.Tests
         [Test]
         public void Placer_FindsHeadBoneOnUnreadableSkinnedModel()
         {
-            var enemy = CopyEnemy("Enemy_Tank");
+            var enemy = CopyEnemy("Enemy_Flyer");
             var body = enemy.GetComponentInChildren<SkinnedMeshRenderer>();
             Assert.IsFalse(body.sharedMesh.isReadable, "읽을 수 없는 메시에서도 되는지 보는 테스트다");
             var head = System.Array.Find(body.bones, bone => bone.name == "Head");
@@ -103,7 +103,7 @@ namespace JCJ.Tests
         [Test]
         public void Placer_MovedWeakPoint_FollowsTheNewPart()
         {
-            var enemy = CopyEnemy("Enemy_Tank");
+            var enemy = CopyEnemy("Enemy_Flyer");
             var weakPoint = enemy.GetComponentInChildren<EnemyWeakPoint>();
             Assert.AreEqual("Head", weakPoint.followBone.name);
 
