@@ -60,9 +60,7 @@ namespace JCJ
                 if (!enemy.IsAlive) continue;
                 if (enemy.Data.IsBoss && bossBar)
                 {
-                    if (bossBar.HasBoss) continue;
-                    bossBar.Bind(enemy);
-                    if (bossBanner) bossBanner.Show(enemy.Data.DisplayName);
+                    if (!bossBar.HasBoss) bossBar.Bind(enemy);
                     continue;
                 }
                 if (!barPrefab || !enemy.DamagedRecently || bars.ContainsKey(enemy)) continue;

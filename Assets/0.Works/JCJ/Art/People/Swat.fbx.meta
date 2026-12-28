@@ -3,27 +3,7 @@ guid: 7da99961e93746c4c8d06bf5f3a8aeba
 ModelImporter:
   serializedVersion: 24600
   internalIDToNameTable: []
-  externalObjects:
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
-      name: Skin
-    second: {fileID: 2100000, guid: 400bc8e598c071843b9381aba81ff3bd, type: 2}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
-      name: Swat
-    second: {fileID: 2100000, guid: 7dada17ca94b1a942b360d23d2328d9a, type: 2}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
-      name: Swat_Black
-    second: {fileID: 2100000, guid: 7f95f7059e93b8f41a360c1601d8ace1, type: 2}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
-      name: Visor
-    second: {fileID: 2100000, guid: 4034ae48b725c9748877018f530bd641, type: 2}
+  externalObjects: {}
   materials:
     materialImportMode: 2
     materialName: 0

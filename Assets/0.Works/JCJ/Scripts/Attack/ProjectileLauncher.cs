@@ -17,11 +17,13 @@ namespace JCJ
 
         public int ActiveCount => pool.ActiveCount;
 
+        /// <param name="bend">날아가는 도중 바깥으로 벌어지는 정도. 0이면 직선</param>
         public void Fire(EnemyProjectile prefab, Vector3 origin, Transform targetPoint, IDamageable target,
-            float speed, float damage)
+            float speed, float damage, Vector3 bend = default)
         {
             var projectile = pool.Get(prefab, origin, Quaternion.identity);
-            projectile.Launch(targetPoint, target, speed, damage, release);
+            projectile.Launch(targetPoint, target, speed, damage, bend, release);
+            EnemyEvents.RaiseProjectileFired(new ProjectileFiredInfo(projectile));
         }
 
         public void ReleaseAll() => pool.ReleaseAll();

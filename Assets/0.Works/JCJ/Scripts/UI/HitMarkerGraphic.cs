@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -7,28 +8,46 @@ namespace JCJ
     [RequireComponent(typeof(CanvasRenderer))]
     public sealed class HitMarkerGraphic : MaskableGraphic
     {
-        [SerializeField] private Color hitColor = Color.white;
-        [SerializeField] private Color finishColor = new Color(1f, 0.25f, 0.2f);
-        [SerializeField, Min(0.01f)] private float duration = 0.18f;
-        [SerializeField, Min(0.01f)] private float finishDuration = 0.35f;
+        [Serializable]
+        private struct Look
+        {
+            public Color color;
+            [Min(0.01f)] public float duration;
+            [Min(0.1f)] public float scale;
+        }
+
+        [SerializeField] private Look blocked =
+            new Look { color = new Color(0.7f, 0.76f, 0.85f, 0.8f), duration = 0.12f, scale = 0.75f };
+        [SerializeField] private Look body =
+            new Look { color = new Color(1f, 1f, 1f, 0.85f), duration = 0.12f, scale = 0.75f };
+        [SerializeField] private Look weakPoint =
+            new Look { color = new Color(1f, 0.85f, 0.25f), duration = 0.18f, scale = 1f };
+        [SerializeField] private Look finish =
+            new Look { color = new Color(1f, 0.25f, 0.2f), duration = 0.35f, scale = 1.3f };
         [Header("1080p 기준 픽셀")]
         [SerializeField, Min(0)] private float gap = 46f;
         [SerializeField, Min(1)] private float length = 20f;
         [SerializeField, Min(0.5f)] private float width = 5f;
         [SerializeField, Min(0)] private float outlineWidth = 1.5f;
-        [SerializeField, Min(1)] private float finishScale = 1.3f;
 
+        private Look look;
+        private HitStyle style;
         private float remaining;
-        private float total = 1f;
         private float lineScale = 1f;
-        private bool finishing;
 
-        internal void Play(bool finish)
+        internal void Play(HitStyle hitStyle)
         {
-            // 파괴/처치 연출은 뒤따라온 일반 명중이 덮어쓰지 못하게 한다.
-            if (finishing && remaining > 0f && !finish) return;
-            finishing = finish;
-            total = remaining = finish ? finishDuration : duration;
+            // 처치 연출은 뒤따라온 일반 명중이 덮어쓰지 못하게 한다.
+            if (remaining > 0f && hitStyle < style) return;
+            style = hitStyle;
+            look = hitStyle switch
+            {
+                HitStyle.Blocked => blocked,
+                HitStyle.Body => body,
+                HitStyle.WeakPoint => weakPoint,
+                _ => finish,
+            };
+            remaining = look.duration;
         }
 
         internal void Stop()
@@ -47,8 +66,8 @@ namespace JCJ
 
             transform.position = screen;
             lineScale = resolution;
-            var tint = finishing ? finishColor : hitColor;
-            tint.a *= Mathf.Clamp01(remaining / total * 2f);
+            var tint = look.color;
+            tint.a *= Mathf.Clamp01(remaining / look.duration * 2f);
             color = tint;
             enabled = true;
             SetVerticesDirty();
@@ -58,12 +77,13 @@ namespace JCJ
         protected override void OnPopulateMesh(VertexHelper vh)
         {
             vh.Clear();
+            if (look.duration <= 0f) return;
             // 약점 마커 고리와 겹치지 않게 바깥에 그린다. 벌어진 상태에서 시작해 안쪽으로 조여든다.
-            var progress = Mathf.Clamp01(remaining / total);
-            var scale = lineScale * (finishing ? finishScale : 1f);
+            var progress = Mathf.Clamp01(remaining / look.duration);
+            var scale = lineScale * look.scale;
             var start = (gap + 8f * progress * progress) * scale;
             var end = start + length * scale;
-            var half = width * lineScale * 0.5f;
+            var half = width * scale * 0.5f;
             var outline = outlineWidth * lineScale;
             for (var i = 0; i < 4; i++)
             {

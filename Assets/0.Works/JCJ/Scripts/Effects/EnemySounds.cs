@@ -12,7 +12,7 @@ namespace JCJ
     {
         [SerializeField, Range(0, 1)] private float masterVolume = 1f;
         [Tooltip("비워두면 믹서를 거치지 않는다")]
-        [SerializeField] private AudioMixerGroup output;
+        [SerializeField] internal AudioMixerGroup output;
         [SerializeField, Min(1)] private int voiceCount = 16;
         [Tooltip("0이면 어디서 나도 같은 크기, 1이면 위치와 거리를 그대로 반영")]
         [SerializeField, Range(0, 1)] private float spatialBlend = 0.6f;
@@ -21,67 +21,115 @@ namespace JCJ
         [Header("보스")]
         [SerializeField] internal SoundCue land = new SoundCue();
         [SerializeField] internal SoundCue footstep = new SoundCue();
-        [Tooltip("이 세기 이상의 울림은 발걸음이 아니라 착지로 본다")]
-        [SerializeField, Range(0, 1)] private float landStrength = 0.6f;
         [SerializeField] internal SoundCue bossShout = new SoundCue();
+        [SerializeField] internal SoundCue bossWarning = new SoundCue();
+        [SerializeField] internal SoundCue bossEnrage = new SoundCue();
+        [SerializeField] internal SoundCue chargeStart = new SoundCue();
+        [SerializeField] internal SoundCue chargeBlast = new SoundCue();
+        [SerializeField] internal SoundCue chargeStopped = new SoundCue();
 
-        [Header("일반")]
+        [Header("공격")]
         [SerializeField] internal SoundCue shout = new SoundCue();
+        [SerializeField] internal SoundCue swing = new SoundCue();
+        [SerializeField] internal SoundCue slam = new SoundCue();
+        [SerializeField] internal SoundCue blaster = new SoundCue();
+
+        [Header("피격")]
         [SerializeField] internal SoundCue bodyHit = new SoundCue();
+        [SerializeField] internal SoundCue shieldHit = new SoundCue();
         [SerializeField] internal SoundCue weakPointHit = new SoundCue();
         [SerializeField] internal SoundCue weakPointBreak = new SoundCue();
+        [SerializeField] internal SoundCue shotDown = new SoundCue();
+        [SerializeField] internal SoundCue kill = new SoundCue();
 
         private AudioSource[] voices;
+        // 보스의 말은 겹치지 않고 새 말이 앞의 말을 끊는다. 쓰러지면 바로 멈춘다.
+        private AudioSource bossVoice;
         private int next;
 
         private void Awake()
         {
             voices = new AudioSource[voiceCount];
-            for (var i = 0; i < voices.Length; i++)
-            {
-                var voice = new GameObject("Voice").AddComponent<AudioSource>();
-                voice.transform.SetParent(transform, false);
-                voice.playOnAwake = false;
-                voice.dopplerLevel = 0f;
-                voice.spatialBlend = spatialBlend;
-                voice.minDistance = fullVolumeDistance;
-                voice.maxDistance = fullVolumeDistance * 10f;
-                voice.outputAudioMixerGroup = output;
-                voices[i] = voice;
-            }
+            for (var i = 0; i < voices.Length; i++) voices[i] = CreateVoice("Voice");
+            bossVoice = CreateVoice("Boss Voice");
         }
 
         private void OnEnable()
         {
             EnemyEvents.GroundShaken += OnGroundShaken;
-            EnemyEvents.Shouted += OnShouted;
+            EnemyEvents.BossMoment += OnBossMoment;
+            EnemyEvents.Attacked += OnAttacked;
             EnemyEvents.BodyHit += OnBodyHit;
             EnemyEvents.WeakPointHit += OnWeakPointHit;
+            EnemyEvents.ProjectileShotDown += OnProjectileShotDown;
+            EnemyEvents.Killed += OnKilled;
         }
 
         private void OnDisable()
         {
             EnemyEvents.GroundShaken -= OnGroundShaken;
-            EnemyEvents.Shouted -= OnShouted;
+            EnemyEvents.BossMoment -= OnBossMoment;
+            EnemyEvents.Attacked -= OnAttacked;
             EnemyEvents.BodyHit -= OnBodyHit;
             EnemyEvents.WeakPointHit -= OnWeakPointHit;
+            EnemyEvents.ProjectileShotDown -= OnProjectileShotDown;
+            EnemyEvents.Killed -= OnKilled;
         }
 
-        private void OnGroundShaken(GroundShakeInfo info) =>
-            Play(info.Strength >= landStrength ? land : footstep, info.Position);
+        private void OnGroundShaken(GroundShakeInfo info) => Play(info.Kind switch
+        {
+            GroundShakeKind.Step => footstep,
+            GroundShakeKind.Impact => land,
+            _ => chargeBlast,
+        }, info.Position);
 
-        private void OnShouted(ShoutInfo info) => Play(info.IsBoss ? bossShout : shout, info.Position);
+        private void OnBossMoment(BossMomentInfo info)
+        {
+            switch (info.Moment)
+            {
+                case BossMoment.Incoming: Play(bossWarning, info.Position); break;
+                case BossMoment.Enraged: Speak(bossEnrage, info.Position); break;
+                case BossMoment.ChargeStarted: Speak(chargeStart, info.Position); break;
+                case BossMoment.ChargeStopped:
+                    bossVoice.Stop();
+                    Play(chargeStopped, info.Position);
+                    break;
+            }
+        }
 
-        private void OnBodyHit(BodyHitInfo info) => Play(bodyHit, info.Position);
+        private void OnAttacked(EnemyAttackInfo info)
+        {
+            switch (info.Kind)
+            {
+                case AttackKind.Swing: Play(swing, info.Position); break;
+                case AttackKind.Slam: Play(slam, info.Position); break;
+                case AttackKind.Shout: Play(shout, info.Position); break;
+                case AttackKind.Blaster: Play(blaster, info.Position); break;
+                case AttackKind.BossShout: Speak(bossShout, info.Position); break;
+            }
+        }
+
+        private void OnBodyHit(BodyHitInfo info) => Play(info.Blocked ? shieldHit : bodyHit, info.Position);
 
         private void OnWeakPointHit(WeakPointHitInfo info) =>
             Play(info.Broke ? weakPointBreak : weakPointHit, info.Position);
 
-        private void Play(SoundCue cue, Vector3 position)
+        private void OnProjectileShotDown(ProjectileShotDownInfo info) => Play(shotDown, info.Position);
+
+        private void OnKilled(EnemyKilledInfo info)
+        {
+            if (info.Data.IsBoss) bossVoice.Stop();
+            Play(kill, info.Position);
+        }
+
+        private void Play(SoundCue cue, Vector3 position) => PlayOn(null, cue, position);
+
+        private void Speak(SoundCue cue, Vector3 position) => PlayOn(bossVoice, cue, position);
+
+        private void PlayOn(AudioSource voice, SoundCue cue, Vector3 position)
         {
             if (!cue.TryNext(Time.unscaledTime, out var clip, out var pitch)) return;
-
-            var voice = NextVoice();
+            if (!voice) voice = NextVoice();
             voice.transform.position = position;
             voice.clip = clip;
             voice.pitch = pitch;
@@ -101,6 +149,19 @@ namespace JCJ
             }
             var voice = voices[next];
             next = (next + 1) % voices.Length;
+            return voice;
+        }
+
+        private AudioSource CreateVoice(string voiceName)
+        {
+            var voice = new GameObject(voiceName).AddComponent<AudioSource>();
+            voice.transform.SetParent(transform, false);
+            voice.playOnAwake = false;
+            voice.dopplerLevel = 0f;
+            voice.spatialBlend = spatialBlend;
+            voice.minDistance = fullVolumeDistance;
+            voice.maxDistance = fullVolumeDistance * 10f;
+            voice.outputAudioMixerGroup = output;
             return voice;
         }
     }

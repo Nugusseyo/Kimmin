@@ -10,6 +10,8 @@ namespace JCJ
         private const float ReferenceHeight = 1080f;
         private const float OcclusionInterval = 0.1f;
         private const float HitDuration = 0.14f;
+        // 연사 중에도 조준 색이 보이도록 절반만 덮는다.
+        private const float HitTint = 0.5f;
 
         [Header("색")]
         [SerializeField] private Color normalColor = new Color(1f, 0.36f, 0.26f);
@@ -74,9 +76,11 @@ namespace JCJ
 
             var resolution = view.pixelHeight / ReferenceHeight;
             var edge = view.WorldToScreenPoint(center + view.transform.up * weakPoint.Radius);
-            var radius = Mathf.Clamp(Vector2.Distance(screen, edge), minRadius * resolution, maxRadius * resolution);
+            var hitRadius = Vector2.Distance(screen, edge);
+            var radius = Mathf.Clamp(hitRadius, minRadius * resolution, maxRadius * resolution);
 
-            var isAimed = !occluded && !broken && ((Vector2)screen - aimPoint).sqrMagnitude <= radius * radius;
+            // 마커는 최소 크기보다 작아지지 않으므로, 조준 여부는 실제로 맞는 크기로 판단한다.
+            var isAimed = !occluded && !broken && ((Vector2)screen - aimPoint).sqrMagnitude <= hitRadius * hitRadius;
             aimed = Mathf.MoveTowards(aimed, isAimed ? 1f : 0f, deltaTime * 10f);
             hit = Mathf.MoveTowards(hit, 0f, deltaTime / HitDuration);
             spin = Mathf.Repeat(spin + Mathf.Lerp(spinSpeed, aimedSpinSpeed, aimed) * deltaTime, 360f);
@@ -93,7 +97,8 @@ namespace JCJ
             scale *= 1f + 0.2f * hit;
             if (broken) scale *= Mathf.Lerp(1f, breakScale, 1f - (1f - closing) * (1f - closing));
 
-            var tint = Color.Lerp(Color.Lerp(normalColor, aimedColor, aimed), hitColor, broken ? 1f - closing : hit);
+            var tint = Color.Lerp(Color.Lerp(normalColor, aimedColor, aimed), hitColor,
+                broken ? 1f - closing : hit * HitTint);
             tint.a *= eased * visibility * (1f - closing);
 
             graphic.enabled = tint.a > 0.01f;

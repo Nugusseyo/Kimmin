@@ -12,6 +12,10 @@ namespace JCJ
         private const float Gravity = 9.8f;
         private const float HopSpeed = 1.2f;
         private const float PushSpeed = 0.7f;
+        private const float BackPushSpeed = 1.9f;
+
+        [Tooltip("들고 있는 동안만 켜지는 것(제트팩 불꽃 등). 비워도 된다")]
+        [SerializeField] internal GameObject liveEffect;
 
         private Vector3 restPosition;
         private Quaternion restRotation;
@@ -21,6 +25,7 @@ namespace JCJ
         private Quaternion startRotation;
         private Quaternion landRotation;
         private float landHeight;
+        private float hop;
         private float gravity;
         private float landTime;
         private float time;
@@ -34,6 +39,7 @@ namespace JCJ
             Cache();
             dropped = true;
             time = 0f;
+            if (liveEffect) liveEffect.SetActive(false);
             startRotation = transform.rotation;
             startCenter = transform.TransformPoint(bounds.center);
 
@@ -44,22 +50,28 @@ namespace JCJ
                            * startRotation;
             landHeight = groundY + Vector3.Dot(bounds.extents, axis) * size;
 
-            var fall = Mathf.Max(0f, startCenter.y - landHeight);
-            var natural = (HopSpeed + Mathf.Sqrt(HopSpeed * HopSpeed + 2f * Gravity * fall)) / Gravity;
-            landTime = Mathf.Max(0.05f, Mathf.Min(natural, maxTime));
-            gravity = 2f * (fall + HopSpeed * landTime) / (landTime * landTime);
-
-            // 시체는 뒤로 쓰러지므로 앞의 소품은 바깥으로, 등에 멘 소품은 옆으로 보낸다.
+            // 시체는 뒤로 쓰러진다. 앞의 소품은 손에서 튕겨 바깥으로, 등에 멘 소품은 깔리지 않게 옆으로 빠진다.
             var offset = body.InverseTransformPoint(startCenter);
             offset.y = 0f;
-            if (offset.z < 0f) offset = offset.x < 0f ? Vector3.left : Vector3.right;
-            push = body.TransformDirection(offset.normalized) * (PushSpeed * Mathf.Max(1f, size));
+            var onBack = offset.z < 0f;
+            if (onBack) offset = offset.x < 0f ? Vector3.left : Vector3.right;
+
+            // 거인의 소품이 몸보다 느리게 떨어지지 않도록 크기에 맞춰 빨라진다.
+            var giant = Mathf.Max(1f, size);
+            push = body.TransformDirection(offset.normalized) * ((onBack ? BackPushSpeed : PushSpeed) * giant);
+            hop = onBack ? 0f : HopSpeed * giant;
+            var fall = Mathf.Max(0f, startCenter.y - landHeight);
+            var pull = Gravity * giant;
+            var natural = (hop + Mathf.Sqrt(hop * hop + 2f * pull * fall)) / pull;
+            landTime = Mathf.Max(0.05f, Mathf.Min(natural, maxTime));
+            gravity = 2f * (fall + hop * landTime) / (landTime * landTime);
         }
 
         public void Restore()
         {
             if (!dropped) return;
             dropped = false;
+            if (liveEffect) liveEffect.SetActive(true);
             transform.localPosition = restPosition;
             transform.localRotation = restRotation;
         }
@@ -76,7 +88,7 @@ namespace JCJ
             var center = startCenter + push * time;
             center.y = time >= landTime
                 ? landHeight
-                : Mathf.Max(landHeight, startCenter.y + HopSpeed * time - 0.5f * gravity * time * time);
+                : Mathf.Max(landHeight, startCenter.y + hop * time - 0.5f * gravity * time * time);
 
             var rotation = Quaternion.Slerp(startRotation, landRotation, time / landTime);
             // 사망 연출로 줄어드는 크기까지 반영해 중심을 맞춘다.
@@ -94,6 +106,7 @@ namespace JCJ
             var first = true;
             foreach (var filter in GetComponentsInChildren<MeshFilter>(true))
             {
+                if (liveEffect && filter.transform.IsChildOf(liveEffect.transform)) continue;
                 var mesh = filter.sharedMesh.bounds;
                 var matrix = transform.worldToLocalMatrix * filter.transform.localToWorldMatrix;
                 for (var i = 0; i < 8; i++)

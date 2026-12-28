@@ -18,6 +18,7 @@ void OnKilled(EnemyKilledInfo info) => gold += info.Gold;
 var target = hit.collider.GetComponentInParent<IDamageable>();
 target?.TakeDamage(new DamageInfo(damage, hit.point, direction, knockback));
 ```
+- 투사체도 `IDamageable`이라 같은 코드로 격추된다. 한 발이면 터지고, 판정은 보이는 크기보다 넓다(`Prefabs/EnemyProjectile`에서 조정).
 - 약점 배율은 자동 적용되므로 무기에서 곱하지 않는다.
 - 스컹크처럼 지속 피해면 일정 간격으로 `TakeDamage`를 호출한다.
 - 범위 공격은 몸통과 약점 콜라이더가 함께 잡힌다. `EnemyHealth` 기준으로 한 번만 때린다.
@@ -80,6 +81,7 @@ Animator에 `Spawn`, `Attack`, `Hit`, `Die` 트리거와 `Moving`, `Telegraph` b
 ## 효과음
 
 본 게임 씬에 `Prefabs/EnemySounds`를 하나 넣으면 착지, 발걸음, 확성기, 피격 소리가 난다. 카메라에 AudioListener가 있어야 한다.
+- 원본은 모두 CC0라 출처 표기 의무가 없다: Kenney의 Impact Sounds, OpenGameArt의 Male Grunt/Yelling sounds(HaelDB)와 Mech stomp step sound(qubodup).
 - 소리 교체, 크기, 최소 간격은 프리팹 인스펙터에서 조정한다. 믹서를 쓰면 Output에 넣는다.
 - 확성기를 든 적에는 `MegaphoneShout`를 붙인다. 총소리는 무기 담당 몫이라 넣지 않았다.
 - 다른 시스템에서 쓸 때는 `EnemyEvents.BodyHit`, `WeakPointHit`, `Shouted`, `GroundShaken`을 구독한다.

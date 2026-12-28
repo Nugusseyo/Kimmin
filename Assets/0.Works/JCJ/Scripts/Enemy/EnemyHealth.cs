@@ -6,15 +6,16 @@ namespace JCJ
     [DisallowMultipleComponent]
     public sealed class EnemyHealth : MonoBehaviour, IDamageable
     {
-        public event Action<DamageInfo> Damaged;
-        public event Action Died;
+        // 풀에서 재사용되므로 밖에서는 구독이 정리되는 Enemy.Died나 EnemyEvents를 쓴다.
+        internal event Action<DamageInfo> Damaged;
+        internal event Action Died;
 
         public float Max { get; private set; }
         public float Current { get; private set; }
         public bool IsAlive => Current > 0f;
         public float Ratio => Max > 0f ? Current / Max : 0f;
 
-        public void ResetTo(float max)
+        internal void ResetTo(float max)
         {
             Max = max;
             Current = max;
@@ -22,7 +23,8 @@ namespace JCJ
 
         public void TakeDamage(in DamageInfo info)
         {
-            if (!IsAlive || info.Amount <= 0f) return;
+            // NaN도 걸러지도록 부정으로 비교한다.
+            if (!IsAlive || !(info.Amount > 0f)) return;
 
             Current = Mathf.Max(0f, Current - info.Amount);
             Damaged?.Invoke(info);

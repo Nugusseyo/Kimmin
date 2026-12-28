@@ -17,6 +17,8 @@ namespace JCJ
         public sealed class Phase
         {
             [Min(0)] public float startTime;
+            [Tooltip("구간이 시작될 때 한꺼번에 나오는 수")]
+            [Min(0)] public int openingCount;
             [Min(0.1f)] public float spawnInterval = 2f;
             [Min(0.1f)] public float healthMultiplier = 1f;
             [Min(0.1f)] public float damageMultiplier = 1f;
@@ -44,6 +46,11 @@ namespace JCJ
         [field: SerializeField, Min(1)] public float Duration { get; internal set; } = 300f;
         [field: SerializeField, Min(0)] public float BossTime { get; internal set; } = 240f;
         [field: SerializeField] public Enemy BossPrefab { get; internal set; }
+
+        [field: Header("전체 난이도: 무기 화력과 플레이어 체력에 맞춰 여기만 바꾼다")]
+        [field: SerializeField, Min(0.1f)] public float HealthScale { get; internal set; } = 1f;
+        [field: SerializeField, Min(0.1f)] public float DamageScale { get; internal set; } = 1f;
+
         [SerializeField] internal Phase[] phases = Array.Empty<Phase>();
 
         /// <summary>해당 시각에 적용할 구간. 배열 순서와 관계없이 가장 늦게 시작한 구간을 고른다.</summary>
@@ -54,6 +61,15 @@ namespace JCJ
                 if (phase.startTime <= time && (result == null || phase.startTime >= result.startTime))
                     result = phase;
             return result;
+        }
+
+        /// <summary>해당 시각의 구간 번호. 첫 구간이 1.</summary>
+        public int WaveAt(float time)
+        {
+            var wave = 0;
+            foreach (var phase in phases)
+                if (phase.startTime <= time) wave++;
+            return wave;
         }
     }
 }

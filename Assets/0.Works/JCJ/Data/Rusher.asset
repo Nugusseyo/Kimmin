@@ -12,18 +12,20 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9e19906d388826c4a9ae87b91d7500cc, type: 3}
   m_Name: Rusher
   m_EditorClassIdentifier: JCJ.Enemy::JCJ.EnemyData
-  <DisplayName>k__BackingField: Rusher
+  <DisplayName>k__BackingField: "\uD37C\uB9AC \uBC18\uB300 \uC2DC\uC704\uB300"
   <MaxHealth>k__BackingField: 30
   <Gold>k__BackingField: 5
   <IsBoss>k__BackingField: 0
-  <MoveSpeed>k__BackingField: 7
+  <MoveSpeed>k__BackingField: 6
   <KnockbackResistance>k__BackingField: 0
   <HoverHeight>k__BackingField: 0
   <BobAmplitude>k__BackingField: 0
   <BobFrequency>k__BackingField: 2
+  <StrafeWidth>k__BackingField: 0
+  <StrafeSpeed>k__BackingField: 2
   <Damage>k__BackingField: 5
-  <AttackRange>k__BackingField: 4
-  <AttackInterval>k__BackingField: 1.2
-  <TelegraphTime>k__BackingField: 0.4
+  <AttackRange>k__BackingField: 3
+  <AttackInterval>k__BackingField: 1
+  <TelegraphTime>k__BackingField: 0.6
   <SpawnDuration>k__BackingField: 0.4
   <DeathDuration>k__BackingField: 1.1

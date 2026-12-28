@@ -12,8 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9e19906d388826c4a9ae87b91d7500cc, type: 3}
   m_Name: Flyer
   m_EditorClassIdentifier: JCJ.Enemy::JCJ.EnemyData
-  <DisplayName>k__BackingField: Flyer
-  <MaxHealth>k__BackingField: 40
+  <DisplayName>k__BackingField: "\uC81C\uD2B8\uD329 \uAC10\uC2DC\uC6D0"
+  <MaxHealth>k__BackingField: 30
   <Gold>k__BackingField: 10
   <IsBoss>k__BackingField: 0
   <MoveSpeed>k__BackingField: 5
@@ -21,6 +21,8 @@ MonoBehaviour:
   <HoverHeight>k__BackingField: 4
   <BobAmplitude>k__BackingField: 0.5
   <BobFrequency>k__BackingField: 2
+  <StrafeWidth>k__BackingField: 1.6
+  <StrafeSpeed>k__BackingField: 2.4
   <Damage>k__BackingField: 6
   <AttackRange>k__BackingField: 14
   <AttackInterval>k__BackingField: 1.8

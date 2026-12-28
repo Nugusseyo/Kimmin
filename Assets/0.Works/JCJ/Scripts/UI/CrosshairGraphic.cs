@@ -19,8 +19,8 @@ namespace JCJ
         [SerializeField, Min(0)] private float gap = 14f;
         [SerializeField, Min(1)] private float length = 13f;
         [SerializeField, Min(0.5f)] private float width = 3.5f;
-        [SerializeField, Min(0)] private float outlineWidth = 1.5f;
-        [SerializeField] private Color outlineColor = new Color(0f, 0f, 0f, 0.7f);
+        [SerializeField, Min(0)] private float outlineWidth = 2.75f;
+        [SerializeField] private Color outlineColor = new Color(0f, 0f, 0f, 0.9f);
 
         private WeakPointHud hud;
         private float lineScale = 1f;

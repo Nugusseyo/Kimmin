@@ -5,7 +5,6 @@ namespace JCJ
 {
     /// <summary>하늘에서 떨어져 땅을 울리며 착지한다. 전체 길이는 EnemyData의 Spawn Duration을 따른다.</summary>
     [DisallowMultipleComponent]
-    [RequireComponent(typeof(GroundImpact))]
     public sealed class BossEntrance : EnemySpawnMotion
     {
         [SerializeField, Min(0)] private float fallHeight = 32f;
@@ -37,6 +36,7 @@ namespace JCJ
             sequence = null;
         }
 
-        private void Land() => GetComponent<GroundImpact>().Play(transform.position, landStrength);
+        private void Land() => EnemyEvents.RaiseGroundShaken(
+            new GroundShakeInfo(GroundShakeKind.Impact, transform.position, landStrength));
     }
 }

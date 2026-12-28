@@ -9,17 +9,22 @@ namespace JCJ
     {
         [SerializeField, Min(0)] private float visibleTime = 3f;
         [SerializeField, Min(0.01f)] private float fadeTime = 0.25f;
+        [Tooltip("방금 맞은 적이 아니면 이만큼 흐려진다. 여러 적이 겹쳐도 지금 쏘는 적이 눈에 띈다")]
+        [SerializeField, Range(0, 1)] private float idleAlpha = 0.45f;
         [Header("1080p 기준 픽셀")]
         [SerializeField, Min(1)] private float height = 8f;
         [SerializeField, Min(1)] private float minWidth = 60f;
         [SerializeField, Min(1)] private float maxWidth = 150f;
         [SerializeField] private float offset = 14f;
+        [Tooltip("약점이 있는 적은 조준 마커와 겹치지 않게 더 위로 올린다")]
+        [SerializeField] private float weakPointOffset = 56f;
 
         private HealthBarGraphic graphic;
         private CanvasGroup group;
         private Enemy enemy;
         private Vector3 position;
         private float bodyWidth;
+        private float headOffset;
         private float lastRatio;
         private float timer;
 
@@ -32,6 +37,7 @@ namespace JCJ
             }
             enemy = target;
             bodyWidth = target.BodyWidth;
+            headOffset = target.WeakPoints.Count > 0 ? weakPointOffset : offset;
             lastRatio = target.Health.Ratio;
             timer = visibleTime;
             graphic.ResetTo(target.RatioBeforeHit);
@@ -68,9 +74,11 @@ namespace JCJ
 
             var edge = view.WorldToScreenPoint(position + view.transform.right * bodyWidth);
             var width = Mathf.Clamp(Vector2.Distance(screen, edge) / resolution, minWidth, maxWidth);
-            transform.position = new Vector3(screen.x, screen.y + offset * resolution, 0f);
+            transform.position = new Vector3(screen.x, screen.y + headOffset * resolution, 0f);
             transform.localScale = Vector3.one * resolution;
-            group.alpha = Mathf.Clamp01(timer / fadeTime);
+            var focus = !enemy || enemy.DamagedRecently ? 1f : idleAlpha;
+            group.alpha = Mathf.MoveTowards(group.alpha, focus, deltaTime * 4f);
+            group.alpha = Mathf.Min(group.alpha, timer / fadeTime);
             graphic.Tick(lastRatio, new Vector2(width, height), deltaTime);
             return true;
         }

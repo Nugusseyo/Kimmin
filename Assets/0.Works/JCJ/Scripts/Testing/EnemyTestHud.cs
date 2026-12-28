@@ -13,7 +13,7 @@ namespace JCJ.Testing
         [SerializeField] internal TestPlayer player;
         [SerializeField] internal TestGun gun;
         [Tooltip("숫자 키 1번부터 순서대로 소환")]
-        [SerializeField] internal Enemy[] spawnPrefabs;
+        [SerializeField] internal Enemy[] spawnPrefabs = System.Array.Empty<Enemy>();
 
         private string text = "";
         private float refreshTimer;
@@ -42,10 +42,12 @@ namespace JCJ.Testing
             refreshTimer -= Time.unscaledDeltaTime;
             if (refreshTimer > 0f) return;
             refreshTimer = RefreshInterval;
-            text = $"{director.State}  {director.Elapsed:0.0}s (남은 시간 {director.Remaining:0})  x{Time.timeScale:0}\n" +
-                   $"HP {player.Health:0}{(player.Invincible ? " (무적)" : "")}   골드 {Gold}   처치 {Kills}\n" +
-                   $"적 {spawner.AliveCount}   투사체 {spawner.ProjectileCount}\n\n" +
-                   "좌클릭 발사 | 1~5 소환 | T 배속 | G 무적 | F 자동 사격 | B 보스 시간으로 | R 재시작";
+            text = $"{director.State}  웨이브 {director.Wave}  {director.Elapsed:0.0}s " +
+                   $"(남은 시간 {director.Remaining:0})  x{Time.timeScale:0}\n" +
+                   $"HP {player.Health:0}{(player.Invincible ? " (무적)" : "")}   탄약 {gun.Ammo}   " +
+                   $"골드 {Gold}   처치 {Kills}\n" +
+                   $"적 {spawner.AliveCount}   투사체 {spawner.ProjectileCount}\n" +
+                   $"좌클릭 발사 | 1~{spawnPrefabs.Length} 소환 | T 배속 | G 무적 | F 자동 사격 | B 보스 | R 재시작";
         }
 
         private void HandleKeys()
@@ -54,7 +56,8 @@ namespace JCJ.Testing
             if (keyboard == null) return;
 
             for (var i = 0; i < spawnPrefabs.Length && i < 9; i++)
-                if (keyboard[Key.Digit1 + i].wasPressedThisFrame) spawner.Spawn(spawnPrefabs[i], ignoreLimit: true);
+                if (keyboard[Key.Digit1 + i].wasPressedThisFrame)
+                    spawner.SpawnAt(spawnPrefabs[i], spawner.spawnPoints[i % spawner.spawnPoints.Length].position);
 
             if (keyboard.tKey.wasPressedThisFrame) Time.timeScale = Time.timeScale >= 4f ? 1f : Time.timeScale * 2f;
             if (keyboard.gKey.wasPressedThisFrame) player.Invincible = !player.Invincible;
@@ -70,8 +73,10 @@ namespace JCJ.Testing
 
         private void OnGUI()
         {
-            style ??= new GUIStyle(GUI.skin.label) { fontSize = 20 };
-            GUI.Label(new Rect(16, 12, 1200, 200), text, style);
+            style ??= new GUIStyle(GUI.skin.label) { alignment = TextAnchor.LowerLeft };
+            // 위쪽의 보스 체력바와 겹치지 않게 왼쪽 아래에 둔다.
+            style.fontSize = Mathf.RoundToInt(Screen.height * 0.022f);
+            GUI.Label(new Rect(16, 0, Screen.width, Screen.height - 10), text, style);
         }
     }
 }

@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9e19906d388826c4a9ae87b91d7500cc, type: 3}
   m_Name: Tank
   m_EditorClassIdentifier: JCJ.Enemy::JCJ.EnemyData
-  <DisplayName>k__BackingField: Tank
+  <DisplayName>k__BackingField: "\uC9C4\uC555\uB300\uC6D0"
   <MaxHealth>k__BackingField: 250
   <Gold>k__BackingField: 30
   <IsBoss>k__BackingField: 0
@@ -21,8 +21,10 @@ MonoBehaviour:
   <HoverHeight>k__BackingField: 0
   <BobAmplitude>k__BackingField: 0
   <BobFrequency>k__BackingField: 2
+  <StrafeWidth>k__BackingField: 0
+  <StrafeSpeed>k__BackingField: 2
   <Damage>k__BackingField: 25
-  <AttackRange>k__BackingField: 5.5
+  <AttackRange>k__BackingField: 4
   <AttackInterval>k__BackingField: 2.5
   <TelegraphTime>k__BackingField: 1
   <SpawnDuration>k__BackingField: 0.4

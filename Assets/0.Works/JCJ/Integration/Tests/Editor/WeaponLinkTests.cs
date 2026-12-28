@@ -1,0 +1,162 @@
+using System.Collections;
+using System.Collections.Generic;
+using JJM.Shop;
+using JYG.Weapons;
+using NUnit.Framework;
+using UnityEngine;
+using UnityEngine.TestTools;
+
+namespace JCJ.Integration.Tests
+{
+    /// <summary>JYG 무기의 명중이 적의 몸, 약점, 투사체에 정확히 전달되는지 확인한다.</summary>
+    public sealed class WeaponLinkTests : GameSession
+    {
+        private static readonly Vector3 Front = new Vector3(0f, 0f, 9f);
+
+        private readonly List<BodyHitInfo> bodyHits = new List<BodyHitInfo>();
+        private readonly List<WeakPointHitInfo> weakHits = new List<WeakPointHitInfo>();
+
+        private void Listen()
+        {
+            bodyHits.Clear();
+            weakHits.Clear();
+            EnemyEvents.BodyHit += bodyHits.Add;
+            EnemyEvents.WeakPointHit += weakHits.Add;
+        }
+
+        [UnityTest]
+        public IEnumerator Bullet_HitsBodyOnce_AndChargesSkill()
+        {
+            Listen();
+            var enemy = SpawnStill("Shooter", Front);
+            yield return Ready(enemy);
+            yield return Shoot((int)WeaponType.CatRepeater, enemy.AttachPoint.position);
+
+            Assert.AreEqual(1, bodyHits.Count);
+            Assert.AreEqual(40f, enemy.Health.Current);
+            Assert.Greater(Weapons.GetComponent<SkillGauge>().Current, 0f);
+        }
+
+        [UnityTest]
+        public IEnumerator Bullet_TouchingBodyAndWeakPoint_CountsAsWeakPoint()
+        {
+            Listen();
+            var tank = SpawnStill("Tank", Front);
+            yield return Ready(tank);
+            var before = tank.Health.Current;
+            yield return Shoot((int)WeaponType.CatRepeater, tank.WeakPoints[0].transform.position);
+
+            Assert.AreEqual(1, weakHits.Count);
+            Assert.AreEqual(0, bodyHits.Count);
+            Assert.AreEqual(before - weakHits[0].Damage, tank.Health.Current, 0.01f);
+            Assert.Greater(weakHits[0].Damage, 10f);
+        }
+
+        [UnityTest]
+        public IEnumerator Shotgun_CountsEveryPelletOnce()
+        {
+            Listen();
+            var shotgun = Weapons.Weapons[(int)WeaponType.HedgehogShotgun];
+            shotgun.AddFlat(WeaponStatType.SpreadAngle, -shotgun.SpreadAngle);
+            var enemy = SpawnStill("Shooter", Front);
+            yield return Ready(enemy);
+            yield return Shoot((int)WeaponType.HedgehogShotgun, enemy.AttachPoint.position);
+
+            Assert.AreEqual(shotgun.ProjectileCount, bodyHits.Count);
+            Assert.AreEqual(50f - shotgun.ProjectileCount * shotgun.Damage, enemy.Health.Current, 0.01f);
+        }
+
+        [UnityTest]
+        public IEnumerator Cannon_BlastReachesNeighboursOnly()
+        {
+            var hit = SpawnStill("Shooter", Front, 4f);
+            var near = SpawnStill("Shooter", Front + Vector3.right * 1.5f, 4f);
+            var far = SpawnStill("Shooter", Front + Vector3.right * 6f, 4f);
+            yield return Ready(hit, near, far);
+            yield return Shoot((int)WeaponType.DogCannon, hit.AttachPoint.position);
+
+            Assert.AreEqual(150f, hit.Health.Current, "직접 맞은 적은 폭발 피해를 겹쳐 받지 않는다");
+            Assert.AreEqual(150f, near.Health.Current);
+            Assert.AreEqual(200f, far.Health.Current);
+        }
+
+        [UnityTest]
+        public IEnumerator Sniper_PiercesOnlyAfterUpgrade()
+        {
+            var front = SpawnStill("Shooter", Front, 10f);
+            var back = SpawnStill("Shooter", Front + Vector3.forward * 2f, 10f);
+            yield return Ready(front, back);
+            yield return Shoot((int)WeaponType.BeeSniper, front.AttachPoint.position);
+            Assert.AreEqual(420f, front.Health.Current);
+            Assert.AreEqual(500f, back.Health.Current);
+
+            Shop.AddGold(5000);
+            Buy(WeaponType.BeeSniper, UpgradeStat.PierceCount);
+            yield return Shoot((int)WeaponType.BeeSniper, front.AttachPoint.position);
+            Assert.AreEqual(340f, front.Health.Current);
+            Assert.AreEqual(420f, back.Health.Current);
+        }
+
+        [UnityTest]
+        public IEnumerator Woodpecker_KeepsPecking_ThenLeaves()
+        {
+            var enemy = SpawnStill("Shooter", Front, 10f);
+            yield return Ready(enemy);
+            yield return Shoot((int)WeaponType.Woodpecker, enemy.AttachPoint.position);
+            var weapon = Weapons.Weapons[(int)WeaponType.Woodpecker];
+            yield return Until(() => false, 1.1f);
+            var pecked = 500f - enemy.Health.Current;
+            Assert.GreaterOrEqual(pecked, weapon.Damage * 4f);
+
+            yield return Until(() => false, 3f);
+            var total = 500f - enemy.Health.Current;
+            yield return Until(() => false, 1f);
+            Assert.Greater(total, pecked);
+            Assert.AreEqual(total, 500f - enemy.Health.Current, "시간이 지나면 새가 떠난다");
+        }
+
+        [UnityTest]
+        public IEnumerator Laser_SpendsGauge_AndHits()
+        {
+            var enemy = SpawnStill("Shooter", Front, 10f);
+            yield return Ready(enemy);
+            var gauge = Weapons.GetComponent<SkillGauge>();
+            gauge.Add(100f);
+            Aim(enemy.AttachPoint.position);
+            Weapons.GetComponent<LaserSkill>().Execute();
+            yield return null;
+            yield return null;
+
+            Assert.AreEqual(0f, gauge.Current);
+            Assert.AreEqual(100f, enemy.Health.Current);
+        }
+
+        [UnityTest]
+        public IEnumerator EnemyProjectile_IsShotDownByBullets()
+        {
+            EnemyProjectile fired = null;
+            var shotDown = 0;
+            EnemyEvents.ProjectileFired += info => fired = info.Projectile;
+            EnemyEvents.ProjectileShotDown += _ => shotDown++;
+            Spawner.SpawnAt(LoadEnemy("Shooter"), new Vector3(0f, 0f, 13f));
+            yield return Until(() => fired, 8f);
+            Assert.IsNotNull(fired, "원거리 적이 쏘지 않았다");
+
+            var cat = Weapons.Weapons[(int)WeaponType.CatRepeater];
+            var nextShot = 0f;
+            yield return Until(() =>
+            {
+                if (fired.gameObject.activeInHierarchy && Time.time >= nextShot)
+                {
+                    nextShot = Time.time + 0.143f;
+                    Aim(fired.transform.position);
+                    cat.Execute();
+                }
+                return shotDown > 0;
+            }, 3f);
+
+            Assert.AreEqual(1, shotDown);
+            Assert.AreEqual(Player.Max, Player.Current);
+        }
+    }
+}

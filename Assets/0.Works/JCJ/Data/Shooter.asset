@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9e19906d388826c4a9ae87b91d7500cc, type: 3}
   m_Name: Shooter
   m_EditorClassIdentifier: JCJ.Enemy::JCJ.EnemyData
-  <DisplayName>k__BackingField: Shooter
+  <DisplayName>k__BackingField: "\uD655\uC131\uAE30 \uC2DC\uC704\uAFBC"
   <MaxHealth>k__BackingField: 50
   <Gold>k__BackingField: 10
   <IsBoss>k__BackingField: 0
@@ -21,6 +21,8 @@ MonoBehaviour:
   <HoverHeight>k__BackingField: 0
   <BobAmplitude>k__BackingField: 0
   <BobFrequency>k__BackingField: 2
+  <StrafeWidth>k__BackingField: 0
+  <StrafeSpeed>k__BackingField: 2
   <Damage>k__BackingField: 8
   <AttackRange>k__BackingField: 12
   <AttackInterval>k__BackingField: 2.2

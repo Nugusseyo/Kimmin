@@ -1,0 +1,166 @@
+using NUnit.Framework;
+using UnityEngine;
+
+namespace JCJ.Tests
+{
+    /// <summary>약점의 배율, 파괴, 여닫기, 본 따라가기와 방패.</summary>
+    public sealed class WeakPointTests : EnemyTestBase
+    {
+        [Test]
+        public void WeakPoint_AppliesMultiplierOnce_BreaksAndRestores()
+        {
+            var enemy = CreateEnemy();
+            var weakPoint = AddWeakPoint(enemy, breakHealth: 5f);
+            Spawn(enemy, 10f);
+
+            weakPoint.TakeDamage(new DamageInfo(5f));
+            Assert.AreEqual(20f, enemy.Health.Current, "배율 2가 한 번만 적용된다");
+            Assert.IsTrue(weakPoint.IsBroken);
+            weakPoint.TakeDamage(new DamageInfo(5f));
+            Assert.AreEqual(20f, enemy.Health.Current, "부서진 약점은 더 맞지 않는다");
+
+            enemy.Spawn(CreateContext());
+            Assert.IsTrue(weakPoint.IsAlive, "다시 나오면 약점도 되살아난다");
+        }
+
+        [Test]
+        public void HiddenWeakPoint_IgnoresDamageUntilOpened()
+        {
+            var enemy = CreateEnemy();
+            var weakPoint = AddWeakPoint(enemy, alwaysExposed: false);
+            Spawn(enemy, 10f);
+            Assert.IsFalse(weakPoint.GetComponent<Collider>().enabled, "닫힌 약점이 총알을 막으면 안 된다");
+
+            weakPoint.TakeDamage(new DamageInfo(5f));
+            Assert.AreEqual(30f, enemy.Health.Current);
+            Assert.IsEmpty(Events.WeakPointHits);
+
+            weakPoint.Open();
+            Assert.IsTrue(weakPoint.GetComponent<Collider>().enabled);
+            weakPoint.TakeDamage(new DamageInfo(5f));
+            Assert.AreEqual(20f, enemy.Health.Current);
+
+            weakPoint.SetExposed(false);
+            weakPoint.TakeDamage(new DamageInfo(5f));
+            Assert.AreEqual(20f, enemy.Health.Current, "다시 닫으면 맞지 않는다");
+        }
+
+        [Test]
+        public void DeathClosesWeakPoint_AndHitReportsBreakRatio()
+        {
+            var enemy = CreateEnemy();
+            var weakPoint = AddWeakPoint(enemy, breakHealth: 10f);
+            var ratio = -1f;
+            weakPoint.Hit += w => ratio = w.BreakRatio;
+            Spawn(enemy, 10f);
+
+            weakPoint.TakeDamage(new DamageInfo(4f));
+            Assert.AreEqual(0.6f, ratio, 0.001f);
+            enemy.Health.TakeDamage(new DamageInfo(999f));
+            Assert.IsFalse(weakPoint.GetComponent<Collider>().enabled);
+        }
+
+        [Test]
+        public void WeakPointHit_ReportsScaledDamageBreakAndKill()
+        {
+            var enemy = CreateEnemy();
+            var weakPoint = AddWeakPoint(enemy, breakHealth: 8f);
+            Spawn(enemy, 10f);
+
+            weakPoint.TakeDamage(new DamageInfo(4f));
+            weakPoint.TakeDamage(new DamageInfo(4f));
+            weakPoint.Open();
+            weakPoint.TakeDamage(new DamageInfo(99f, Vector3.one));
+
+            var hits = Events.WeakPointHits;
+            Assert.AreEqual(3, hits.Count);
+            Assert.AreEqual(8f, hits[0].Damage);
+            Assert.AreEqual(weakPoint.transform.position, hits[0].Position, "맞은 위치를 모르면 약점의 위치를 쓴다");
+            Assert.IsFalse(hits[0].Broke);
+            Assert.IsTrue(hits[1].Broke, "내구도를 다 깎은 공격만 파괴로 알린다");
+            Assert.IsTrue(hits[2].Killed);
+            Assert.IsFalse(hits[2].Broke, "처치와 파괴를 함께 알리지 않는다");
+            Assert.AreEqual(Vector3.one, hits[2].Position);
+            Assert.IsEmpty(Events.BodyHits, "약점에 맞은 것을 몸통에 맞았다고 알리지 않는다");
+            Assert.AreEqual(1, Events.Killed.Count);
+        }
+
+        [Test]
+        public void Shield_ReducesDamageAndReportsBlocked()
+        {
+            var enemy = CreateEnemy();
+            var shield = AddShield(enemy);
+            Spawn(enemy, 10f);
+
+            shield.TakeDamage(new DamageInfo(10f));
+            Assert.AreEqual(27f, enemy.Health.Current, 0.001f, "방패는 피해의 30%만 들여보낸다");
+            enemy.Health.TakeDamage(new DamageInfo(10f));
+            Assert.AreEqual(17f, enemy.Health.Current, 0.001f, "방패가 있어도 몸에 직접 맞으면 그대로 들어간다");
+
+            Assert.AreEqual(2, Events.BodyHits.Count);
+            Assert.IsTrue(Events.BodyHits[0].Blocked);
+            Assert.AreEqual(3f, Events.BodyHits[0].Damage, 0.001f, "막힌 피해는 줄어든 값으로 알린다");
+            Assert.IsFalse(Events.BodyHits[1].Blocked);
+            Assert.AreEqual(10f, Events.BodyHits[1].Damage);
+        }
+
+        [Test]
+        public void Shield_KillThroughItStillGivesGold()
+        {
+            var enemy = CreateEnemy();
+            var shield = AddShield(enemy);
+            Spawn(enemy, 10f);
+
+            shield.TakeDamage(new DamageInfo(100f));
+            Assert.IsTrue(Events.BodyHits[0].Killed);
+            Assert.AreEqual(1, Events.Killed.Count);
+            Assert.IsFalse(shield.IsAlive, "쓰러진 적의 방패는 더 맞지 않는다");
+        }
+
+        [TestCase(0.3f, 3f)]
+        [TestCase(2f, 10f)]
+        public void PassedOnDamage_ScalesKnockbackDownButNeverUp(float multiplier, float expected)
+        {
+            var info = new DamageInfo(10f, Vector3.one, Vector3.forward, 10f).Through(HitPart.Shield, multiplier);
+            Assert.AreEqual(expected, info.Knockback, 0.001f);
+            Assert.AreEqual(10f * multiplier, info.Amount, 0.001f);
+            Assert.AreEqual(Vector3.forward, info.Direction);
+            Assert.AreEqual(Vector3.one, info.PointOr(Vector3.zero));
+        }
+
+        [Test]
+        public void FollowBone_KeepsPlaceOnMovingBoneAcrossRespawns()
+        {
+            var enemy = CreateEnemy();
+            var bone = CreateChild(enemy.transform, "Bone");
+            bone.localPosition = Vector3.up;
+            var weakPoint = AddWeakPoint(enemy);
+            weakPoint.transform.localPosition = new Vector3(0f, 1f, 0.5f);
+            weakPoint.followBone = bone;
+            Spawn(enemy, 10f);
+
+            // 배치할 때 본에서 앞으로 0.5m였다. 본이 옮겨지고 돌면 그 앞을 따라가야 한다.
+            bone.localPosition = new Vector3(1f, 2f, 0f);
+            bone.localRotation = Quaternion.Euler(0f, 90f, 0f);
+            weakPoint.SendMessage("LateUpdate");
+            AssertPlace(new Vector3(1.5f, 2f, 0f), "본과 함께 옮겨지고 돌아야 한다");
+
+            enemy.Spawn(CreateContext());
+            weakPoint.SendMessage("LateUpdate");
+            AssertPlace(new Vector3(1.5f, 2f, 0f), "움직이던 자세를 새 기준으로 삼으면 안 된다");
+
+            void AssertPlace(Vector3 expected, string message) => Assert.AreEqual(0f,
+                Vector3.Distance(expected, enemy.transform.InverseTransformPoint(weakPoint.transform.position)),
+                0.001f, message);
+        }
+
+        private static EnemyShield AddShield(Enemy enemy)
+        {
+            var item = CreateChild(enemy.transform, "Shield").gameObject;
+            item.AddComponent<BoxCollider>();
+            var shield = item.AddComponent<EnemyShield>();
+            shield.damageMultiplier = 0.3f;
+            return shield;
+        }
+    }
+}

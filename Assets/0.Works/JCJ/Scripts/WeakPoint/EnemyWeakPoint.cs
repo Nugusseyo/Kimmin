@@ -28,8 +28,9 @@ namespace JCJ
         private bool exposed;
         private bool cached;
 
-        public event Action<EnemyWeakPoint> Hit;
-        public event Action<EnemyWeakPoint> Broken;
+        // 풀에서 재사용되므로 밖에서는 EnemyEvents.WeakPointHit을 쓴다.
+        internal event Action<EnemyWeakPoint> Hit;
+        internal event Action<EnemyWeakPoint> Broken;
 
         public float Radius => radius;
         /// <summary>남은 내구도 비율. 파괴할 수 없는 약점은 음수.</summary>
@@ -57,11 +58,10 @@ namespace JCJ
 
         public void TakeDamage(in DamageInfo info)
         {
-            if (!IsAlive || info.Amount <= 0f) return;
+            if (!IsAlive || !(info.Amount > 0f)) return;
 
-            var hit = info.AsWeakPointHit(damageMultiplier);
-            // 무기가 맞은 위치를 넘기지 않았으면 약점 중심을 쓴다.
-            var position = info.Point == default ? transform.position : info.Point;
+            var hit = info.Through(HitPart.WeakPoint, damageMultiplier);
+            var position = info.PointOr(transform.position);
             owner.TakeDamage(hit);
             if (breakable) remainingBreakHealth -= info.Amount;
 

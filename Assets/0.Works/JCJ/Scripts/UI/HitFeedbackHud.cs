@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace JCJ
 {
-    /// <summary>약점 명중 이벤트를 받아 데미지 숫자와 히트 마커를 재생한다.</summary>
+    /// <summary>명중 이벤트를 받아 데미지 숫자와 히트 마커를 재생한다.</summary>
     [DefaultExecutionOrder(1001)]
     [RequireComponent(typeof(WeakPointHud))]
     public sealed class HitFeedbackHud : MonoBehaviour
@@ -20,6 +20,9 @@ namespace JCJ
         private WeakPointHud hud;
         private float nextSide = 1f;
 
+        /// <summary>데미지 숫자를 보여줄지. 설정 화면에서 끌 때 쓴다. 히트 마커는 남는다.</summary>
+        public bool ShowNumbers { get; set; } = true;
+
         private void Awake()
         {
             hud = GetComponent<WeakPointHud>();
@@ -28,13 +31,17 @@ namespace JCJ
 
         private void OnEnable()
         {
+            EnemyEvents.BodyHit += OnBodyHit;
             EnemyEvents.WeakPointHit += OnWeakPointHit;
+            EnemyEvents.ProjectileShotDown += OnProjectileShotDown;
             if (hitMarker) hitMarker.Stop();
         }
 
         private void OnDisable()
         {
+            EnemyEvents.BodyHit -= OnBodyHit;
             EnemyEvents.WeakPointHit -= OnWeakPointHit;
+            EnemyEvents.ProjectileShotDown -= OnProjectileShotDown;
             numbers.Clear();
             pool.ReleaseAll();
             if (hitMarker) hitMarker.Stop();
@@ -42,17 +49,32 @@ namespace JCJ
 
         private void OnDestroy() => pool.Dispose();
 
-        private void OnWeakPointHit(WeakPointHitInfo info)
+        private void OnBodyHit(BodyHitInfo info)
         {
-            if (hitMarker) hitMarker.Play(info.Broke || info.Killed);
-            if (!numberPrefab) return;
+            var style = info.Killed ? HitStyle.Finish : info.Blocked ? HitStyle.Blocked : HitStyle.Body;
+            Show(info.Enemy, info.Damage, info.Position, style);
+        }
+
+        private void OnWeakPointHit(WeakPointHitInfo info) => Show(info.WeakPoint, info.Damage, info.Position,
+            info.Broke || info.Killed ? HitStyle.Finish : HitStyle.WeakPoint);
+
+        private void OnProjectileShotDown(ProjectileShotDownInfo info)
+        {
+            if (hitMarker) hitMarker.Play(HitStyle.WeakPoint);
+        }
+
+        private void Show(object source, float damage, Vector3 position, HitStyle style)
+        {
+            if (hitMarker) hitMarker.Play(style);
+            if (!numberPrefab || !ShowNumbers) return;
 
             foreach (var number in numbers)
-                if (number.TryMerge(info)) return;
+                if (number.TryAdd(source, damage, style)) return;
 
             if (numbers.Count >= maxNumbers) RemoveAt(0);
             var created = pool.Get(numberPrefab, Vector3.zero, Quaternion.identity);
-            created.Show(info, nextSide);
+            created.Show(source, position, nextSide);
+            created.TryAdd(source, damage, style);
             nextSide = -nextSide;
             numbers.Add(created);
         }

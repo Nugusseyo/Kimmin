@@ -21,9 +21,11 @@ MonoBehaviour:
   <HoverHeight>k__BackingField: 0
   <BobAmplitude>k__BackingField: 0
   <BobFrequency>k__BackingField: 2
+  <StrafeWidth>k__BackingField: 0
+  <StrafeSpeed>k__BackingField: 2
   <Damage>k__BackingField: 12
   <AttackRange>k__BackingField: 20
   <AttackInterval>k__BackingField: 1.5
   <TelegraphTime>k__BackingField: 1
-  <SpawnDuration>k__BackingField: 1
-  <DeathDuration>k__BackingField: 1.8
+  <SpawnDuration>k__BackingField: 2
+  <DeathDuration>k__BackingField: 3
