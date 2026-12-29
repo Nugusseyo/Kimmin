@@ -117,6 +117,6 @@ Animator를 새로 만들 때 쓰는 파라미터는 다음과 같다. 없는 �
 
 ## 효과음
 적의 소리는 `EnemySounds`가 모두 낸다. 카메라에 AudioListener가 있어야 한다.
-- 소리 교체, 크기, 최소 간격은 `Prefabs/EnemySounds`에서 조정한다. 믹서를 쓰면 Output에 넣는다.
+- 소리 교체, 크기, 최소 간격, 음높이 폭, 우선순위, 겹칠 수 있는 수는 `Prefabs/EnemySounds`에서 조정한다. 믹서를 쓰면 Output에 넣는다.
 - 어떤 적이 무슨 소리로 공격하는지는 적에 붙은 `AttackAnnouncer`의 종류로 정한다.
 - 원본은 모두 CC0라 출처 표기 의무가 없다: Kenney의 Impact Sounds, OpenGameArt의 Male Grunt/Yelling sounds(HaelDB)와 Mech stomp step sound(qubodup).

@@ -10,6 +10,7 @@ namespace JYG.Weapons
         private WeaponAim _aim;
         private WeaponAnimator _animator;
 
+        protected WeaponAim Aim => _aim;
         protected Vector3 MuzzlePosition => firePoint.position;
         protected float FireAnimationSpeed => _animator.FireSpeed;
 
@@ -26,9 +27,11 @@ namespace JYG.Weapons
             base.Execute();
             if (!canExecute) return;
 
-            _animator.PlayFire();
+            PlayFire();
             Shoot(_aim.Target);
         }
+
+        protected void PlayFire() => _animator.PlayFire();
 
         /// <summary>발사한다. 한 번에 여러 발이면 퍼뜨린다. 발사 시점이나 연출이 다른 총은 override한다.</summary>
         protected virtual void Shoot(AimTarget target)
@@ -53,7 +56,10 @@ namespace JYG.Weapons
         }
 
         /// <summary>총구에서 조준한 곳까지의 방향과 거리. 반동으로 총이 흔들리는 중에도 조준한 곳으로 나가도록, 총구 방향 대신 이것을 쓴다.</summary>
-        protected Vector3 GetMuzzleToAim(AimTarget target) => (target.IsValid ? target.Position : _aim.AimPoint) - MuzzlePosition;
+        protected Vector3 GetMuzzleToAim(AimTarget target) => GetAimPosition(target) - MuzzlePosition;
+
+        /// <summary>조준한 곳. 대상을 잡았으면 그 대상의 위치다.</summary>
+        protected Vector3 GetAimPosition(AimTarget target) => target.IsValid ? target.Position : _aim.AimPoint;
 
         /// <summary>한 발을 내보낸다. 기본은 투사체이고, 대상이 있으면 따라간다. 투사체가 아닌 것을 쏘는 총은 override한다.</summary>
         /// <param name="distance">조준한 지점까지의 거리</param>

@@ -5,7 +5,7 @@ namespace JYG.Weapons
 {
     /// <summary>
     /// 스킬 게이지를 들고 있는 무기의 궁극기 이름과 색으로 보여준다.
-    /// 가득 차면 깜빡이며 누를 버튼을 알려주고, 폭주하는 스컹크를 들고 있으면 게이지 대신 남은 시간을 보여준다.
+    /// 가득 차면 깜빡이며 누를 버튼을 알려주고, 이미 쓴 궁극기가 이어지는 무기를 들고 있으면 게이지 대신 남은 양을 보여준다.
     /// </summary>
     public class UltimateGaugeHUD : MonoBehaviour
     {
@@ -17,6 +17,8 @@ namespace JYG.Weapons
         [SerializeField] private Text label;
         [Tooltip("궁극기가 있는 무기를 들었을 때 채우는 그림. 궁극기 색이 곱해지므로 흰색 그림을 넣는다. 비워 두면 바꾸지 않는다")]
         [SerializeField] private Sprite ultimateFill;
+        [Tooltip("게이지를 끊어 쓰는 궁극기에서 한 단위마다 그어 주는 눈금. 모자라면 있는 만큼만 긋는다")]
+        [SerializeField] private RectTransform[] ticks;
 
         [Header("카드 (비워 두면 표시하지 않는다)")]
         [Tooltip("게이지 옆의 카드. 처음 들어 있는 그림은 궁극기가 없는 무기를 들었을 때 쓴다")]
@@ -52,12 +54,14 @@ namespace JYG.Weapons
             Weapon weapon = weaponController.CurrentWeapon;
             if (weapon == null) return;
 
-            if (weapon is Flamethrower { IsRampaging: true } skunk)
+            if (weapon is ILastingUltimate { IsUltimateActive: true } lasting)
             {
-                Show(weapon.Ultimate, skunk.RampageRatio, $"{skunk.RampageTime:0.0}초", 1f);
+                Show(weapon.Ultimate, lasting.UltimateRatio, lasting.UltimateLeft, 1f);
+                ShowTicks(0f);
                 return;
             }
 
+            ShowTicks(weapon.Ultimate != null ? weapon.Ultimate.GaugeStep : 0f);
             float ratio = skillGauge.Ratio;
             if (ratio >= 1f)
                 Show(weapon.Ultimate, ratio, readyText, Mathf.Lerp(1f, dimAlpha, Mathf.PingPong(Time.unscaledTime * blinkRate * 2f, 1f)));
@@ -73,6 +77,19 @@ namespace JYG.Weapons
             fill.rectTransform.anchorMax = new Vector2(ratio, 1f);
             label.text = $"{(ultimate != null ? ultimate.DisplayName : laserName)}  {state}";
             if (card != null) ShowCard(ultimate);
+        }
+
+        /// <param name="step">눈금 사이의 간격. 0이면 긋지 않는다</param>
+        private void ShowTicks(float step)
+        {
+            for (int i = 0; i < ticks.Length; i++)
+            {
+                float position = step * (i + 1);
+                // 막대의 양 끝에는 긋지 않는다.
+                ticks[i].gameObject.SetActive(position > 0f && position < 0.99f);
+                ticks[i].anchorMin = new Vector2(position, ticks[i].anchorMin.y);
+                ticks[i].anchorMax = new Vector2(position, ticks[i].anchorMax.y);
+            }
         }
 
         private void ShowCard(UltimateDataSO ultimate)

@@ -58,7 +58,12 @@ namespace JCJ
             LastHitBrokeShield = false;
 
             var remaining = info.Amount;
-            LastHitAbsorbedByShield = ShieldCurrent > 0f;
+            if (info.Shield == ShieldRule.Break && ShieldCurrent > 0f)
+            {
+                ShieldCurrent = 0f;
+                LastHitBrokeShield = true;
+            }
+            LastHitAbsorbedByShield = info.Shield == ShieldRule.Absorb && ShieldCurrent > 0f;
             if (LastHitAbsorbedByShield)
             {
                 var absorbed = Mathf.Min(ShieldCurrent, remaining);

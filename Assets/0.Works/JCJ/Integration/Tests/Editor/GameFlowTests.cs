@@ -85,6 +85,41 @@ namespace JCJ.Integration.Tests
         }
 
         [UnityTest]
+        public IEnumerator Cover_BarricadeTakesHits_WhileSpaceIsHeld()
+        {
+            RouteInput();
+            keyboard = InputSystem.AddDevice<Keyboard>();
+            var cover = Weapons.GetComponent<PlayerCover>();
+            var controls = Weapons.GetComponent<PlayerControls>();
+            var denied = 0;
+            controls.CoverDenied += () => denied++;
+            controls.enabled = true;
+
+            InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.Space));
+            yield return Until(() => cover.Amount >= 1f, 1f);
+            Assert.IsTrue(cover.IsHiding, "누르고 있는 동안 숨는다");
+            var before = Barricade.Current;
+            Player.TakeDamage(new DamageInfo(10f));
+            Assert.AreEqual(Player.Max, Player.Current);
+            Assert.AreEqual(before - 10f, Barricade.Current, 0.01f, "바리케이드가 대신 맞는다");
+            var ammo = Weapons.CurrentWeapon.CurrentAmmo;
+            Weapons.Execute();
+            Assert.AreEqual(ammo, Weapons.CurrentWeapon.CurrentAmmo, "숨은 동안에는 쏘지 않는다");
+
+            InputSystem.QueueStateEvent(keyboard, new KeyboardState());
+            yield return Until(() => cover.Amount <= 0f, 1f);
+            Assert.IsFalse(cover.IsHiding, "떼면 일어난다");
+            Player.TakeDamage(new DamageInfo(10f));
+            Assert.AreEqual(Player.Max - 10f, Player.Current, 0.01f);
+
+            Barricade.TakeDamage(new DamageInfo(99999f));
+            InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.Space));
+            yield return Until(() => denied > 0, 1f);
+            Assert.AreEqual(1, denied);
+            Assert.IsFalse(cover.IsHiding, "바리케이드가 없으면 숨을 수 없다");
+        }
+
+        [UnityTest]
         public IEnumerator DepletedWeapon_IsReplaced_AndHudFollows()
         {
             var first = Weapons.CurrentWeapon;
@@ -334,7 +369,7 @@ namespace JCJ.Integration.Tests
             InputSystem.QueueStateEvent(mouse, new MouseState());
             yield return Until(() => sniper.CurrentAmmo < ammo, 1f);
             Assert.AreEqual(ammo - 1, sniper.CurrentAmmo, "떼면 한 발 나간다");
-            Assert.That(sniper.HitDamage, Is.InRange(40f, 159f), "덜 모으면 약하다");
+            Assert.That(sniper.HitDamage, Is.InRange(sniper.Damage * 0.5f, sniper.Damage * 2f - 1f), "덜 모으면 약하다");
             yield return null;
             Assert.IsFalse(scope.activeSelf);
 
@@ -364,9 +399,12 @@ namespace JCJ.Integration.Tests
             mouse = InputSystem.AddDevice<Mouse>();
             Weapons.GetComponent<PlayerControls>().enabled = true;
             var gauge = Weapons.GetComponent<SkillGauge>();
+            var fired = 0;
+            Weapons.GetComponent<PlayerControls>().Fired += _ => fired++;
             for (var i = 0; i < Weapons.Weapons.Count; i++)
             {
                 yield return Hold(i);
+                fired = 0;
                 var before = enemy.Health.Current;
                 gauge.Add(100f);
                 Vector2 point = Camera.main.WorldToScreenPoint(enemy.AttachPoint.position);
@@ -381,8 +419,19 @@ namespace JCJ.Integration.Tests
                     Assert.IsTrue(((Flamethrower)Weapons.Weapons[i]).IsRampaging);
                     continue;
                 }
+                // 고슴도치의 가시는 쏘아야 솟고, 채운 탄창을 다 쏘면 다음 무기로 넘어간다.
+                if (i == (int)WeaponType.HedgehogShotgun)
+                {
+                    InputSystem.QueueStateEvent(mouse, new MouseState { position = point }.WithButton(MouseButton.Left));
+                    yield return Until(() => Weapons.CurrentWeapon != Weapons.Weapons[i], 5f);
+                    yield return MoveMouse(point);
+                    Assert.AreEqual(Weapons.Weapons[i].MagazineSize, fired, "채운 탄창만큼 쏘아야 한다");
+                }
                 yield return Until(() => enemy.Health.Current < before || !enemy.IsAlive, 4f);
                 Assert.Less(enemy.Health.Current, before, $"{i}번 무기의 궁극기가 적을 맞히지 못했다");
+                if (i == (int)WeaponType.DogCannon) Assert.Greater(fired, 0, "스스로 쏠 때도 소리와 화면에 알린다");
+                // 길고양이가 남아 있으면 다음 무기 대신 적을 맞힌다.
+                if (i == (int)WeaponType.CatRepeater) Object.Destroy(Object.FindAnyObjectByType<CatSquad>().gameObject);
                 if (!enemy.IsAlive || enemy.Health.Current < 300f)
                 {
                     Spawner.DespawnAll();

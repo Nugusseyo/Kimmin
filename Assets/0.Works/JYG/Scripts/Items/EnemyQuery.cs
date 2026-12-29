@@ -6,7 +6,7 @@ using Object = UnityEngine.Object;
 
 namespace JYG.Items
 {
-    /// <summary>아이템이 맞힐 적을 찾는다. 나타나는 중인 적은 아직 맞지 않으므로 뺀다.</summary>
+    /// <summary>아이템과 궁극기가 맞힐 적을 찾는다. 나타나는 중인 적은 아직 맞지 않으므로 뺀다.</summary>
     public static class EnemyQuery
     {
         private static EnemySpawner _spawner;

@@ -8,6 +8,10 @@ namespace JYG.Weapons
     {
         // 표면에 딱 붙은 점은 움직이는 대상을 스칠 수 있어, 조금 안쪽을 노린다.
         private const float HitPointDepth = 0.1f;
+        // 스스로 조준하는 무기가 대상을 바꿀 때 홱 돌지 않게 한다. 클수록 빨리 돈다.
+        private const float LookSpeed = 14f;
+        // 조준점 쪽으로 이만큼(도) 돌아왔으면 다시 조준점을 바로 따른다.
+        private const float LookReturnAngle = 1f;
 
         [SerializeField] private Transform weaponHolder;
 
@@ -24,11 +28,16 @@ namespace JYG.Weapons
 
         [Header("오토에임")]
         [SerializeField] private bool autoAim = true;
-        [Tooltip("조준점으로 쏘는 구체 레이의 반지름. 클수록 조준점에서 먼 적도 잡는다")]
+        [Tooltip("조준점으로 쏘는 구체 레이의 반지름. 클수록 조준점에서 먼 적도 잡는다. 무기 데이터의 AutoAimScale을 곱해서 쓴다")]
         [SerializeField, Min(0f)] private float autoAimRadius = 2.5f;
 
         private readonly RaycastHit[] _hits = new RaycastHit[64];
         private Camera _camera;
+        private WeaponController _controller;
+        private AimTarget _lookTarget;
+        private bool _isLookingAway;
+        private Vector3 _shiftPosition;
+        private float _shiftRatio;
 
         public Vector2 ScreenPosition { get; private set; }
         /// <summary>오토에임이 잡은 대상. 없으면 IsValid가 false다.</summary>
@@ -41,6 +50,7 @@ namespace JYG.Weapons
         private void Awake()
         {
             _camera = Camera.main;
+            _controller = GetComponent<WeaponController>();
         }
 
         public void Aim(Vector2 screenPosition)
@@ -49,11 +59,44 @@ namespace JYG.Weapons
 
             Vector3 weaponPosition = _camera.ViewportToWorldPoint(
                 new Vector3(viewportPosition.x, viewportPosition.y, weaponDistance));
+            weaponPosition = Vector3.Lerp(weaponPosition, _shiftPosition, _shiftRatio);
             AimPoint = GetAimPoint(screenPosition);
-            Vector3 direction = AimPoint - weaponPosition;
+            weaponHolder.SetPositionAndRotation(weaponPosition, GetHolderRotation(weaponPosition));
+        }
 
-            weaponHolder.SetPositionAndRotation(
-                weaponPosition, Quaternion.LookRotation(direction, _camera.transform.up));
+        /// <summary>무기를 화면의 정해진 위치에서 position 쪽으로 ratio(0~1)만큼 옮긴다. 0이면 제자리다.</summary>
+        public void Shift(Vector3 position, float ratio)
+        {
+            _shiftPosition = position;
+            _shiftRatio = ratio;
+        }
+
+        /// <summary>잡은 대상이 화면에서 다른 적이나 벽에 가려지지 않고 보이면, 보이는 그 지점을 구한다.</summary>
+        public bool TryGetSight(out RaycastHit sight)
+        {
+            sight = default;
+            if (!Target.IsValid) return false;
+
+            Vector3 origin = _camera.ScreenPointToRay(ScreenPosition).GetPoint(weaponDistance);
+            return Physics.Linecast(origin, Target.Position, out sight, aimLayers, QueryTriggerInteraction.Ignore)
+                && Target.Owns(sight.collider);
+        }
+
+        /// <summary>조준점과 상관없이 무기가 대상을 바라보게 한다. 대상이 사라지거나 빈 대상(default)을 넘기면 다시 조준점을 따른다.</summary>
+        public void LookAt(AimTarget target) => _lookTarget = target;
+
+        private Quaternion GetHolderRotation(Vector3 position)
+        {
+            Vector3 up = _camera.transform.up;
+            Quaternion toAim = Quaternion.LookRotation(AimPoint - position, up);
+            if (_lookTarget.IsValid) _isLookingAway = true;
+            if (!_isLookingAway) return toAim;
+
+            Quaternion goal = _lookTarget.IsValid ? Quaternion.LookRotation(_lookTarget.Position - position, up) : toAim;
+            Quaternion rotation = Quaternion.Slerp(weaponHolder.rotation, goal, 1f - Mathf.Exp(-LookSpeed * Time.deltaTime));
+            if (!_lookTarget.IsValid && Quaternion.Angle(rotation, toAim) < LookReturnAngle) _isLookingAway = false;
+
+            return rotation;
         }
 
         // 총과 카메라의 위치가 다르므로, 마우스가 가리키는 실제 지점을 찾아야 투사체가 커서로 날아간다.
@@ -87,7 +130,8 @@ namespace JYG.Weapons
         private Enemy FindEnemyNearAim(Vector3 origin, Vector3 direction)
         {
             // 바닥이 먼저 닿아도 그 뒤의 적을 찾아야 하므로 닿은 것을 모두 확인한다.
-            int count = Physics.SphereCastNonAlloc(origin, autoAimRadius, direction, _hits, aimDistance, aimLayers, QueryTriggerInteraction.Ignore);
+            float radius = autoAimRadius * (_controller.CurrentWeapon != null ? _controller.CurrentWeapon.Data.AutoAimScale : 1f);
+            int count = Physics.SphereCastNonAlloc(origin, radius, direction, _hits, aimDistance, aimLayers, QueryTriggerInteraction.Ignore);
             Vector3 cameraPosition = _camera.transform.position;
             Enemy nearest = null;
             float nearestAngle = float.MaxValue;

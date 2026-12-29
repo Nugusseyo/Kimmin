@@ -6,7 +6,7 @@ namespace JYG.Weapons
 {
     /// <summary>
     /// 맵 바닥에 깔리는 독 안개. 깔려 있는 동안 맵의 모든 적을 중독시키고, 독의 남은 시간을 계속 되돌린다.
-    /// 그사이 새로 나타난 적도 중독된다. 안개가 덮는 범위는 프리팹에서 맵의 바닥에 맞춘다.
+    /// 그사이 새로 나타난 적도 중독되고, 쉴드가 있어도 체력이 바로 깎인다. 안개가 덮는 범위는 프리팹에서 맵의 바닥에 맞춘다.
     /// </summary>
     public class PoisonZone : MonoBehaviour
     {
@@ -81,7 +81,7 @@ namespace JYG.Weapons
                 if (!enemy.IsAlive || enemy.State == EnemyState.Spawning) continue;
 
                 float damage = Mathf.Max(enemy.Health.Max * _data.HealthPercent * 0.01f, _data.MinDamage);
-                PoisonEffect.Renew(poisonPrefab, enemy, this, damage * _power, _data.PoisonDuration);
+                PoisonEffect.Renew(poisonPrefab, enemy, this, damage * _power, _data.PoisonDuration, ShieldRule.Ignore);
             }
         }
 

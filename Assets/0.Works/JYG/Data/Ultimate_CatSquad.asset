@@ -1,0 +1,62 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 180aed6e310bafa49a18fe7626e63125, type: 3}
+  m_Name: Ultimate_CatSquad
+  m_EditorClassIdentifier: Assembly-CSharp::JYG.Weapons.CatSquadDataSO
+  <DisplayName>k__BackingField: "\uAE38\uACE0\uC591\uC774 \uC9C0\uC6D0"
+  <Portrait>k__BackingField: {fileID: 21300000, guid: ea59023e06605ee40b9b9fdbbfc76488, type: 3}
+  <Icon>k__BackingField: {fileID: 21300000, guid: f6ec8f0282975d548a3b9c851161c98e, type: 3}
+  <Color>k__BackingField: {r: 0.3, g: 0.7, b: 1, a: 1}
+  <Sounds>k__BackingField:
+  - <Cue>k__BackingField:
+      clips:
+      - {fileID: 8300000, guid: 9f54cf4a87b4d9643912f91f649ce1e9, type: 3}
+      weights: []
+      volume: 0.8
+      pitchVariation: 0
+      minInterval: 0.05
+      priority: 3
+      maxVoices: 1
+      focusTime: 1.1
+      focusVolume: 0.2
+    <Delay>k__BackingField: 0
+  - <Cue>k__BackingField:
+      clips:
+      - {fileID: 8300000, guid: 29bc8c7e67307e34d86430f8165bd269, type: 3}
+      weights: []
+      volume: 1
+      pitchVariation: 0
+      minInterval: 0.05
+      priority: 3
+      maxVoices: 1
+      focusTime: 1.8
+      focusVolume: 0.2
+    <Delay>k__BackingField: 0.9
+  <GaugeStep>k__BackingField: 0.2
+  <CatPrefab>k__BackingField: {fileID: 3453405821297915777, guid: c7afedc3a37a330428aa84828f144258, type: 3}
+  <Coats>k__BackingField:
+  - {fileID: 2100000, guid: 645aa28e194e46b41bf292b9824f8ee8, type: 2}
+  - {fileID: 2100000, guid: b070769b03f0396419ab651fd66b00d4, type: 2}
+  - {fileID: 2100000, guid: f3f581a05dffd934c93b2060334fd192, type: 2}
+  - {fileID: 2100000, guid: 7168eb95ddc0cee4e8a24ff6859d3a6d, type: 2}
+  - {fileID: 2100000, guid: 1b7908f87ef82064588f5c9049380af2, type: 2}
+  - {fileID: 2100000, guid: da51267fbf408cd4bae7e82a0929c43d, type: 2}
+  - {fileID: 2100000, guid: c131acfed3b081349bc8ec1b764c7ec3, type: 2}
+  - {fileID: 2100000, guid: 2357e3d75b0c46d4a814695ce71d292d, type: 2}
+  <Spots>k__BackingField:
+  - {x: -1, y: 0, z: 0.2}
+  - {x: 1.5, y: 0, z: 0.1}
+  - {x: -1.45, y: 0, z: 0.75}
+  - {x: 2.1, y: 0, z: 0.5}
+  - {x: 2.7, y: 0, z: 0.75}
+  <Duration>k__BackingField: 15
+  <FireInterval>k__BackingField: 1

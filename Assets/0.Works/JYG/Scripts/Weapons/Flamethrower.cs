@@ -11,8 +11,9 @@ namespace JYG.Weapons
     /// 누르고 있는 동안 총알을 쓰며 앞으로 불을 뿜는 총. 발사 간격마다 불길 안의 모든 적에게 피해를 준다.
     /// 불길은 SprayRange만큼 뻗고 SpreadAngle만큼 퍼진다. PoisonDamage가 있으면 닿은 적이 불길에서 벗어난 뒤에도 독이 남는다.
     /// 궁극기를 쓰면 폭주해서, 정해진 시간 동안 총알을 쓰지 않고 더 멀리 더 빠르게 뿜는다.
+    /// 적이 쏜 탄환에는 피해를 BulletDamageRate배로 준다.
     /// </summary>
-    public class Flamethrower : Gun, IGaugeWeapon
+    public class Flamethrower : Gun, IGaugeWeapon, ILastingUltimate
     {
         // 다음 발이 한두 프레임 늦어도 불길이 끊겨 보이지 않게 한다.
         private const float FlameGraceTime = 0.05f;
@@ -49,6 +50,10 @@ namespace JYG.Weapons
         public float RampageTime => IsRampaging ? Mathf.Max(0f, _rampageEndTime - Time.time) : 0f;
         /// <summary>남은 시간의 비율. 게이지를 가득 채워 썼을 때의 시간이 1이다.</summary>
         public float RampageRatio => rampage.Duration > 0f ? RampageTime / rampage.Duration : 0f;
+
+        public bool IsUltimateActive => IsRampaging;
+        public float UltimateRatio => RampageRatio;
+        public string UltimateLeft => $"{RampageTime:0.0}초";
 
         /// <summary>폭주를 시작한다. 무기는 폭주가 끝날 때 소모된다.</summary>
         public override void ExecuteUltimate(float power)
@@ -111,7 +116,8 @@ namespace JYG.Weapons
                 if (!IsInFlame(_colliders[i], origin, direction, out Vector3 point)) continue;
 
                 _burned.Add(victim);
-                victim.TakeDamage(new DamageInfo(Damage, point, direction));
+                float damage = victim is EnemyProjectile ? Damage * BulletDamageRate : Damage;
+                victim.TakeDamage(new DamageInfo(damage, point, direction));
                 if (victim is EnemyHealth { IsAlive: true })
                     PoisonEffect.Renew(poisonPrefab, _colliders[i].GetComponentInParent<Enemy>(), this, PoisonDamage, PoisonDuration);
                 RaiseHit();

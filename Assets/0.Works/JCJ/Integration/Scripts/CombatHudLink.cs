@@ -39,6 +39,7 @@ namespace JCJ.Integration
             weapons.Changed += MarkWeapons;
             controls.Fired += OnFired;
             controls.DryFired += OnDryFired;
+            controls.CoverDenied += OnDryFired;
             EnemyEvents.BossMoment += OnBossMoment;
         }
 
@@ -51,6 +52,7 @@ namespace JCJ.Integration
             weapons.Changed -= MarkWeapons;
             controls.Fired -= OnFired;
             controls.DryFired -= OnDryFired;
+            controls.CoverDenied -= OnDryFired;
             EnemyEvents.BossMoment -= OnBossMoment;
         }
 
@@ -130,7 +132,7 @@ namespace JCJ.Integration
 
         private void OnFired(Weapon weapon) => hud.PlayFire();
 
-        // 쏠 때는 벌어지고, 쏠 수 없을 때는 움츠러든다.
+        // 쏠 때는 벌어지고, 쏘거나 숨을 수 없을 때는 움츠러든다.
         private void OnDryFired()
         {
             aimGroup.DOKill(true);

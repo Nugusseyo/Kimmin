@@ -15,7 +15,7 @@ MonoBehaviour:
   <DisplayName>k__BackingField: "\uB531\uB530\uAD6C\uB9AC"
   <WeaponPrefab>k__BackingField: {fileID: 6691044912225564914, guid: af08d2d66678dff46975f41d44c60246, type: 3}
   <ProjectilePrefab>k__BackingField: {fileID: 6404123323428949566, guid: da89e37f6194b4a449532c6abc72113b, type: 3}
-  <Damage>k__BackingField: 6
+  <Damage>k__BackingField: 4
   <ProjectileCount>k__BackingField: 1
   <MagazineSize>k__BackingField: 5
   <ReloadCount>k__BackingField: 2

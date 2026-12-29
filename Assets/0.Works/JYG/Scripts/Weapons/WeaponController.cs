@@ -13,6 +13,8 @@ namespace JYG.Weapons
         [SerializeField] private Transform weaponHolder;
         [Tooltip("첫 번째는 들고 시작하고, 두 번째는 보관, 나머지는 대기열에 순서대로 들어간다")]
         [SerializeField] private WeaponDataSO[] weaponDatas;
+        [Tooltip("무기를 바꾸고 나서 쏠 수 있을 때까지의 시간(초). 발사 간격이 더 긴 무기는 발사 간격만큼 기다린다")]
+        [SerializeField, Min(0f)] private float minSwapDelay = 0.3f;
 
         private readonly List<Weapon> _weapons = new();
         private readonly Queue<Weapon> _waitingWeapons = new();
@@ -30,6 +32,8 @@ namespace JYG.Weapons
         public Weapon StoredWeapon { get; private set; }
         /// <summary>무기를 내려놓은 상태. 그동안 무기는 보이지 않고 쏠 수도 없다.</summary>
         public bool IsHolstered { get; private set; }
+        /// <summary>몸을 숨기느라 무기를 내린 상태. 무기는 보이지만 쏠 수 없고, 스스로 쏘는 궁극기도 멈춘다.</summary>
+        public bool IsLowered { get; private set; }
 
         private void Awake()
         {
@@ -82,6 +86,15 @@ namespace JYG.Weapons
             if (CurrentWeapon != null) CurrentWeapon.gameObject.SetActive(!isHolstered);
         }
 
+        /// <summary>무기를 내리거나 다시 겨눈다. 내리는 순간 모으던 힘은 버린다.</summary>
+        public void SetLowered(bool isLowered)
+        {
+            if (IsLowered == isLowered) return;
+
+            IsLowered = isLowered;
+            if (isLowered) CancelAttack();
+        }
+
         /// <summary>duration초 동안 보유한 모든 무기의 발사 간격을 interval초로 줄인다.</summary>
         public void BoostFireRate(float interval, float duration)
         {
@@ -90,7 +103,7 @@ namespace JYG.Weapons
 
         public void Execute()
         {
-            if (CurrentWeapon == null || IsHolstered) return;
+            if (CurrentWeapon == null || IsHolstered || IsLowered) return;
 
             CurrentWeapon.Execute();
             if (CurrentWeapon.IsDepleted) ReplaceDepletedWeapon();
@@ -99,7 +112,7 @@ namespace JYG.Weapons
         /// <summary>공격 버튼을 뗐을 때 부른다. 모아 쏘는 무기는 이때 나간다.</summary>
         public void Release()
         {
-            if (CurrentWeapon == null || IsHolstered) return;
+            if (CurrentWeapon == null || IsHolstered || IsLowered) return;
 
             CurrentWeapon.Release();
             if (CurrentWeapon.IsDepleted) ReplaceDepletedWeapon();
@@ -133,8 +146,12 @@ namespace JYG.Weapons
 
         private void Equip(Weapon weapon)
         {
+            // 게임을 시작하며 드는 첫 무기는 기다리지 않는다.
             if (CurrentWeapon != null)
+            {
                 CurrentWeapon.gameObject.SetActive(false);
+                weapon.DelayFire(minSwapDelay);
+            }
 
             CurrentWeapon = weapon;
             CurrentWeapon.gameObject.SetActive(!IsHolstered);

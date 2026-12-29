@@ -55,6 +55,19 @@ namespace JCJ.Integration
             health.Repair((target - Amount) / stacks.Length * health.Max);
         }
 
+        /// <summary>아직 부서지지 않은 상자 가운데 from에서 옆으로 가장 가까운 것의 바닥 위치. 엄폐할 때 쓴다.</summary>
+        public Vector3 GetShelter(Vector3 from)
+        {
+            // 상자는 오른쪽부터 부서지므로 맨 왼쪽 것이 끝까지 남는다.
+            var nearest = stacks[0].filter.transform.position;
+            for (var i = 1; i < Mathf.CeilToInt(Amount - 0.0001f); i++)
+            {
+                var position = stacks[i].filter.transform.position;
+                if (Mathf.Abs(position.x - from.x) < Mathf.Abs(nearest.x - from.x)) nearest = position;
+            }
+            return nearest;
+        }
+
         private void OnDamaged()
         {
             Shake();

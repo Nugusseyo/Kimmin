@@ -19,7 +19,8 @@ namespace JYG.Weapons
         PoisonDamage,
         PoisonDuration,
         SprayRange,
-        ChainCount
+        ChainCount,
+        BulletDamageRate
     }
 
     /// <summary>최종 값 = (기본값 + 고정 증가량) * 배율</summary>
