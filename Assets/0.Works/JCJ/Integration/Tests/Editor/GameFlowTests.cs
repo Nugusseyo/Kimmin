@@ -58,6 +58,8 @@ namespace JCJ.Integration.Tests
             yield return Ready(enemy);
             enemy.Health.TakeDamage(new DamageInfo(9999f));
             Assert.AreEqual(start + enemy.Data.Gold, Shop.Shop.Balance);
+            Assert.AreEqual(start.ToString("N0"), feed.text, "아이콘이 닿기 전에는 숫자가 오르지 않는다");
+            yield return Until(() => feed.text == (start + enemy.Data.Gold).ToString("N0"), 3f);
             Assert.AreEqual((start + enemy.Data.Gold).ToString("N0"), feed.text);
 
             var elite = Spawner.SpawnAt(LoadEnemy("Shooter"), new Vector3(0f, 0f, 9f),
@@ -70,6 +72,7 @@ namespace JCJ.Integration.Tests
             var damage = cat.Damage;
             Buy(WeaponType.CatRepeater, UpgradeStat.Damage);
             Assert.AreEqual(damage + Shop.Profile(WeaponType.CatRepeater).rules[0].increment, cat.Damage, 0.01f);
+            yield return Until(() => feed.text == Shop.Shop.Balance.ToString("N0"), 3f);
             Assert.AreEqual(Shop.Shop.Balance.ToString("N0"), feed.text);
             Assert.Less(Shop.Shop.Balance, start);
         }
@@ -178,6 +181,33 @@ namespace JCJ.Integration.Tests
         }
 
         [UnityTest]
+        public IEnumerator WaveClear_ShowsSmallNotice_ThenLeaves()
+        {
+            var notice = Object.FindAnyObjectByType<WaveClearNotice>(FindObjectsInactive.Include);
+            var boss = Object.FindAnyObjectByType<CombatHud>().transform.Find("Wave/Boss").gameObject;
+            Assert.IsFalse(notice.gameObject.activeSelf);
+
+            Director.enabled = true;
+            Director.Begin();
+            yield return Until(() => Director.Wave == 1, 3f);
+            Director.SkipTo(44.95f);
+            yield return Until(() =>
+            {
+                if (Director.IsHoldingWave)
+                    foreach (var enemy in Spawner.ActiveEnemies.ToArray())
+                        if (enemy.IsAlive) enemy.Health.TakeDamage(new DamageInfo(99999f));
+                return Director.IsResting;
+            }, 8f);
+
+            Assert.IsTrue(notice.gameObject.activeSelf);
+            StringAssert.StartsWith("웨이브 1 ", notice.GetComponentInChildren<TMP_Text>().text);
+            Assert.IsFalse(boss.activeSelf, "보스 경고 글자를 빌려 쓰지 않는다");
+            yield return Until(() => !notice.gameObject.activeSelf, 3f);
+            Assert.IsFalse(notice.gameObject.activeSelf, "쉬는 동안 스스로 사라진다");
+            Assert.IsTrue(Director.IsResting);
+        }
+
+        [UnityTest]
         public IEnumerator Shop_BuysUpgrade_AndSwitchesWeaponByTab()
         {
             Object.FindAnyObjectByType<ShopLink>().Open();
@@ -221,6 +251,28 @@ namespace JCJ.Integration.Tests
             Shop.AddGold(1000);
             yield return null;
             Assert.IsTrue(alert.activeSelf, "골드가 모이면 다시 뜬다");
+        }
+
+        [UnityTest]
+        public IEnumerator Shop_DisablesButton_WhenUpgradeIsMaxed()
+        {
+            Object.FindAnyObjectByType<ShopLink>().Open();
+            Shop.AddGold(100000);
+            foreach (var page in new[] { ShopPage.Weapon, ShopPage.Stats })
+            {
+                Shop.view.Show(page);
+                var buy = Shop.view.rows[0].buy;
+                var maxLevel = page == ShopPage.Weapon
+                    ? Shop.Profile(Shop.view.Weapon).rules[0].maxLevel
+                    : Shop.Run.rules[0].maxLevel;
+                for (var i = 0; i < maxLevel; i++)
+                {
+                    Assert.IsTrue(buy.interactable, $"{page}: {i}단계에서는 살 수 있다");
+                    buy.onClick.Invoke();
+                }
+                Assert.IsFalse(buy.interactable, $"{page}: 끝까지 올리면 골드가 남아도 눌리지 않는다");
+            }
+            yield return null;
         }
 
         [UnityTest]

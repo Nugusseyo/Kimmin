@@ -108,8 +108,7 @@ namespace JJM.Shop
 
         public bool BuyStat(int i)
         {
-            if (!CanBuyStat(i)) return false;
-            wallet.TrySpend(rules[i].Price(levels[i]));
+            if (!CanBuyStat(i) || !wallet.TrySpend(rules[i].Price(levels[i]))) return false;
             levels[i]++;
             Apply((RunEffect)i,rules[i].increment);
             return true;

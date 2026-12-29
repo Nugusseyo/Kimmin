@@ -57,6 +57,7 @@ namespace JCJ.Integration
                 var index = i;
                 swatches[i].Bind(playerColors[i], () => ChangePlayer(nameField.text, index));
             }
+            JJM.UI.UiClickSound.Connect(gameObject);
             nameField.characterLimit = Rankings.MaxNameLength;
             nameField.onEndEdit.AddListener(entered => ChangePlayer(entered, Rankings.Player.Color));
         }

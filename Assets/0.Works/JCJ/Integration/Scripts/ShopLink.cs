@@ -7,13 +7,12 @@ using UnityEngine.InputSystem;
 
 namespace JCJ.Integration
 {
-    /// <summary>처치하거나 웨이브를 끝내서 번 골드를 상점 지갑과 HUD에 넣고, 설정의 상점 키로 상점을 여닫는다. Esc로도 닫는다.</summary>
+    /// <summary>처치하거나 웨이브를 끝내서 번 골드를 상점 지갑에 넣고, 설정의 상점 키로 상점을 여닫는다. Esc로도 닫는다.</summary>
     // 같은 Esc로 상점이 닫히고 설정이 열리지 않도록, 설정 화면이 Esc를 본 다음에 실행한다.
     [DefaultExecutionOrder(100)]
     public sealed class ShopLink : MonoBehaviour
     {
         [SerializeField] private ShopInstaller shop;
-        [SerializeField] private CombatHud hud;
         [Tooltip("살 수 있는 상품이 있는 동안 상점 안내에 켜 두는 느낌표")]
         [SerializeField] private GameObject alert;
         [SerializeField] private SettingsScreen settings;
@@ -27,27 +26,19 @@ namespace JCJ.Integration
         private void OnEnable()
         {
             EnemyEvents.Killed += OnKilled;
-            shop.Upgraded += OnUpgraded;
-            shop.BalanceChanged += ShowGold;
-            director.WaveRewarded += AddGold;
+            director.WaveRewarded += shop.AddGold;
             director.Failed += OnFailed;
         }
 
         private void OnDisable()
         {
             EnemyEvents.Killed -= OnKilled;
-            shop.Upgraded -= OnUpgraded;
-            shop.BalanceChanged -= ShowGold;
-            director.WaveRewarded -= AddGold;
+            director.WaveRewarded -= shop.AddGold;
             director.Failed -= OnFailed;
         }
 
         // 지갑은 상점의 Awake에서 만들어지므로 켜진 채로 시작했다가 여기서 끈다.
-        private void Start()
-        {
-            shop.gameObject.SetActive(false);
-            ShowGold();
-        }
+        private void Start() => shop.gameObject.SetActive(false);
 
         private void Update()
         {
@@ -91,16 +82,6 @@ namespace JCJ.Integration
             if (isOpen) Close();
         }
 
-        private void OnKilled(EnemyKilledInfo info) => AddGold(info.Gold);
-
-        private void AddGold(int amount)
-        {
-            shop.AddGold(amount);
-            ShowGold();
-        }
-
-        private void OnUpgraded(WeaponType weapon, UpgradeStat stat, float value) => ShowGold();
-
-        private void ShowGold() => hud.SetGold(shop.Shop.Balance);
+        private void OnKilled(EnemyKilledInfo info) => shop.AddGold(info.Gold);
     }
 }

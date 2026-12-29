@@ -11,10 +11,12 @@
 | `WeaponHits`, `ShotEffects` | Player | 상점에는 있지만 무기에 없는 능력(폭발, 관통, 약점 추가 피해, 둔화) |
 | `CombatHudLink` | GameLinks | 웨이브, 시간, 체력, 무기를 HUD에 표시. 장전 중에는 조준점이 돈다 |
 | `ShopLink` | GameLinks | Tab으로 상점(Esc로도 닫힘), 처치하거나 웨이브를 끝내서 번 골드를 지갑에. 살 수 있는 것이 있으면 상점 안내에 느낌표 |
+| `GoldCounter` | GameLinks | HUD의 골드 숫자. 처치한 자리의 아이콘이 날아와 닿을 때 차오른다 |
 | `SettingsLink` | GameLinks | 화면 흔들림과 데미지 숫자 설정 |
 | `BarricadeHealth`, `BarricadeView` | Barricade | 근접 적이 때리는 엄폐물 |
 | `RankingLink` | GameLinks | 생존 시간, 번 골드, 준 피해, 처치 수를 모아 판이 끝나면 랭킹에 보냄 |
 | `HurtFlash`, `ResultScreen`, `SkillReadyCue` | GameUI | 피격 테두리, 결과 창, 스킬 준비 표시 |
+| `WaveClearNotice` | GameUI | 웨이브를 비웠을 때 위에 잠깐 뜨는 판. 머무는 시간과 색을 여기서 바꾼다 |
 | `GameSounds` | GameSounds | 적을 뺀 모든 효과음 |
 
 무기 번호는 어디서나 같다: 0 강아지 대포, 1 고양이 연발, 2 딱따구리, 3 고슴도치 샷건, 4 벌 스나이퍼, 5 스컹크 방사형.
