@@ -21,6 +21,7 @@ namespace JCJ.Integration
 
         private readonly Dictionary<Transform, Vector3> moved = new Dictionary<Transform, Vector3>();
         private readonly List<WarningRing> ringCopy = new List<WarningRing>();
+        private readonly List<TargetCross> crossCopy = new List<TargetCross>();
 
         private void LateUpdate()
         {
@@ -47,11 +48,17 @@ namespace JCJ.Integration
         // 링은 매 프레임 새로 담기므로 옮긴 자리로 다시 담는다.
         private void MoveRings()
         {
-            if (rings.Rings.Count == 0) return;
+            if (rings.Rings.Count == 0 && rings.Crosses.Count == 0) return;
             ringCopy.Clear();
             ringCopy.AddRange(rings.Rings);
+            crossCopy.Clear();
+            crossCopy.AddRange(rings.Crosses);
             rings.Clear();
             var scale = HudScale.Follow(Camera.main);
+            foreach (var cross in crossCopy)
+                rings.AddCross(Magnify(cross.Center, false, out var zoomed)
+                    ? new TargetCross(zoomed, cross.Radius * scope.Zoom, cross.Spread)
+                    : cross, scale);
             foreach (var ring in ringCopy)
             {
                 var center = Magnify(ring.Center, false, out var zoomed) ? (Vector2)zoomed : ring.Center;
