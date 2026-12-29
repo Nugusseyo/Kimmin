@@ -475,7 +475,7 @@ namespace JCJ.Tests
             var gold = Hud<GoldHud>();
             Kill(Spawn(CreateEnemy(data => data.Gold = 7)));
             var normal = gold.Popups.Single();
-            Assert.AreEqual("골드 +7", normal.amount.text);
+            Assert.AreEqual("+7", normal.amount.text);
             gold.Tick(0.1f);
             var start = normal.transform.position.y;
             gold.Tick(0.3f);
@@ -484,7 +484,7 @@ namespace JCJ.Tests
             var elite = SpawnElite(CreateEnemy());
             var expected = elite.Gold;
             Kill(elite);
-            Assert.AreEqual($"골드 +{expected}", gold.Popups[1].amount.text, "정예 보정까지 더한 골드");
+            Assert.AreEqual($"+{expected}", gold.Popups[1].amount.text, "정예 보정까지 더한 골드");
             Assert.Greater(gold.Popups[1].Size, normal.Size);
             Kill(Spawn(CreateEnemy(data => data.IsBoss = true)));
             Assert.Greater(gold.Popups[2].Size, gold.Popups[1].Size);
@@ -493,6 +493,28 @@ namespace JCJ.Tests
             Assert.IsEmpty(gold.Popups);
             Kill(Spawn(CreateEnemy()));
             Assert.AreEqual(1f, gold.Popups.Single().Size, "다시 쓰일 때 보스의 크기가 남지 않는다");
+        }
+
+        [Test]
+        public void Gold_FliesIntoTheWalletOneAfterAnother()
+        {
+            var gold = Hud<GoldHud>();
+            gold.Wallet = Track(new GameObject("Wallet", typeof(RectTransform))).GetComponent<RectTransform>();
+            gold.Wallet.position = new Vector3(1600f, 1000f, 0f);
+            var prefab = CreateEnemy(data => data.Gold = 7);
+            Kill(Spawn(prefab));
+            Kill(Spawn(prefab));
+            Assert.AreEqual(14, gold.Flying);
+
+            var first = gold.Popups[0];
+            gold.Tick(gold.launchDelay - 0.01f);
+            var start = Vector3.Distance(first.transform.position, gold.Wallet.position);
+            for (var i = 0; i < 44; i++) gold.Tick(0.01f);
+            Assert.Less(Vector3.Distance(first.transform.position, gold.Wallet.position), start * 0.2f);
+            gold.Tick(0.03f);
+            Assert.AreEqual(7, gold.Flying, "한꺼번에 처치해도 차례로 들어간다");
+            gold.Tick(0.1f);
+            Assert.AreEqual(0, gold.Flying);
         }
 
         [Test]

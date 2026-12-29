@@ -58,6 +58,8 @@ namespace JCJ.Integration.Tests
             yield return Ready(enemy);
             enemy.Health.TakeDamage(new DamageInfo(9999f));
             Assert.AreEqual(start + enemy.Data.Gold, Shop.Shop.Balance);
+            Assert.AreEqual(start.ToString("N0"), feed.text, "아이콘이 닿기 전에는 숫자가 오르지 않는다");
+            yield return Until(() => feed.text == (start + enemy.Data.Gold).ToString("N0"), 3f);
             Assert.AreEqual((start + enemy.Data.Gold).ToString("N0"), feed.text);
 
             var elite = Spawner.SpawnAt(LoadEnemy("Shooter"), new Vector3(0f, 0f, 9f),
@@ -70,6 +72,7 @@ namespace JCJ.Integration.Tests
             var damage = cat.Damage;
             Buy(WeaponType.CatRepeater, UpgradeStat.Damage);
             Assert.AreEqual(damage + Shop.Profile(WeaponType.CatRepeater).rules[0].increment, cat.Damage, 0.01f);
+            yield return Until(() => feed.text == Shop.Shop.Balance.ToString("N0"), 3f);
             Assert.AreEqual(Shop.Shop.Balance.ToString("N0"), feed.text);
             Assert.Less(Shop.Shop.Balance, start);
         }
@@ -175,6 +178,33 @@ namespace JCJ.Integration.Tests
             Assert.IsTrue(boss.activeSelf);
             yield return Until(() => !boss.activeSelf, 4f);
             Assert.IsFalse(boss.activeSelf);
+        }
+
+        [UnityTest]
+        public IEnumerator WaveClear_ShowsSmallNotice_ThenLeaves()
+        {
+            var notice = Object.FindAnyObjectByType<WaveClearNotice>(FindObjectsInactive.Include);
+            var boss = Object.FindAnyObjectByType<CombatHud>().transform.Find("Wave/Boss").gameObject;
+            Assert.IsFalse(notice.gameObject.activeSelf);
+
+            Director.enabled = true;
+            Director.Begin();
+            yield return Until(() => Director.Wave == 1, 3f);
+            Write(Director, "<Elapsed>k__BackingField", 44.95f);
+            yield return Until(() =>
+            {
+                if (Director.IsHoldingWave)
+                    foreach (var enemy in Spawner.ActiveEnemies.ToArray())
+                        if (enemy.IsAlive) enemy.Health.TakeDamage(new DamageInfo(99999f));
+                return Director.IsResting;
+            }, 8f);
+
+            Assert.IsTrue(notice.gameObject.activeSelf);
+            StringAssert.StartsWith("웨이브 1 ", notice.GetComponentInChildren<TMP_Text>().text);
+            Assert.IsFalse(boss.activeSelf, "보스 경고 글자를 빌려 쓰지 않는다");
+            yield return Until(() => !notice.gameObject.activeSelf, 3f);
+            Assert.IsFalse(notice.gameObject.activeSelf, "쉬는 동안 스스로 사라진다");
+            Assert.IsTrue(Director.IsResting);
         }
 
         [UnityTest]
