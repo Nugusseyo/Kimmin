@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Boss_Shout
   m_EditorClassIdentifier: JCJ.Enemy::JCJ.EnemyData
   <DisplayName>k__BackingField: "\uC2DC\uC704 \uB300\uC7A5"
-  <MaxHealth>k__BackingField: 900
+  <MaxHealth>k__BackingField: 1000
   <MaxShield>k__BackingField: 0
   <ShieldReduction>k__BackingField: 0
   <Gold>k__BackingField: 200
@@ -32,7 +32,7 @@ MonoBehaviour:
   <TelegraphTime>k__BackingField: 1
   <SpawnDuration>k__BackingField: 2
   <DeathDuration>k__BackingField: 3
-  <Tip>k__BackingField:
+  <Tip>k__BackingField: 
   <Shouts>k__BackingField:
   - "\uC57C!"
   - "\uC2DC\uC704\uB300 \uC9D1\uACB0!"

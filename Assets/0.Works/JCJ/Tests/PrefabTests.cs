@@ -55,9 +55,9 @@ namespace JCJ.Tests
         [Test]
         public void Bosses_KeepTheirOwnKitsAndData()
         {
-            CheckBoss("Enemy_Boss_Shout", "시위 대장", 900f, 200, new[] { "왼쪽 스피커", "오른쪽 스피커" });
-            CheckBoss("Enemy_Boss_Shield", "진압 대장", 1700f, 300, new[] { "경광등" });
-            CheckBoss("Enemy_Boss", "퍼리 반대 협회장", 2800f, 400, new[] { "왼쪽 어깨", "확성기", "오른쪽 어깨" });
+            CheckBoss("Enemy_Boss_Shout", "시위 대장", 1000f, 200, new[] { "왼쪽 스피커", "오른쪽 스피커" });
+            CheckBoss("Enemy_Boss_Shield", "진압 대장", 2000f, 300, new[] { "경광등" });
+            CheckBoss("Enemy_Boss", "퍼리 반대 협회장", 2300f, 400, new[] { "왼쪽 어깨", "확성기", "오른쪽 어깨" });
 
             var shout = Load("Enemy_Boss_Shout");
             var shoutShots = shout.GetComponents<BarragePattern>();
