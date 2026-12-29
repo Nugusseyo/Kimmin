@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: 4_BeeSniper
   m_EditorClassIdentifier: Assembly-CSharp::JYG.Weapons.WeaponDataSO
   <DisplayName>k__BackingField: "\uBC8C \uC2A4\uB098\uC774\uD37C"
-  <WeaponPrefab>k__BackingField: {fileID: 1522679198688456967, guid: b92b925b173f7e84bba783760ead47f6, type: 3}
-  <ProjectilePrefab>k__BackingField: {fileID: 6258640582747659322, guid: aae35846f881dc54285b26121f49b93f, type: 3}
+  <WeaponPrefab>k__BackingField: {fileID: 23551176184492205, guid: 8f7f3475a73e1c144a1cdd100706dcb1, type: 3}
+  <ProjectilePrefab>k__BackingField: {fileID: 0}
   <Damage>k__BackingField: 80
   <ProjectileCount>k__BackingField: 1
   <MagazineSize>k__BackingField: 4
@@ -23,6 +23,15 @@ MonoBehaviour:
   <ProjectileSpeed>k__BackingField: 32
   <SpreadAngle>k__BackingField: 0
   <GaugePerHit>k__BackingField: 9.6
-  <IsAutomatic>k__BackingField: 0
-  <FireRate>k__BackingField: 0
-  <Recoil>k__BackingField: 1
+  <FireInterval>k__BackingField: 0.5
+  <IsAutomatic>k__BackingField: 1
+  <PeckCount>k__BackingField: 1
+  <PeckRate>k__BackingField: 8
+  <ChainCount>k__BackingField: 0
+  <ChargeTime>k__BackingField: 1.5
+  <MinChargePower>k__BackingField: 0.5
+  <MaxChargePower>k__BackingField: 2
+  <PoisonDamage>k__BackingField: 10
+  <PoisonDuration>k__BackingField: 3
+  <SprayRange>k__BackingField: 7
+  <Recoil>k__BackingField: 1.2

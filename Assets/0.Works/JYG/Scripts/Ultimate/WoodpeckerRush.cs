@@ -127,7 +127,8 @@ namespace JYG.Weapons
         private static DamageInfo GetDamage(RushWoodpecker bird, float amount) =>
             new(amount, bird.transform.position, bird.transform.forward);
 
-        private static Collider GetBody(Enemy enemy)
+        /// <summary>방패와 약점을 뺀 몸통.</summary>
+        public static Collider GetBody(Enemy enemy)
         {
             foreach (Collider collider in enemy.GetComponentsInChildren<Collider>())
                 if (!collider.GetComponent<EnemyShield>() && !collider.GetComponent<EnemyWeakPoint>()) return collider;

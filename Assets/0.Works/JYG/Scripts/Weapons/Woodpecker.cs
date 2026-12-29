@@ -1,3 +1,4 @@
+using System;
 using JCJ;
 using UnityEngine;
 
@@ -13,6 +14,9 @@ namespace JYG.Weapons
 
         private IDamageable _victim;
         private Enemy _enemy;
+
+        /// <summary>날아가 적의 몸에 붙은 순간 발생한다.</summary>
+        public event Action<Enemy> Landed;
 
         private void Awake()
         {
@@ -33,6 +37,7 @@ namespace JYG.Weapons
             if (_enemy != null) _bird.Follow(_enemy);
 
             _bird.StartPecking(hit.collider.transform, hit.point, direction, _peckRate, Peck);
+            if (_enemy != null) Landed?.Invoke(_enemy);
         }
 
         private bool Peck()

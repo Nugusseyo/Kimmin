@@ -24,7 +24,7 @@ namespace JCJ.Integration
         [SerializeField] private SurvivalDirector director;
 
         [Header("무기")]
-        [Tooltip("무기 번호 순서(0 강아지 대포, 1 고양이 연발, 2 딱따구리, 3 고슴도치, 4 벌)")]
+        [Tooltip("무기 번호 순서(0 강아지 대포, 1 고양이 연발, 2 딱따구리, 3 고슴도치, 4 벌, 5 스컹크)")]
         [SerializeField] private SoundCue[] shots;
         [SerializeField] private SoundCue blast;
         [SerializeField] private SoundCue laser;
@@ -120,10 +120,10 @@ namespace JCJ.Integration
             wasReloading = weapon.IsReloading;
         }
 
-        // 게이지는 레이저를 쏠 때만 0으로 떨어진다.
+        // 게이지는 우클릭 스킬을 쓸 때만 0으로 떨어진다. 궁극기의 소리는 궁극기 데이터(JYG)에 있으므로 레이저만 여기서 낸다.
         private void OnGaugeChanged()
         {
-            if (gauge.Current <= 0f && lastGauge > 0f) Play(laser);
+            if (gauge.Current <= 0f && lastGauge > 0f && !weapons.CurrentWeapon.Ultimate) Play(laser);
             lastGauge = gauge.Current;
         }
 

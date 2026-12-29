@@ -1,4 +1,5 @@
 using JCJ;
+using Kimmin.UI;
 using UnityEngine;
 
 namespace JYG.Weapons
@@ -7,7 +8,7 @@ namespace JYG.Weapons
     /// 누르고 있는 동안 힘을 모으고, 떼는 순간 모은 만큼 세게 쏘는 총. 맞은 적에게는 독이 하나씩 쌓인다.
     /// 무기 데이터의 IsAutomatic을 켜야 누르고 있는 동안 힘이 모인다. 궁극기를 쓰면 맵 전체에 독 안개가 깔린다.
     /// </summary>
-    public class SniperGun : RaycastGun
+    public class SniperGun : RaycastGun, IChargeWeapon
     {
         [SerializeField] private PoisonEffect poisonPrefab;
         [Tooltip("모은 만큼 커지는 총구의 독 방울. 크기가 1일 때가 다 모은 크기다")]
@@ -20,6 +21,7 @@ namespace JYG.Weapons
         private float _shotPower;
 
         public override UltimateDataSO Ultimate => poisonZone;
+        public override float HitDamage => Damage * _shotPower;
         public bool IsCharging { get; private set; }
         /// <summary>모은 정도. 0이면 막 누른 상태, 1이면 다 모은 상태.</summary>
         public float ChargeRatio
@@ -69,13 +71,18 @@ namespace JYG.Weapons
             base.ExecuteUltimate(power);
         }
 
+        /// <summary>방금 쏜 침의 독을 적에게 하나 쌓는다. 침이 뚫고 지나간 적에게는 밖에서 부른다.</summary>
+        public void Poison(Enemy enemy)
+        {
+            if (enemy.IsAlive) PoisonEffect.Apply(poisonPrefab, enemy, PoisonDamage * _shotPower, PoisonDuration);
+        }
+
         protected override void HitTarget(IDamageable target, RaycastHit hit, Vector3 direction)
         {
-            target.TakeDamage(new DamageInfo(Damage * _shotPower, hit.point, direction));
+            target.TakeDamage(new DamageInfo(HitDamage, hit.point, direction));
 
             var enemy = hit.collider.GetComponentInParent<Enemy>();
-            if (enemy != null && enemy.IsAlive)
-                PoisonEffect.Apply(poisonPrefab, enemy, PoisonDamage * _shotPower, PoisonDuration);
+            if (enemy != null) Poison(enemy);
 
             RaiseHit();
         }

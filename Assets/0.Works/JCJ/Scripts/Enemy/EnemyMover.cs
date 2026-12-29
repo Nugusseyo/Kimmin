@@ -25,13 +25,16 @@ namespace JCJ
         private float retryTimer;
         private float progressTimer;
         private float lastDistance;
+        private float baseSpeed;
+        private float slowRatio;
+        private float slowTimer;
         private bool hasAttackSlot;
         private bool squeezing;
         private bool active;
 
         public bool InAttackPosition { get; private set; }
         public bool IsMoving { get; private set; }
-        internal float MoveSpeed { get; private set; }
+        internal float MoveSpeed => slowTimer > 0f ? baseSpeed * (1f - slowRatio) : baseSpeed;
         internal Footprint Footprint { get; private set; }
         internal float HeightAboveGround => transform.position.y - groundY;
 
@@ -39,13 +42,14 @@ namespace JCJ
         {
             data = enemyData;
             context = enemyContext;
-            MoveSpeed = data.MoveSpeed * (1f + data.SpeedVariation * Random.Range(-1f, 1f));
+            baseSpeed = data.MoveSpeed * (1f + data.SpeedVariation * Random.Range(-1f, 1f));
             Footprint = new Footprint(radius, data.HoverHeight > 0f);
             knockback = Vector3.zero;
             InAttackPosition = IsMoving = squeezing = false;
             groundY = transform.position.y;
             bobTime = Random.value * 10f;
             strafeTime = 0f;
+            slowTimer = 0f;
             lastDistance = float.MaxValue;
             progressTimer = 0f;
             active = true;
@@ -73,9 +77,16 @@ namespace JCJ
             knockback = Vector3.ClampMagnitude(knockback, MaxKnockbackSpeed);
         }
 
+        internal void Slow(float ratio, float seconds)
+        {
+            slowRatio = Mathf.Clamp01(ratio);
+            slowTimer = seconds;
+        }
+
         internal void Tick(float deltaTime)
         {
             if (!active || !context.TargetPoint) return;
+            slowTimer -= deltaTime;
 
             if (!hasAttackSlot)
             {

@@ -10,6 +10,8 @@ namespace JYG.Weapons
         [field: SerializeField] public string DisplayName { get; private set; }
         [field: Tooltip("컷인에 나오는 동물 얼굴")]
         [field: SerializeField] public Sprite Portrait { get; private set; }
+        [field: Tooltip("게이지 옆 카드에 넣는 작은 얼굴 그림")]
+        [field: SerializeField] public Sprite Icon { get; private set; }
         [field: Tooltip("컷인과 게이지의 색")]
         [field: SerializeField] public Color Color { get; private set; } = Color.white;
         [field: Tooltip("쓰는 순간 나는 소리. 비워 두면 나지 않는다")]

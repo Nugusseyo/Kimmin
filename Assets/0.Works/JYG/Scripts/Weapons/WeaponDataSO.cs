@@ -46,6 +46,8 @@ namespace JYG.Weapons
         [field: SerializeField, Min(1)] public int PeckCount { get; private set; } = 1;
         [field: Tooltip("1초에 쪼는 횟수")]
         [field: SerializeField, Min(0.1f)] public float PeckRate { get; private set; } = 8f;
+        [field: Tooltip("붙는 순간 둘레의 다른 적에게 함께 날아가 쪼는 새의 수")]
+        [field: SerializeField, Min(0)] public int ChainCount { get; private set; }
 
         [field: Header("차징 (스나이퍼만 쓴다)")]
         [field: Tooltip("최대로 모으는 데 걸리는 시간(초)")]
@@ -55,8 +57,8 @@ namespace JYG.Weapons
         [field: Tooltip("끝까지 모았을 때의 위력. 2면 200%")]
         [field: SerializeField, Min(0f)] public float MaxChargePower { get; private set; } = 2f;
 
-        [field: Header("독 (스나이퍼만 쓴다)")]
-        [field: Tooltip("독 하나가 1초에 주는 피해. 맞힐 때마다 독이 하나씩 쌓인다")]
+        [field: Header("독 (스나이퍼와 화염방사기가 쓴다)")]
+        [field: Tooltip("독 하나가 1초에 주는 피해. 스나이퍼는 맞힐 때마다 하나씩 쌓이고, 화염방사기는 하나만 걸려 시간이 되돌아간다")]
         [field: SerializeField, Min(0f)] public float PoisonDamage { get; private set; }
         [field: Tooltip("독이 이어지는 시간(초)")]
         [field: SerializeField, Min(0f)] public float PoisonDuration { get; private set; } = 3f;

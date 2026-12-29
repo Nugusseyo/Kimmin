@@ -4834,6 +4834,7 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 4294967291
   flame: {fileID: 2097442532836695303}
+  poisonPrefab: {fileID: 2462299627277036260, guid: 8983da78d3d3f4945b504821cf760e71, type: 3}
   rampage: {fileID: 11400000, guid: 2dbe5f0a51888d24e891d67f5e1f6d49, type: 2}
 --- !u!114 &5546482486393993904
 MonoBehaviour:

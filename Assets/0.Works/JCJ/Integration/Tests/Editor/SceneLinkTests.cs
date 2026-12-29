@@ -12,7 +12,7 @@ namespace JCJ.Integration.Tests
     public sealed class SceneLinkTests
     {
         // 비워 두어도 되는 칸.
-        private static readonly HashSet<string> Optional = new HashSet<string> { "birdPrefab" };
+        private static readonly HashSet<string> Optional = new HashSet<string>();
 
         private readonly List<string> broken = new List<string>();
         private Scene scene;

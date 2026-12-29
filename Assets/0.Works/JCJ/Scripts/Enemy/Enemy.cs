@@ -99,6 +99,9 @@ namespace JCJ
             State = EnemyState.Spawning;
         }
 
+        /// <summary>seconds초 동안 이동 속도를 ratio(0~1)만큼 늦춘다. 다시 부르면 시간이 처음부터 흐른다.</summary>
+        public void Slow(float ratio, float seconds) => mover.Slow(ratio, seconds);
+
         private void Start()
         {
             if (State == EnemyState.Inactive)

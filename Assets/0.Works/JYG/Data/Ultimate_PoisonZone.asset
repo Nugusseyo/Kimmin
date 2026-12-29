@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::JYG.Weapons.PoisonZoneDataSO
   <DisplayName>k__BackingField: "\uB3C5 \uC601\uC5ED"
   <Portrait>k__BackingField: {fileID: 21300000, guid: 2c56f9b0e51225441b3086dc7fe3e5e5, type: 3}
+  <Icon>k__BackingField: {fileID: 21300000, guid: d2a43bc84b173494f90c9362fde84594, type: 3}
   <Color>k__BackingField: {r: 0.55, g: 0.95, b: 0.2, a: 1}
   <Sound>k__BackingField: {fileID: 0}
   <ZonePrefab>k__BackingField: {fileID: 1981773769064836908, guid: 6e7da8c9cdc42f34faabea4f797bd171, type: 3}

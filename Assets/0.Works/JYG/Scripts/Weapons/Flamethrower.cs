@@ -2,16 +2,17 @@ using System.Collections.Generic;
 using System.Threading;
 using Cysharp.Threading.Tasks;
 using JCJ;
+using Kimmin.UI;
 using UnityEngine;
 
 namespace JYG.Weapons
 {
     /// <summary>
     /// 누르고 있는 동안 총알을 쓰며 앞으로 불을 뿜는 총. 발사 간격마다 불길 안의 모든 적에게 피해를 준다.
-    /// 불길은 SprayRange만큼 뻗고 SpreadAngle만큼 퍼진다.
+    /// 불길은 SprayRange만큼 뻗고 SpreadAngle만큼 퍼진다. PoisonDamage가 있으면 닿은 적이 불길에서 벗어난 뒤에도 독이 남는다.
     /// 궁극기를 쓰면 폭주해서, 정해진 시간 동안 총알을 쓰지 않고 더 멀리 더 빠르게 뿜는다.
     /// </summary>
-    public class Flamethrower : Gun
+    public class Flamethrower : Gun, IGaugeWeapon
     {
         // 다음 발이 한두 프레임 늦어도 불길이 끊겨 보이지 않게 한다.
         private const float FlameGraceTime = 0.05f;
@@ -19,6 +20,7 @@ namespace JYG.Weapons
         [SerializeField] private LayerMask hitLayers = Physics.DefaultRaycastLayers;
         [Tooltip("불길. 뻗는 거리와 퍼지는 각도는 스탯에 맞춰진다")]
         [SerializeField] private ParticleSystem flame;
+        [SerializeField] private PoisonEffect poisonPrefab;
 
         [Header("궁극기")]
         [SerializeField] private RampageDataSO rampage;
@@ -36,6 +38,11 @@ namespace JYG.Weapons
         public override float FireInterval => IsRampaging ? base.FireInterval / rampage.FireRateMultiplier : base.FireInterval;
         // 폭주로 맞힌 것까지 게이지를 채우면, 폭주가 끝나자마자 다른 궁극기를 또 쓸 수 있다.
         public override float GaugePerHit => IsRampaging ? 0f : base.GaugePerHit;
+
+        // 총알을 한 발씩 세지 않고 남은 양을 막대로 보여준다.
+        public float Gauge => CurrentAmmo;
+        public float GaugeMax => MagazineSize;
+        public float GaugeMin => 0f;
 
         public bool IsRampaging { get; private set; }
         /// <summary>폭주가 끝날 때까지 남은 시간(초).</summary>
@@ -105,6 +112,8 @@ namespace JYG.Weapons
 
                 _burned.Add(victim);
                 victim.TakeDamage(new DamageInfo(Damage, point, direction));
+                if (victim is EnemyHealth { IsAlive: true })
+                    PoisonEffect.Renew(poisonPrefab, _colliders[i].GetComponentInParent<Enemy>(), this, PoisonDamage, PoisonDuration);
                 RaiseHit();
             }
         }

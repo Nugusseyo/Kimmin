@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using JJM.Shop;
 using JYG.Weapons;
+using Kimmin.UI;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -105,7 +106,14 @@ namespace JCJ.Integration.Tests
         protected IEnumerator Shoot(int weaponNumber, Vector3 point)
         {
             Aim(point);
-            Weapons.Weapons[weaponNumber].Execute();
+            var weapon = Weapons.Weapons[weaponNumber];
+            weapon.Execute();
+            // 모아 쏘는 무기는 다 모은 뒤에 뗀다.
+            if (weapon is IChargeWeapon charge)
+            {
+                yield return Until(() => charge.ChargeRatio >= 1f, 5f);
+                weapon.Release();
+            }
             // 발사 동작이 있는 무기는 탄환이 조금 뒤에 나온다.
             yield return Until(() => Object.FindAnyObjectByType<Projectile>(), 0.5f);
             yield return Until(() => !Object.FindAnyObjectByType<Projectile>(), 4f);

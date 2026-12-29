@@ -1,6 +1,4 @@
-using JYG.Weapons;
 using Kimmin.Settings;
-using Kimmin.UI;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -57,18 +55,6 @@ namespace JYG.Items
 
             if (_user.Weapons.IsHolstered) TakeFireKey();
             else ReturnFireKey();
-        }
-
-        // PlayerControls(JCJ)는 상점에서 정한 발사 간격을 따로 재므로, 캣닢으로 줄어든 무기의 간격을 모른다.
-        // 그래서 PlayerControls가 먼저 쏘게 두고, 쏘지 않은 프레임에 무기의 간격대로 이어 쏜다.
-        // 모아 쏘는 무기는 버튼을 뗄 때 나가야 하므로 건너뛴다.
-        private void LateUpdate()
-        {
-            if (Time.timeScale == 0f || !_user.Health.IsAlive) return;
-
-            Weapon weapon = _user.Weapons.CurrentWeapon;
-            if (weapon == null || !weapon.IsBoosted || weapon is IChargeWeapon) return;
-            if (GameKeys.Fire.IsHeld) _user.Weapons.Execute();
         }
 
         private void ReadKeys()

@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: 1_CatRepeater
   m_EditorClassIdentifier: Assembly-CSharp::JYG.Weapons.WeaponDataSO
   <DisplayName>k__BackingField: "\uACE0\uC591\uC774 \uC5F0\uBC1C"
-  <WeaponPrefab>k__BackingField: {fileID: 7335804714819277173, guid: 48e3cb6d777140c4c9ec1ff78308f2f7, type: 3}
-  <ProjectilePrefab>k__BackingField: {fileID: 7426997084599440413, guid: d18dd5a8b3c414a4db1d8653b2bfca54, type: 3}
+  <WeaponPrefab>k__BackingField: {fileID: 2723334413110750488, guid: edc4e870b6133964fb83293b63a961ab, type: 3}
+  <ProjectilePrefab>k__BackingField: {fileID: 0}
   <Damage>k__BackingField: 10
   <ProjectileCount>k__BackingField: 1
   <MagazineSize>k__BackingField: 18
@@ -23,3 +23,15 @@ MonoBehaviour:
   <ProjectileSpeed>k__BackingField: 30
   <SpreadAngle>k__BackingField: 1
   <GaugePerHit>k__BackingField: 1.2
+  <FireInterval>k__BackingField: 0.143
+  <IsAutomatic>k__BackingField: 1
+  <PeckCount>k__BackingField: 1
+  <PeckRate>k__BackingField: 8
+  <ChainCount>k__BackingField: 0
+  <ChargeTime>k__BackingField: 1.5
+  <MinChargePower>k__BackingField: 0.5
+  <MaxChargePower>k__BackingField: 2
+  <PoisonDamage>k__BackingField: 0
+  <PoisonDuration>k__BackingField: 3
+  <SprayRange>k__BackingField: 7
+  <Recoil>k__BackingField: 0.35

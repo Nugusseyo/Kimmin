@@ -53,6 +53,8 @@ namespace JYG.Weapons
         public virtual bool CanUseUltimate => true;
 
         public virtual float Damage => GetStat(WeaponStatType.Damage);
+        /// <summary>방금 맞힌 공격 하나의 피해. Hit을 알리는 동안에 읽는다. 쏠 때마다 위력이 다른 무기만 override한다.</summary>
+        public virtual float HitDamage => Damage;
         public int ProjectileCount => Mathf.Max(1, Mathf.RoundToInt(GetStat(WeaponStatType.ProjectileCount)));
         public int MagazineSize => Mathf.Max(1, Mathf.RoundToInt(GetStat(WeaponStatType.MagazineSize)));
         public int ReloadCount => Mathf.RoundToInt(GetStat(WeaponStatType.ReloadCount));
@@ -71,6 +73,7 @@ namespace JYG.Weapons
         }
         public int PeckCount => Mathf.Max(1, Mathf.RoundToInt(GetStat(WeaponStatType.PeckCount)));
         public float PeckRate => Mathf.Max(0.1f, GetStat(WeaponStatType.PeckRate));
+        public int ChainCount => Mathf.RoundToInt(GetStat(WeaponStatType.ChainCount));
         public float ChargeTime => GetStat(WeaponStatType.ChargeTime);
         public float MinChargePower => GetStat(WeaponStatType.MinChargePower);
         public float MaxChargePower => GetStat(WeaponStatType.MaxChargePower);
@@ -94,6 +97,7 @@ namespace JYG.Weapons
             _stats[WeaponStatType.FireInterval] = new WeaponStat(data.FireInterval);
             _stats[WeaponStatType.PeckCount] = new WeaponStat(data.PeckCount);
             _stats[WeaponStatType.PeckRate] = new WeaponStat(data.PeckRate);
+            _stats[WeaponStatType.ChainCount] = new WeaponStat(data.ChainCount);
             _stats[WeaponStatType.ChargeTime] = new WeaponStat(data.ChargeTime);
             _stats[WeaponStatType.MinChargePower] = new WeaponStat(data.MinChargePower);
             _stats[WeaponStatType.MaxChargePower] = new WeaponStat(data.MaxChargePower);
@@ -215,7 +219,8 @@ namespace JYG.Weapons
             EndReload();
         }
 
-        private float GetStat(WeaponStatType type) => Mathf.Max(0f, _stats[type].Value);
+        /// <summary>강화까지 적용한 스탯. 캣닢이나 궁극기처럼 잠깐 바뀌는 효과는 들어 있지 않다.</summary>
+        public float GetStat(WeaponStatType type) => Mathf.Max(0f, _stats[type].Value);
 
         private async UniTaskVoid ReloadAsync(CancellationToken token)
         {
