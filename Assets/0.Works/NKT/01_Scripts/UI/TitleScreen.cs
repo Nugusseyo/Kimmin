@@ -8,17 +8,18 @@ namespace Kimmin.UI
     /// <summary>타이틀 화면. 위아래 키나 마우스로 메뉴를 고른다.</summary>
     public class TitleScreen : MonoBehaviour
     {
-        private enum Command { Play, Settings, Quit }
+        private enum Command { Play, Tutorial, Settings, Quit }
 
         [Header("메뉴")]
-        [SerializeField, Tooltip("위에서부터 게임 시작, 설정, 나가기")] private MenuButton[] items;
+        [SerializeField, Tooltip("위에서부터 게임 시작, 튜토리얼, 설정, 나가기")] private MenuButton[] items;
         [SerializeField] private SettingsScreen settings;
         [SerializeField, Tooltip("게임 시작을 누르면 여는 씬. 빌드 설정에도 들어 있어야 한다")] private string gameScene = "NKT";
+        [SerializeField, Tooltip("튜토리얼을 누르면 여는 씬. 빌드 설정에도 들어 있어야 한다")] private string tutorialScene = "Tutorial";
 
         [Header("연출")]
         [SerializeField] private RectTransform panel;
         [SerializeField] private RectTransform logo;
-        [SerializeField, Tooltip("게임을 시작할 때 화면을 덮는 판")] private RectTransform cover;
+        [SerializeField, Tooltip("다른 씬으로 넘어갈 때 화면을 덮는 판")] private RectTransform cover;
         [SerializeField, Tooltip("천천히 흔들리는 빛줄기")] private RectTransform[] beams;
         [SerializeField, Tooltip("마우스를 따라 조금씩 움직이는 그림. 뒤에 있는 것부터")] private RectTransform[] layers;
         [SerializeField, Tooltip("맨 앞 그림이 움직이는 거리(px)")] private float drift = 26f;
@@ -85,7 +86,10 @@ namespace Kimmin.UI
             switch ((Command)index)
             {
                 case Command.Play:
-                    Play();
+                    Leave(gameScene);
+                    break;
+                case Command.Tutorial:
+                    Leave(tutorialScene);
                     break;
                 case Command.Settings:
                     settings.Open();
@@ -102,11 +106,11 @@ namespace Kimmin.UI
             for (int i = 0; i < items.Length; i++) items[i].SetSelected(i == selected);
         }
 
-        private void Play()
+        private void Leave(string scene)
         {
-            if (!Application.CanStreamedLevelBeLoaded(gameScene))
+            if (!Application.CanStreamedLevelBeLoaded(scene))
             {
-                Debug.LogError($"[TitleScreen] '{gameScene}' 씬을 열 수 없다. 빌드 설정에 넣었는지 볼 것", this);
+                Debug.LogError($"[TitleScreen] '{scene}' 씬을 열 수 없다. 빌드 설정에 넣었는지 볼 것", this);
                 return;
             }
             leaving = true;
@@ -114,7 +118,7 @@ namespace Kimmin.UI
             cover.gameObject.SetActive(true);
             cover.anchoredPosition = Vector2.left * cover.rect.width;
             cover.DOAnchorPosX(0f, 0.45f).SetEase(Ease.InOutCubic).SetLink(cover.gameObject)
-                .OnComplete(() => SceneManager.LoadScene(gameScene));
+                .OnComplete(() => SceneManager.LoadScene(scene));
         }
 
         private static void Quit()

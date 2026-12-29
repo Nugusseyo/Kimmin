@@ -14,18 +14,21 @@ namespace Kimmin.UI
         public readonly float Seconds;
         public readonly int Kills;
         public readonly int Gold;
+        /// <summary>끝까지 버텨 이겼는지.</summary>
+        public readonly bool Cleared;
 
-        public RunResult(int wave, float seconds, int kills, int gold)
+        public RunResult(int wave, float seconds, int kills, int gold, bool cleared = false)
         {
             Wave = wave;
             Seconds = seconds;
             Kills = kills;
             Gold = gold;
+            Cleared = cleared;
         }
     }
 
     /// <summary>
-    /// 게임 오버 화면. 판이 끝나면 Show를 한 번 부른다. 게임을 멈추고 결과를 보여준 뒤 다시 하기나 타이틀로 넘어간다.
+    /// 졌을 때와 이겼을 때의 결과 화면. 판이 끝나면 Show를 한 번 부른다. 게임을 멈추고 결과를 보여준 뒤 다시 하기나 타이틀로 넘어간다.
     /// </summary>
     public class GameOverScreen : MonoBehaviour
     {
@@ -39,6 +42,10 @@ namespace Kimmin.UI
         [SerializeField, Tooltip("빌드 설정에도 들어 있어야 한다")] private string titleScene = "Title";
 
         [Header("결과")]
+        [SerializeField] private TMP_Text titleText;
+        [SerializeField, Tooltip("웨이브 숫자 아래 글자")] private TMP_Text captionText;
+        [SerializeField, Tooltip("이겼을 때의 제목. 졌을 때는 titleText에 적힌 대로 둔다")] private string clearTitle = "게임 클리어";
+        [SerializeField] private string clearCaption = "웨이브 모두 버텼다";
         [SerializeField] private TMP_Text waveText;
         [SerializeField] private TMP_Text timeText;
         [SerializeField] private TMP_Text killText;
@@ -93,6 +100,11 @@ namespace Kimmin.UI
             Cursor.lockState = CursorLockMode.None;
             Cursor.visible = true;
 
+            if (result.Cleared)
+            {
+                titleText.text = clearTitle;
+                captionText.text = clearCaption;
+            }
             int seconds = Mathf.FloorToInt(result.Seconds);
             timeText.text = $"{seconds / 60}:{seconds % 60:00}";
             killText.text = result.Kills.ToString("N0");

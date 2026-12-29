@@ -715,6 +715,9 @@ namespace JCJ.Integration.Tests
             Assert.IsFalse(enemy.IsAlive);
             Assert.AreEqual(500, Shop.Shop.Balance);
             Assert.AreEqual(0f, Time.timeScale, "결과 창이 뜨면 시간이 멈춘다");
+            var result = Object.FindAnyObjectByType<GameOverScreen>();
+            Assert.IsTrue(result.IsOpen);
+            Assert.AreEqual("게임 클리어", result.transform.Find("Window/Title").GetComponent<TMP_Text>().text);
         }
     }
 }
