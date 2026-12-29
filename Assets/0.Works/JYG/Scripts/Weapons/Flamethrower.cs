@@ -11,7 +11,7 @@ namespace JYG.Weapons
     /// 누르고 있는 동안 총알을 쓰며 앞으로 불을 뿜는 총. 발사 간격마다 불길 안의 모든 적에게 피해를 준다.
     /// 불길은 SprayRange만큼 뻗고 SpreadAngle만큼 퍼진다. PoisonDamage가 있으면 닿은 적이 불길에서 벗어난 뒤에도 독이 남는다.
     /// 궁극기를 쓰면 폭주해서, 정해진 시간 동안 총알을 쓰지 않고 더 멀리 더 빠르게 뿜는다.
-    /// 적이 쏜 탄환에는 피해를 BulletDamageRate배로 준다.
+    /// 적이 쏜 탄환에는 피해를 BulletDamageRate배로 준다. 화학 공격이라 쉴드에 막혀 피해가 줄어들지 않는다.
     /// </summary>
     public class Flamethrower : Gun, IGaugeWeapon, ILastingUltimate
     {
@@ -31,11 +31,16 @@ namespace JYG.Weapons
         private readonly HashSet<IDamageable> _burned = new();
         private float _flameEndTime;
         private float _rampageEndTime;
+        private float _rampageDuration;
 
         public override UltimateDataSO Ultimate => rampage;
         public override bool CanUseUltimate => !IsRampaging;
         public override bool IsAmmoFree => IsRampaging;
-        public override float SprayRange => IsRampaging ? base.SprayRange * rampage.RangeMultiplier : base.SprayRange;
+        public override ShieldRule ShieldRule => IsRampagingWith(UltimatePerk.ShieldMelt) ? ShieldRule.Both : ShieldRule.Corrode;
+        public override float SprayRange =>
+            IsRampaging ? base.SprayRange * (rampage.RangeMultiplier + rampage.RangePerStage * Perks.Stage) : base.SprayRange;
+        public override float SpreadAngle =>
+            IsRampagingWith(UltimatePerk.WideSpray) ? base.SpreadAngle * rampage.WideSpread : base.SpreadAngle;
         public override float FireInterval => IsRampaging ? base.FireInterval / rampage.FireRateMultiplier : base.FireInterval;
         // 폭주로 맞힌 것까지 게이지를 채우면, 폭주가 끝나자마자 다른 궁극기를 또 쓸 수 있다.
         public override float GaugePerHit => IsRampaging ? 0f : base.GaugePerHit;
@@ -49,7 +54,7 @@ namespace JYG.Weapons
         /// <summary>폭주가 끝날 때까지 남은 시간(초).</summary>
         public float RampageTime => IsRampaging ? Mathf.Max(0f, _rampageEndTime - Time.time) : 0f;
         /// <summary>남은 시간의 비율. 게이지를 가득 채워 썼을 때의 시간이 1이다.</summary>
-        public float RampageRatio => rampage.Duration > 0f ? RampageTime / rampage.Duration : 0f;
+        public float RampageRatio => _rampageDuration > 0f ? RampageTime / _rampageDuration : 0f;
 
         public bool IsUltimateActive => IsRampaging;
         public float UltimateRatio => RampageRatio;
@@ -58,7 +63,8 @@ namespace JYG.Weapons
         /// <summary>폭주를 시작한다. 무기는 폭주가 끝날 때 소모된다.</summary>
         public override void ExecuteUltimate(float power)
         {
-            RampageAsync(rampage.Duration * power, destroyCancellationToken).Forget();
+            _rampageDuration = rampage.Duration + (Perks.Has(UltimatePerk.LongRampage) ? rampage.LongTime : 0f);
+            RampageAsync(_rampageDuration * power, destroyCancellationToken).Forget();
         }
 
         protected override void Shoot(AimTarget target)
@@ -84,6 +90,8 @@ namespace JYG.Weapons
             IsRampaging = false;
             Deplete();
         }
+
+        private bool IsRampagingWith(UltimatePerk perk) => IsRampaging && Perks.Has(perk);
 
         private void Update()
         {
@@ -117,9 +125,15 @@ namespace JYG.Weapons
 
                 _burned.Add(victim);
                 float damage = victim is EnemyProjectile ? Damage * BulletDamageRate : Damage;
-                victim.TakeDamage(new DamageInfo(damage, point, direction));
-                if (victim is EnemyHealth { IsAlive: true })
-                    PoisonEffect.Renew(poisonPrefab, _colliders[i].GetComponentInParent<Enemy>(), this, PoisonDamage, PoisonDuration);
+                victim.TakeDamage(new DamageInfo(damage, point, direction, shield: ShieldRule));
+                if (victim is EnemyHealth { IsAlive: true } health)
+                {
+                    var enemy = _colliders[i].GetComponentInParent<Enemy>();
+                    PoisonEffect.Renew(poisonPrefab, enemy, this, PoisonDamage, PoisonDuration, ShieldRule);
+                    if (IsRampagingWith(UltimatePerk.Execution) && !enemy.Data.IsBoss && health.Ratio < rampage.ExecuteRatio)
+                        health.TakeDamage(new DamageInfo(health.Current, point, direction, shield: ShieldRule.Ignore));
+                }
+
                 RaiseHit();
             }
         }

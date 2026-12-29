@@ -17,6 +17,6 @@ MonoBehaviour:
   <ModelPrefab>k__BackingField: {fileID: 4643057777613693967, guid: 4ed72489e5bdc154f8ce8b5af69f94f6, type: 3}
   <Speed>k__BackingField: 18
   boomerangPrefab: {fileID: 2055008646449885459, guid: c01de445da3e12144bf6d48517abd2b1, type: 3}
-  <Damage>k__BackingField: 35
+  <Damage>k__BackingField: 45
   <MaxBounces>k__BackingField: 4
   <BounceRange>k__BackingField: 12

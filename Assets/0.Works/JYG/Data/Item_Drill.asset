@@ -17,7 +17,7 @@ MonoBehaviour:
   <ModelPrefab>k__BackingField: {fileID: 261058892595820552, guid: c06348bf6cb6fbc4293d75518349ec6e, type: 3}
   <Speed>k__BackingField: 14
   drillPrefab: {fileID: 8848872814744857595, guid: f3a92afd01ff29149b2058d5e274bcc1, type: 3}
-  <Damage>k__BackingField: 15
+  <Damage>k__BackingField: 18
   <HitCount>k__BackingField: 12
   <HitInterval>k__BackingField: 0.12
   <GrindSpeed>k__BackingField: 0.6

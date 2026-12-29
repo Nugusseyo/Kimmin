@@ -20,10 +20,11 @@ namespace JCJ
         }
 
         /// <param name="isLoop">FadeOut을 부를 때까지 되풀이할지</param>
+        /// <param name="index">낼 클립. 음수면 알아서 고른다</param>
         /// <returns>소리를 낸 자리. 너무 잇달아 부르거나 더 중요한 소리로 자리가 다 찼으면 null</returns>
-        public SoundVoice Play(SoundCue cue, float scale = 1f, float delay = 0f, bool isLoop = false)
+        public SoundVoice Play(SoundCue cue, float scale = 1f, float delay = 0f, bool isLoop = false, int index = -1)
         {
-            if (!cue.TryNext(Time.unscaledTime, out var clip, out var pitch)) return null;
+            if (!cue.TryNext(Time.unscaledTime, out var clip, out var pitch, index)) return null;
 
             LimitSame(cue);
             var voice = FindVoice(cue.Priority);

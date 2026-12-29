@@ -71,7 +71,7 @@ namespace JYG.Items
             foreach (Enemy enemy in EnemyQuery.FindWithin(transform.position, _data.Radius))
             {
                 Vector3 direction = Vector3.ProjectOnPlane(enemy.transform.position - transform.position, Vector3.up);
-                enemy.Health.TakeDamage(new DamageInfo(_data.Damage, enemy.AttachPoint.position, direction, _data.Knockback));
+                enemy.Health.TakeDamage(new DamageInfo(_data.Damage * EnemyQuery.WaveHealth, enemy.AttachPoint.position, direction, _data.Knockback));
             }
 
             DOTween.Sequence().SetLink(gameObject)

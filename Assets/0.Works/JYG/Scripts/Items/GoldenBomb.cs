@@ -48,7 +48,7 @@ namespace JYG.Items
             foreach (Enemy enemy in EnemyQuery.FindWithin(center, _data.Radius))
             {
                 Vector3 point = enemy.AttachPoint.position;
-                enemy.Health.TakeDamage(new DamageInfo(_data.Damage, point, point - center, _data.Knockback, _data.GoldMultiplier));
+                enemy.Health.TakeDamage(new DamageInfo(_data.Damage * EnemyQuery.WaveHealth, point, point - center, _data.Knockback, _data.GoldMultiplier));
             }
 
             Destroy(gameObject);

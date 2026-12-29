@@ -73,14 +73,18 @@ namespace JYG.Weapons
 
         public override void ExecuteUltimate(float power)
         {
-            Instantiate(poisonZone.ZonePrefab).Init(poisonZone, power, MuzzlePosition);
+            Instantiate(poisonZone.ZonePrefab).Init(poisonZone, Perks, power, MuzzlePosition);
             base.ExecuteUltimate(power);
         }
 
         /// <summary>방금 쏜 침의 독을 적에게 하나 쌓는다. 침이 뚫고 지나간 적에게는 밖에서 부른다.</summary>
         public void Poison(Enemy enemy)
         {
-            if (enemy.IsAlive) PoisonEffect.Apply(poisonPrefab, enemy, PoisonDamage * _shotPower, PoisonDuration, ShieldRule);
+            if (!enemy.IsAlive) return;
+
+            // 덜 모아 쏘면 비율 피해도 그만큼 줄지만, 다 모았다고 정해진 비율을 넘지는 않는다.
+            float percentDamage = enemy.Health.Max * poisonZone.GetStingPercent(Perks, enemy.Data.IsBoss) * 0.01f * Mathf.Min(1f, _shotPower);
+            PoisonEffect.Apply(poisonPrefab, enemy, PoisonDamage * _shotPower + percentDamage / PoisonDuration, PoisonDuration, ShieldRule);
         }
 
         // 총은 카메라보다 낮아서, 화면에서는 대상을 가리지 않는 앞의 적이 총알이 지나가는 길에는 걸린다.

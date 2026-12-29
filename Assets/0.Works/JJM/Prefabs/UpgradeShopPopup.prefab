@@ -6498,27 +6498,27 @@ MonoBehaviour:
     - stat: 0
       title: "\uD3ED\uBC1C \uD53C\uD574"
       unit: 
-      initial: 50
-      increment: 10
+      initial: 85
+      increment: 12
       maxLevel: 5
-      basePrice: 150
-      priceStep: 50
+      basePrice: 140
+      priceStep: 60
     - stat: 1
       title: "\uD3ED\uBC1C \uBC18\uACBD"
       unit: m
-      initial: 2
-      increment: 0.4
+      initial: 2.5
+      increment: 0.2
       maxLevel: 5
       basePrice: 100
-      priceStep: 50
+      priceStep: 40
     - stat: 2
       title: "\uC7AC\uC7A5\uC804 \uC2DC\uAC04"
       unit: "\uCD08"
-      initial: 2.5
+      initial: 2.8
       increment: -0.2
       maxLevel: 5
       basePrice: 100
-      priceStep: 50
+      priceStep: 40
     - stat: 3
       title: "\uD3EC\uD0C4 \uC18D\uB3C4"
       unit: m/s
@@ -6526,7 +6526,7 @@ MonoBehaviour:
       increment: 3
       maxLevel: 5
       basePrice: 100
-      priceStep: 50
+      priceStep: 40
   - weapon: 1
     displayName: "\uACE0\uC591\uC774 \uC5F0\uBC1C"
     rules:
@@ -6534,131 +6534,131 @@ MonoBehaviour:
       title: "\uBC1C\uB2F9 \uD53C\uD574"
       unit: 
       initial: 10
-      increment: 5
+      increment: 1.6
       maxLevel: 5
-      basePrice: 150
-      priceStep: 50
+      basePrice: 140
+      priceStep: 60
     - stat: 4
       title: "\uD0C4\uCC3D \uC6A9\uB7C9"
       unit: "\uBC1C"
       initial: 18
-      increment: 8
+      increment: 3
       maxLevel: 5
       basePrice: 100
-      priceStep: 50
+      priceStep: 40
     - stat: 2
       title: "\uC7AC\uC7A5\uC804 \uC2DC\uAC04"
       unit: "\uCD08"
       initial: 1.4
-      increment: -0.15
+      increment: -0.1
       maxLevel: 5
       basePrice: 100
-      priceStep: 50
+      priceStep: 40
     - stat: 5
       title: "\uCD08\uB2F9 \uBC1C\uC0AC \uC218"
       unit: "\uBC1C"
       initial: 7
-      increment: 1
+      increment: 0.5
       maxLevel: 5
-      basePrice: 150
-      priceStep: 50
+      basePrice: 140
+      priceStep: 60
   - weapon: 2
     displayName: "\uB531\uB530\uAD6C\uB9AC"
     rules:
     - stat: 7
       title: "\uCABC\uAE30 \uD53C\uD574"
       unit: 
-      initial: 4
-      increment: 1.5
+      initial: 3
+      increment: 0.4
       maxLevel: 5
-      basePrice: 150
-      priceStep: 50
+      basePrice: 140
+      priceStep: 60
     - stat: 8
       title: "\uBD80\uCC29 \uC2DC\uAC04"
       unit: "\uCD08"
       initial: 3
-      increment: 0.5
+      increment: 0.15
       maxLevel: 5
       basePrice: 100
-      priceStep: 50
+      priceStep: 40
     - stat: 9
       title: "\uCD08\uB2F9 \uCABC\uAE30"
       unit: "\uD68C"
       initial: 4
-      increment: 1
+      increment: 0.25
       maxLevel: 5
       basePrice: 100
-      priceStep: 50
+      priceStep: 40
     - stat: 10
       title: "\uCD94\uAC00 \uC804\uC774 \uB300\uC0C1"
       unit: "\uBA85"
-      initial: 0
+      initial: 1
       increment: 1
-      maxLevel: 5
-      basePrice: 150
-      priceStep: 50
+      maxLevel: 2
+      basePrice: 250
+      priceStep: 150
   - weapon: 3
     displayName: "\uACE0\uC2B4\uB3C4\uCE58 \uC0F7\uAC74"
     rules:
     - stat: 0
       title: "\uAC00\uC2DC\uB2F9 \uD53C\uD574"
       unit: 
-      initial: 7
-      increment: 2
+      initial: 8
+      increment: 0.7
       maxLevel: 5
-      basePrice: 150
-      priceStep: 50
+      basePrice: 140
+      priceStep: 60
     - stat: 11
       title: "\uAC00\uC2DC \uAC1C\uC218"
       unit: "\uBC1C"
-      initial: 6
+      initial: 10
       increment: 1
       maxLevel: 5
-      basePrice: 150
-      priceStep: 50
+      basePrice: 140
+      priceStep: 60
     - stat: 2
       title: "\uC7AC\uC7A5\uC804 \uC2DC\uAC04"
       unit: "\uCD08"
       initial: 2
-      increment: -0.15
+      increment: -0.12
       maxLevel: 5
       basePrice: 100
-      priceStep: 50
+      priceStep: 40
     - stat: 6
       title: "\uD0C4 \uD37C\uC9D0 \uAC01\uB3C4"
       unit: "\uB3C4"
-      initial: 40
-      increment: -4
+      initial: 64
+      increment: -3
       maxLevel: 5
       basePrice: 100
-      priceStep: 50
+      priceStep: 40
   - weapon: 4
     displayName: "\uBC8C \uC2A4\uB098\uC774\uD37C"
     rules:
     - stat: 0
       title: "\uCE68 \uD53C\uD574"
       unit: 
-      initial: 55
-      increment: 15
+      initial: 35
+      increment: 6
       maxLevel: 5
-      basePrice: 150
-      priceStep: 50
+      basePrice: 140
+      priceStep: 60
     - stat: 12
       title: "\uCD94\uAC00 \uAD00\uD1B5"
       unit: "\uBA85"
-      initial: 0
+      initial: 1
       increment: 1
-      maxLevel: 5
-      basePrice: 150
-      priceStep: 50
+      maxLevel: 3
+      basePrice: 200
+      priceStep: 100
     - stat: 13
       title: "\uCDA9\uC804 \uC2DC\uAC04"
       unit: "\uCD08"
       initial: 1.5
-      increment: -0.15
+      increment: -0.12
       maxLevel: 5
       basePrice: 100
-      priceStep: 50
+      priceStep: 40
     - stat: 14
       title: "\uC57D\uC810 \uD53C\uD574\uC728"
       unit: '%'
@@ -6666,7 +6666,7 @@ MonoBehaviour:
       increment: 20
       maxLevel: 5
       basePrice: 100
-      priceStep: 50
+      priceStep: 40
   - weapon: 5
     displayName: "\uC2A4\uCEF9\uD06C \uBC29\uC0AC\uD615"
     rules:
@@ -6674,35 +6674,36 @@ MonoBehaviour:
       title: "\uCD08\uB2F9 \uB3C5 \uD53C\uD574"
       unit: 
       initial: 8
-      increment: 3
+      increment: 9
       maxLevel: 5
-      basePrice: 150
-      priceStep: 50
+      basePrice: 140
+      priceStep: 60
     - stat: 16
       title: "\uBD84\uC0AC \uBC18\uACBD"
       unit: m
       initial: 3
-      increment: 0.5
+      increment: 0.35
       maxLevel: 5
       basePrice: 100
-      priceStep: 50
+      priceStep: 40
     - stat: 17
       title: "\uAC00\uC2A4 \uC9C0\uC18D \uC2DC\uAC04"
       unit: "\uCD08"
       initial: 2
-      increment: 0.5
+      increment: 0.4
       maxLevel: 5
       basePrice: 100
-      priceStep: 50
+      priceStep: 40
     - stat: 18
       title: "\uB454\uD654\uC728"
       unit: '%'
       initial: 15
       increment: 5
       maxLevel: 5
-      basePrice: 150
-      priceStep: 50
-  baseRerollPrice: 25
+      basePrice: 100
+      priceStep: 40
+  baseRerollPrice: 40
+  rerollPriceStep: 20
   commonRules:
   - stat: 0
     title: "\uC804\uCCB4 \uACF5\uACA9\uB825"
@@ -6710,8 +6711,8 @@ MonoBehaviour:
     initial: 0
     increment: 10
     maxLevel: 5
-    basePrice: 150
-    priceStep: 50
+    basePrice: 200
+    priceStep: 100
   - stat: 0
     title: "\uCD5C\uB300 \uCCB4\uB825"
     unit: ' HP'
@@ -6726,8 +6727,8 @@ MonoBehaviour:
     initial: 0
     increment: 15
     maxLevel: 5
-    basePrice: 100
-    priceStep: 50
+    basePrice: 120
+    priceStep: 60
   - stat: 0
     title: "\uD53C\uD574 \uAC10\uC18C"
     unit: '%'
@@ -6735,7 +6736,7 @@ MonoBehaviour:
     increment: 5
     maxLevel: 5
     basePrice: 150
-    priceStep: 50
+    priceStep: 60
 --- !u!114 &3911527390169313024
 MonoBehaviour:
   m_ObjectHideFlags: 0

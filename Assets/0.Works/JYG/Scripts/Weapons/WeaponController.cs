@@ -98,10 +98,10 @@ namespace JYG.Weapons
             if (isLowered) CancelAttack();
         }
 
-        /// <summary>duration초 동안 보유한 모든 무기의 발사 간격을 interval초로 줄인다.</summary>
-        public void BoostFireRate(float interval, float duration)
+        /// <summary>duration초 동안 보유한 모든 무기의 발사 간격과 장전 시간에 timeRatio를 곱한다.</summary>
+        public void Boost(float timeRatio, float duration)
         {
-            foreach (Weapon weapon in _weapons) weapon.BoostFireRate(interval, duration);
+            foreach (Weapon weapon in _weapons) weapon.Boost(timeRatio, duration);
         }
 
         public void Execute()

@@ -27,8 +27,12 @@ namespace JCJ
         /// <summary>맞기 직전의 쉴드 비율.</summary>
         public float ShieldRatioBeforeHit { get; private set; }
 
-        internal void ResetTo(float max, float shield = 0f)
+        private float shieldReduction;
+
+        /// <param name="reduction">쉴드에 막히는 피해가 줄어드는 비율(0~1)</param>
+        internal void ResetTo(float max, float shield = 0f, float reduction = 0f)
         {
+            shieldReduction = reduction;
             Max = max;
             Current = max;
             ShieldMax = Mathf.Max(0f, shield);
@@ -63,19 +67,30 @@ namespace JCJ
                 ShieldCurrent = 0f;
                 LastHitBrokeShield = true;
             }
-            LastHitAbsorbedByShield = info.Shield == ShieldRule.Absorb && ShieldCurrent > 0f;
+            if (info.Shield == ShieldRule.Both && ShieldCurrent > 0f)
+            {
+                ShieldCurrent = Mathf.Max(0f, ShieldCurrent - remaining);
+                LastHitBrokeShield = ShieldCurrent <= 0f;
+            }
+
+            LastHitAbsorbedByShield = info.Shield is ShieldRule.Absorb or ShieldRule.Corrode && ShieldCurrent > 0f;
+            var dealt = remaining;
             if (LastHitAbsorbedByShield)
             {
-                var absorbed = Mathf.Min(ShieldCurrent, remaining);
+                // 쉴드를 깨고 남은 피해는 줄이지 않는다.
+                var passed = info.Shield == ShieldRule.Corrode ? 1f : 1f - shieldReduction;
+                var absorbed = Mathf.Min(ShieldCurrent, remaining * passed);
                 ShieldCurrent -= absorbed;
-                remaining -= absorbed;
+                remaining = ShieldCurrent > 0f ? 0f : Mathf.Max(0f, remaining - absorbed / passed);
+                dealt = absorbed + remaining;
                 LastHitBrokeShield = ShieldCurrent <= 0f;
             }
 
             if (remaining > 0f) Current = Mathf.Max(0f, Current - remaining);
             try
             {
-                Damaged?.Invoke(info);
+                // 화면의 피해 숫자가 실제로 깎인 양과 같도록, 줄어든 피해를 알린다.
+                Damaged?.Invoke(dealt < info.Amount ? info.WithAmount(dealt) : info);
             }
             finally
             {

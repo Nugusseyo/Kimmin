@@ -7,12 +7,16 @@ namespace JCJ
     /// <summary>쉴드가 남은 적을 맞혔을 때 피해가 들어가는 방식.</summary>
     public enum ShieldRule
     {
-        /// <summary>쉴드가 먼저 깎이고, 다 깎이고 남은 피해만 체력에 들어간다.</summary>
+        /// <summary>쉴드가 먼저 깎이고, 다 깎이고 남은 피해만 체력에 들어간다. 쉴드에 막힌 피해는 적의 Shield Reduction만큼 줄어든다.</summary>
         Absorb,
         /// <summary>쉴드를 한 번에 0으로 만들고 피해는 모두 체력에 들어간다.</summary>
         Break,
         /// <summary>쉴드는 그대로 두고 피해가 모두 체력에 들어간다.</summary>
-        Ignore
+        Ignore,
+        /// <summary>Absorb처럼 쉴드가 먼저 깎이지만, 쉴드에 막혀 줄어들지 않고 피해가 온전히 들어간다.</summary>
+        Corrode,
+        /// <summary>쉴드를 뚫고 체력에 모두 들어가면서, 쉴드도 같은 양만큼 깎는다.</summary>
+        Both
     }
 
     public readonly struct DamageInfo
@@ -50,6 +54,10 @@ namespace JCJ
 
         /// <summary>맞은 위치. 무기가 넘기지 않았으면 대신 쓸 위치를 돌려준다.</summary>
         public Vector3 PointOr(Vector3 fallback) => point ?? fallback;
+
+        /// <summary>쉴드에 막혀 줄어든 것처럼, 피해의 양만 바꾼다.</summary>
+        internal DamageInfo WithAmount(float amount) =>
+            new DamageInfo(amount, point, Direction, Knockback, GoldMultiplier, Shield, Part);
 
         internal DamageInfo Through(HitPart part, float multiplier) =>
             new DamageInfo(Amount * multiplier, point, Direction, Knockback * Mathf.Min(1f, multiplier), GoldMultiplier, Shield, part);

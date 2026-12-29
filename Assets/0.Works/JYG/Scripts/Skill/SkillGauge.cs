@@ -19,6 +19,9 @@ namespace JYG.Weapons
             Changed?.Invoke();
         }
 
+        /// <summary>가득 찬 게이지의 ratio(0~1)만큼을 채운다.</summary>
+        public void Restore(float ratio) => Add(maxGauge * ratio);
+
         /// <summary>가득 찬 게이지의 ratio(0~1)만큼을 소모한다. 모자라면 0까지만 줄어든다.</summary>
         public void Consume(float ratio)
         {

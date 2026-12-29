@@ -20,6 +20,18 @@ namespace JYG.Weapons
         [field: Tooltip("한 번에 여러 마리를 쏠 때 옆 강아지와 떨어져 나가는 거리(m)")]
         [field: SerializeField, Min(0f)] public float MuzzleSpacing { get; private set; } = 0.35f;
 
-        public float Interval => Duration / Volleys;
+        [field: Header("강화")]
+        [field: Tooltip("강화 한 단계마다 한 번에 노리는 적이 이만큼 늘어난다")]
+        [field: SerializeField, Min(0)] public int TargetsPerStage { get; private set; } = 1;
+        [field: Tooltip("폭발 피해를 끝까지 올렸을 때, 가장 가까운 적에게 쏘는 대형 강아지의 크기")]
+        [field: SerializeField, Min(1f)] public float BigDogScale { get; private set; } = 1.8f;
+        [field: Tooltip("대형 강아지의 피해에 곱하는 배율")]
+        [field: SerializeField, Min(1f)] public float BigDogDamage { get; private set; } = 1.5f;
+        [field: Tooltip("재장전 시간을 끝까지 올렸을 때 쏘는 횟수. 이어지는 시간은 그대로다")]
+        [field: SerializeField, Min(1)] public int ExtraVolleys { get; private set; } = 7;
+        [field: Tooltip("포탄 속도를 끝까지 올렸을 때 포물선의 높이에 곱하는 배율. 직접 쏘는 강아지에게도 적용된다")]
+        [field: SerializeField, Range(0f, 1f)] public float FastShellArc { get; private set; } = 0.35f;
+        [field: Tooltip("포탄 속도를 끝까지 올렸을 때 난사하는 강아지의 속도에 더 곱하는 배율")]
+        [field: SerializeField, Min(1f)] public float FastShellSpeed { get; private set; } = 1.4f;
     }
 }

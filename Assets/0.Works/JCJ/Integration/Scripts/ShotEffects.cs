@@ -28,19 +28,21 @@ namespace JCJ.Integration
         private readonly List<Enemy> targets = new List<Enemy>();
 
         /// <param name="direct">탄환에 직접 맞은 적. 이미 피해를 받았다</param>
-        internal void Apply(in ShotTraits traits, Weapon weapon, Enemy direct, Vector3 point, Vector3 direction)
+        /// <returns>폭발에 휘말린 다른 적의 수</returns>
+        internal int Apply(in ShotTraits traits, Weapon weapon, Enemy direct, Vector3 point, Vector3 direction)
         {
-            if (traits.BlastRadius > 0f) Blast(direct, weapon, point, traits.BlastRadius);
             if (traits.Pierce > 0) Pierce(traits, weapon, direct, point, direction);
+            return traits.BlastRadius > 0f ? Blast(direct, weapon, point, traits.BlastRadius) : 0;
         }
 
-        private void Blast(Enemy direct, Weapon weapon, Vector3 center, float radius)
+        private int Blast(Enemy direct, Weapon weapon, Vector3 center, float radius)
         {
             blastEffect.transform.position = center;
             blastEffect.transform.localScale = Vector3.one * radius;
             blastEffect.Play(true);
             sounds.PlayBlast();
 
+            var struckCount = 0;
             FindAlive(direct);
             foreach (var enemy in targets)
             {
@@ -48,7 +50,9 @@ namespace JCJ.Integration
                 var offset = body - center;
                 if (offset.magnitude - enemy.BodyWidth * 0.5f > radius) continue;
                 enemy.Health.TakeDamage(new DamageInfo(weapon.HitDamage, body, offset.normalized, 2f, shield: weapon.ShieldRule));
+                struckCount++;
             }
+            return struckCount;
         }
 
         private void Pierce(in ShotTraits traits, Weapon weapon, Enemy direct, Vector3 point, Vector3 direction)

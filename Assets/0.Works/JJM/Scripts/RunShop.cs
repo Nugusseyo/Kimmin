@@ -12,7 +12,7 @@ namespace JJM.Shop
         readonly ShopItem[] offers = new ShopItem[Slots];
         readonly bool[] sold = new bool[Slots];
         readonly System.Random rng = new();
-        readonly int basePrice;
+        readonly int basePrice, priceStep;
         readonly float[] totals = new float[4];
         readonly int[] levels = new int[4];
         public readonly UpgradeRule[] rules;
@@ -21,7 +21,7 @@ namespace JJM.Shop
         public event Action<ShopItem> ItemPurchased;
         public Func<RunEffect,bool> CanUse;
         public int Rerolls { get; private set; }
-        public long Price => (long)basePrice * (Rerolls + 1L) * (Rerolls + 1L);
+        public long Price => basePrice + (long)priceStep * Rerolls;
         public bool CanRoll => pool.Count >= Slots && Price <= wallet.Balance;
         public ShopItem Offer(int i) => offers[i];
         public bool Sold(int i) => sold[i];
@@ -36,10 +36,11 @@ namespace JJM.Shop
             RunEffect.Health or RunEffect.Heal => " HP", RunEffect.Energy => "", _ => "%"
         };
 
-        public RunShop(GoldWallet wallet, ShopItem[] catalog, int basePrice, UpgradeRule[] rules)
+        public RunShop(GoldWallet wallet, ShopItem[] catalog, int basePrice, int priceStep, UpgradeRule[] rules)
         {
             this.wallet = wallet;
             this.basePrice = Mathf.Max(1,basePrice);
+            this.priceStep = Mathf.Max(0,priceStep);
             this.rules = rules;
             foreach(var item in catalog)
                 if(item && item.available && item.amount > 0 && item.price >= 0 && !pool.Contains(item))

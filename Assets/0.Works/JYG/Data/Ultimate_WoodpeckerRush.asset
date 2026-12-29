@@ -54,6 +54,19 @@ MonoBehaviour:
   <PartDamage>k__BackingField: 25
   <Range>k__BackingField: 14
   <Width>k__BackingField: 8
-  <Damage>k__BackingField: 120
+  <DamageMultiplier>k__BackingField: 80
   <PeckTime>k__BackingField: 1.5
   <BirdsPerEnemy>k__BackingField: 2
+  <ReachPerStage>k__BackingField: {x: 1.5, y: 1.5}
+  <FlockPerStage>k__BackingField: 6
+  <BirdsPerStage>k__BackingField: 1
+  <DamagePerStage>k__BackingField: 0.1
+  <StormTime>k__BackingField: 2
+  <StormDamage>k__BackingField: 1.2
+  <FastSpeed>k__BackingField: 1.6
+  <ClingTargets>k__BackingField: 3
+  <ChiefScale>k__BackingField: 2.2
+  <ChiefRadius>k__BackingField: 4
+  <ChiefPercent>k__BackingField: 10
+  <ChiefBossPercent>k__BackingField: 3
+  <ChiefExplosion>k__BackingField: {fileID: 1836152676330907752, guid: 9b7bb69cf8550ba46bd4c12764432a8a, type: 3}

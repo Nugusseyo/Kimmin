@@ -72,6 +72,18 @@ namespace JCJ
             if (!context.Health.IsAlive) context.Projectiles.ShootDownAll();
         }
 
+        /// <summary>이 보스가 불러서 아직 살아 있는 졸개의 수.</summary>
+        internal int LivingSummons
+        {
+            get
+            {
+                var living = 0;
+                foreach (var enemy in summoned)
+                    if (enemy && enemy.IsAlive) living++;
+                return living;
+            }
+        }
+
         /// <summary>이 보스가 부른 졸개. 명령을 끊으면 쉴드를 벗긴다.</summary>
         internal void NoteSummon(Enemy enemy)
         {
@@ -108,7 +120,7 @@ namespace JCJ
             {
                 if (!enemy || !enemy.IsAlive) continue;
                 var direction = point - enemy.transform.position;
-                target.TakeDamage(new DamageInfo(enemy.Data.Damage * damageScale, point, direction));
+                target.TakeDamage(new DamageInfo(enemy.AttackDamage * damageScale, point, direction));
                 hit = true;
             }
             if (hit)

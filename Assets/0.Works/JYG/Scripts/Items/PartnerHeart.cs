@@ -54,7 +54,9 @@ namespace JYG.Items
 
             Instantiate(hitEffect, end, Quaternion.identity);
             EnemyHealth health = _target.Health;
-            health.TakeDamage(new DamageInfo(health.Current + health.ShieldCurrent, end, end - _start, knockback));
+            // 쉴드가 피해를 줄이는 적도 한 번에 쓰러지게, 쉴드에 줄지 않는 피해로 준다.
+            health.TakeDamage(new DamageInfo(health.Current + health.ShieldCurrent, end, end - _start, knockback,
+                shield: ShieldRule.Corrode));
             Destroy(gameObject);
         }
     }

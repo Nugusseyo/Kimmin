@@ -9,6 +9,9 @@ namespace JYG.Weapons
         [Tooltip("날아가는 거리에 대한 포물선 최고점 높이의 비율. 0이면 직선")]
         [SerializeField, Min(0f)] private float arcHeightRatio = 0.15f;
 
+        /// <summary>포물선의 높이에 곱하는 배율. Init보다 먼저 정한다.</summary>
+        public float ArcScale { get; set; } = 1f;
+
         private Vector3 _start;
         private Vector3 _destination;
         private float _height;
@@ -24,7 +27,7 @@ namespace JYG.Weapons
 
             // 직선으로 날 때와 같은 시간에 도착한다.
             float length = Vector3.Distance(_start, _destination);
-            _height = length * arcHeightRatio;
+            _height = length * arcHeightRatio * ArcScale;
             _duration = Mathf.Max(Time.fixedDeltaTime, length / Mathf.Max(0.01f, speed));
         }
 

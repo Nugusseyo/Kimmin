@@ -75,9 +75,8 @@ MonoBehaviour:
     focusVolume: 0.5
   bossShout:
     clips:
-    - {fileID: 8300000, guid: 5553b64005c010a43bdcdb7829cee707, type: 3}
-    - {fileID: 8300000, guid: 42f809092a4ceb54a8c38d4f0e38e9fd, type: 3}
-    - {fileID: 8300000, guid: 45782f6728efb624a9013b26f2e2acab, type: 3}
+    - {fileID: 8300000, guid: 09d487f7178b36d4fa2460612b124319, type: 3}
+    - {fileID: 8300000, guid: d55a741d599f2754298a33bbabdc0df3, type: 3}
     weights: []
     kind: 1
     trim: 0
@@ -99,7 +98,7 @@ MonoBehaviour:
     focusVolume: 0.6
   bossEnrage:
     clips:
-    - {fileID: 8300000, guid: 879820dc27b152f47bf06ef48419ba6a, type: 3}
+    - {fileID: 8300000, guid: eaf5101f2797a3447ac2b060a296a9e8, type: 3}
     weights: []
     kind: 1
     trim: 0
@@ -143,21 +142,20 @@ MonoBehaviour:
     focusVolume: 0.6
   bossDeath:
     clips:
-    - {fileID: 8300000, guid: 9fac54615cacfb14c8ce902f7f2c00a0, type: 3}
+    - {fileID: 8300000, guid: 849555a39e906f148859311b08fa0384, type: 3}
     weights: []
     kind: 0
     trim: 0
     pitchVariation: 0
     minInterval: 1
     maxVoices: 1
-    focusTime: 1.2
+    focusTime: 1.8
     focusVolume: 0.4
   shout:
     clips:
-    - {fileID: 8300000, guid: a878f35334d8584449eaf1234c4c1a65, type: 3}
-    - {fileID: 8300000, guid: 6dac4de788742f546ad54553d3fdfddd, type: 3}
-    - {fileID: 8300000, guid: 5166f03fb947a794ab525f23fb7a4154, type: 3}
-    - {fileID: 8300000, guid: 557cbf4ac8cd7744dbb8d824c1ae8120, type: 3}
+    - {fileID: 8300000, guid: ce4f094704ab0bd49a45959ed22432a0, type: 3}
+    - {fileID: 8300000, guid: 45021b2610cf00d4f80a0be9c277abca, type: 3}
+    - {fileID: 8300000, guid: 6ee6fe4c861714d408f40555772b64a1, type: 3}
     weights: []
     kind: 5
     trim: 0

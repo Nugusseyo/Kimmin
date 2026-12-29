@@ -15,5 +15,5 @@ MonoBehaviour:
   <DisplayName>k__BackingField: "\uCEA3\uB2E2"
   <Icon>k__BackingField: {fileID: 21300000, guid: d900155d8f5de8f4499a5f3242f2ed54, type: 3}
   effectPrefab: {fileID: 7075687641825132401, guid: 311bd47715033d54ca35d487cd73ac51, type: 3}
-  duration: 4
-  fireInterval: 0.05
+  duration: 6
+  timeRatio: 0.4

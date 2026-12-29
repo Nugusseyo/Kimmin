@@ -56,9 +56,9 @@ namespace JCJ.Tests
         [Test]
         public void Bosses_KeepTheirOwnKitsAndData()
         {
-            CheckBoss("Enemy_Boss_Shout", "시위 대장", 1200f, 80, new[] { "왼쪽 스피커", "오른쪽 스피커" });
-            CheckBoss("Enemy_Boss_Shield", "진압 대장", 1800f, 120, new[] { "경광등" });
-            CheckBoss("Enemy_Boss", "퍼리 반대 협회장", 2200f, 200, new[] { "왼쪽 어깨", "확성기", "오른쪽 어깨" });
+            CheckBoss("Enemy_Boss_Shout", "시위 대장", 900f, 200, new[] { "왼쪽 스피커", "오른쪽 스피커" });
+            CheckBoss("Enemy_Boss_Shield", "진압 대장", 1700f, 300, new[] { "경광등" });
+            CheckBoss("Enemy_Boss", "퍼리 반대 협회장", 2800f, 400, new[] { "왼쪽 어깨", "확성기", "오른쪽 어깨" });
 
             var shout = Load("Enemy_Boss_Shout");
             var shoutShots = shout.GetComponents<BarragePattern>();
@@ -84,7 +84,7 @@ namespace JCJ.Tests
             var shield = Load("Enemy_Boss_Shield");
             var shieldLine = shield.GetComponent<SummonPattern>();
             Assert.AreEqual("Enemy_Tank", shieldLine.minionPrefab.name, "진압 대장은 진압대원을 부른다");
-            Assert.AreEqual(3, new SerializedObject(shieldLine).FindProperty("count").intValue);
+            Assert.AreEqual(2, new SerializedObject(shieldLine).FindProperty("count").intValue);
             var line = new SerializedObject(shieldLine);
             Assert.Greater(line.FindProperty("centerGap").floatValue, 2f, "방패줄은 보스 앞 가운데를 비운다");
             Assert.IsTrue(line.FindProperty("holdLine").boolValue, "명령 전에는 바리케이드까지 붙지 않는다");
@@ -134,7 +134,7 @@ namespace JCJ.Tests
             for (var i = 0; i < config.phases.Length; i++)
             {
                 var phase = config.phases[i];
-                Assert.Less(phase.startTime, config.Duration, $"{i}번 구간은 게임이 끝날 때까지 오지 않는다");
+                if (!config.IsEndless) Assert.Less(phase.startTime, config.Duration, $"{i}번 구간은 게임이 끝날 때까지 오지 않는다");
                 Assert.Greater(phase.spawnInterval, 0f);
                 Assert.Greater(phase.healthMultiplier, 0f);
                 Assert.Greater(phase.damageMultiplier, 0f);
@@ -150,12 +150,12 @@ namespace JCJ.Tests
             CollectionAssert.AreEqual(
                 new[] { "Enemy_Boss_Shout", "Enemy_Boss_Shield", "Enemy_Boss" },
                 config.bosses.Select(boss => boss.prefab.name));
-            CollectionAssert.AreEqual(new[] { 120f, 180f, 240f }, config.bosses.Select(boss => boss.time));
+            CollectionAssert.AreEqual(new[] { 120f, 240f, 360f }, config.bosses.Select(boss => boss.time));
             foreach (var boss in config.bosses)
             {
                 Assert.IsTrue(boss.prefab, "보스 목록에 빈 프리팹이 있다");
                 Assert.IsTrue(boss.prefab.Data.IsBoss);
-                Assert.Less(boss.time + 3f, config.Duration, "보스와 싸울 시간이 있어야 한다");
+                if (!config.IsEndless) Assert.Less(boss.time + 3f, config.Duration, "보스와 싸울 시간이 있어야 한다");
             }
             Assert.Greater(config.HealthScale, 0f);
             Assert.Greater(config.DamageScale, 0f);

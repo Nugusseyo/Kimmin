@@ -42,16 +42,17 @@ namespace JCJ
         /// <summary>낼 클립이 없는지.</summary>
         public bool IsEmpty => clips.Length == 0;
 
+        /// <param name="index">낼 클립. 음수면 알아서 고른다</param>
         /// <returns>지금 낼 소리가 없거나 너무 잇달아 부르면 false</returns>
-        public bool TryNext(float now, out AudioClip clip, out float pitch)
+        public bool TryNext(float now, out AudioClip clip, out float pitch, int index = -1)
         {
             clip = null;
             pitch = 1f;
             // 데이터 파일에 든 소리는 에디터에서 다시 플레이해도 남아서, 마지막으로 난 시각이 지금보다 뒤일 수 있다.
-            if (IsEmpty || (now >= lastTime && now - lastTime < minInterval)) return false;
+            if (IsEmpty || index >= clips.Length || (now >= lastTime && now - lastTime < minInterval)) return false;
 
             lastTime = now;
-            lastClip = weights.Length > 0 ? NextWeighted() : NextDifferent();
+            lastClip = index >= 0 ? index : weights.Length > 0 ? NextWeighted() : NextDifferent();
             clip = clips[lastClip];
             lastPitch = NextPitch();
             pitch = 1f + lastPitch * pitchVariation;

@@ -31,11 +31,17 @@ namespace JJM.Shop
                 case RunEffect.Defense: hp.AddDefense(amount); break;
                 case RunEffect.Energy: gauge.Add(amount); break;
                 case RunEffect.Attack:
-                case RunEffect.Charge:
-                    var stat = effect == RunEffect.Attack ? WeaponStatType.Damage : WeaponStatType.GaugePerHit;
-                    foreach(var weapon in weapons.Weapons) weapon.AddMultiplier(stat, amount / 100f);
+                    // 독으로 싸우는 무기도 같은 만큼 세지게 한다.
+                    Multiply(WeaponStatType.Damage, amount);
+                    Multiply(WeaponStatType.PoisonDamage, amount);
                     break;
+                case RunEffect.Charge: Multiply(WeaponStatType.GaugePerHit, amount); break;
             }
+        }
+
+        void Multiply(WeaponStatType stat, float percent)
+        {
+            foreach(var weapon in weapons.Weapons) weapon.AddMultiplier(stat, percent / 100f);
         }
     }
 }

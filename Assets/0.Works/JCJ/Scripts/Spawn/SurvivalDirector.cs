@@ -17,6 +17,7 @@ namespace JCJ
         [SerializeField] private bool playOnStart = true;
 
         private float spawnTimer;
+        private float shieldTimer;
         private float bossArrival;
         private int nextBoss;
         private Enemy currentBoss;
@@ -31,16 +32,19 @@ namespace JCJ
 
         public SurvivalState State { get; private set; }
         public float Elapsed { get; private set; }
-        public float Remaining => Mathf.Max(0f, config.Duration - Elapsed);
+        /// <summary>버텨야 하는 남은 시간. 끝이 없는 판이면 다음 보스가 나올 때까지 남은 시간이다.</summary>
+        public float Remaining =>
+            Mathf.Max(0f, (config.IsEndless ? config.BossAt(nextBoss).time : config.Duration) - Elapsed);
         public int Wave { get; private set; }
         /// <summary>다음 보스 등장까지 얼마나 왔는지(0~1). 마지막이 나온 뒤에는 1.</summary>
         public float BossProgress
         {
             get
             {
-                if (nextBoss >= config.bosses.Length) return 1f;
-                var time = config.bosses[nextBoss].time;
-                return time > 0f ? Mathf.Clamp01(Elapsed / time) : 1f;
+                var next = config.BossAt(nextBoss);
+                if (!next.prefab) return 1f;
+                var last = config.IsEndless && nextBoss > 0 ? config.BossAt(nextBoss - 1).time : 0f;
+                return next.time > last ? Mathf.Clamp01((Elapsed - last) / (next.time - last)) : 1f;
             }
         }
 
@@ -54,6 +58,7 @@ namespace JCJ
             foreach (var phase in config.phases)
                 foreach (var entry in phase.entries)
                     spawner.Prewarm(entry.prefab, PrewarmCount);
+            spawner.Prewarm(config.shieldEnemy, PrewarmCount);
             foreach (var boss in config.bosses)
                 spawner.Prewarm(boss.prefab, 1);
             if (playOnStart) Begin();
@@ -65,7 +70,7 @@ namespace JCJ
             spawner.DespawnAll();
             Elapsed = 0f;
             Wave = 0;
-            spawnTimer = 0f;
+            spawnTimer = shieldTimer = 0f;
             nextBoss = 0;
             currentBoss = null;
             bossWarned = false;
@@ -89,7 +94,7 @@ namespace JCJ
             }
 
             Elapsed += deltaTime;
-            if (Elapsed >= config.Duration)
+            if (!config.IsEndless && Elapsed >= config.Duration)
             {
                 State = SurvivalState.Cleared;
                 spawner.RetreatAll();
@@ -101,13 +106,14 @@ namespace JCJ
             TickWave(deltaTime);
         }
 
+        private bool HasLivingBoss => currentBoss && currentBoss.IsAlive;
+
         private void TickBoss()
         {
-            if (nextBoss >= config.bosses.Length) return;
             // 앞 보스가 쓰러지기 전에는 다음을 경고하거나 내보내지 않는다.
-            if (currentBoss && currentBoss.IsAlive) return;
+            if (HasLivingBoss) return;
 
-            var spawn = config.bosses[nextBoss];
+            var spawn = config.BossAt(nextBoss);
             if (!spawn.prefab) return;
             if (!bossWarned)
             {
@@ -120,9 +126,7 @@ namespace JCJ
             }
             if (Elapsed < bossArrival) return;
 
-            // 보스 수치는 EnemyData에 적은 그대로 쓰고 구간 배율은 곱하지 않는다.
-            currentBoss = spawner.SpawnAt(spawn.prefab, spawner.BossPoint,
-                new EnemyPower(config.HealthScale, config.DamageScale));
+            currentBoss = spawner.SpawnAt(spawn.prefab, spawner.BossPoint, config.BossPowerAt(nextBoss));
             nextBoss++;
             bossWarned = false;
             if (currentBoss) BossSpawned?.Invoke(currentBoss);
@@ -136,17 +140,37 @@ namespace JCJ
             var wave = config.WaveAt(Elapsed);
             if (wave != Wave) EnterWave(wave, phase);
 
+            TickShieldEnemy(phase, deltaTime);
             spawnTimer -= deltaTime;
             if (spawnTimer > 0f) return;
-            spawnTimer = phase.spawnInterval;
+            spawnTimer = phase.spawnInterval * (HasLivingBoss ? config.bossSpawnSlow : 1f);
             spawner.Spawn(phase.Pick(Random.value));
+        }
+
+        // 자리가 없어 못 나왔으면 자리가 나는 대로 나온다.
+        private void TickShieldEnemy(SurvivalConfig.Phase phase, float deltaTime)
+        {
+            if (phase.shieldEnemyInterval <= 0f || !config.shieldEnemy) return;
+            if (HasLivingBoss && config.BossAt(nextBoss - 1).pausesShieldEnemy) return;
+            shieldTimer -= deltaTime;
+            if (shieldTimer > 0f || CountShieldEnemies() >= config.maxShieldEnemies) return;
+            if (spawner.Spawn(config.shieldEnemy)) shieldTimer = phase.shieldEnemyInterval;
+        }
+
+        private int CountShieldEnemies()
+        {
+            var count = 0;
+            foreach (var enemy in spawner.ActiveEnemies)
+                if (enemy.IsAlive && enemy.Data == config.shieldEnemy.Data) count++;
+            return count;
         }
 
         private void EnterWave(int wave, SurvivalConfig.Phase phase)
         {
             Wave = wave;
             spawner.SetDifficulty(new EnemyPower(phase.healthMultiplier * config.HealthScale,
-                phase.damageMultiplier * config.DamageScale), phase.eliteChance);
+                phase.shieldMultiplier * config.HealthScale, phase.damageMultiplier * config.DamageScale,
+                phase.goldMultiplier), phase.eliteChance);
             for (var i = 0; i < phase.openingCount; i++) spawner.Spawn(phase.Pick(Random.value));
             WaveChanged?.Invoke(wave);
         }

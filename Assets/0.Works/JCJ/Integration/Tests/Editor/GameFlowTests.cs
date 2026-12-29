@@ -69,7 +69,7 @@ namespace JCJ.Integration.Tests
             var cat = Weapons.Weapons[(int)WeaponType.CatRepeater];
             var damage = cat.Damage;
             Buy(WeaponType.CatRepeater, UpgradeStat.Damage);
-            Assert.AreEqual(damage + 5f, cat.Damage, 0.01f);
+            Assert.AreEqual(damage + Shop.Profile(WeaponType.CatRepeater).rules[0].increment, cat.Damage, 0.01f);
             Assert.AreEqual(Shop.Shop.Balance.ToString("N0"), feed.text);
             Assert.Less(Shop.Shop.Balance, start);
         }

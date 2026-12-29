@@ -18,7 +18,7 @@ MonoBehaviour:
   <Speed>k__BackingField: 16
   bombPrefab: {fileID: 5954423047835056526, guid: c7623182a06493e4d998309d4c099d69, type: 3}
   maxDistance: 30
-  <Damage>k__BackingField: 90
+  <Damage>k__BackingField: 100
   <Radius>k__BackingField: 4
   <GoldMultiplier>k__BackingField: 2
   <FuseTime>k__BackingField: 1

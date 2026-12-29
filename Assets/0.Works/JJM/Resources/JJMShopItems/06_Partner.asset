@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::JJM.Shop.ShopItem
   title: "\uC5F0\uC778"
   description: "\uC5F0\uC778\uC774 \uBC14\uB9AC\uCF00\uC774\uB4DC {count}\uAC1C\uB97C \uB2E4\uC2DC \uC313\uACE0 \uC55E\uC758 \uC801 {secondary}\uB9C8\uB9AC\uB97C \uCC98\uCE58\uD569\uB2C8\uB2E4."
-  price: 200
+  price: 260
   effect: 15
   amount: 1
   icon: {fileID: 21300000, guid: 814cdf426fa86f847ba2ee52d0f17fab, type: 3}

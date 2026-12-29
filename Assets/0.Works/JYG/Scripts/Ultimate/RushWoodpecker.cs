@@ -17,6 +17,9 @@ namespace JYG.Weapons
         [Tooltip("위나 옆으로 휘어 나는 폭(m). 0이면 똑바로 난다")]
         [SerializeField, Min(0f)] private float bend = 3f;
 
+        /// <summary>나는 속도에 곱하는 배율. 출발하기 전에 정한다.</summary>
+        public float SpeedRatio { get; set; } = 1f;
+
         private PeckingBird _bird;
         private Collider _target;
         private float _peckRate;
@@ -62,7 +65,7 @@ namespace JYG.Weapons
             // 땅에 파묻히지 않도록 아래로는 휘지 않는다.
             _bendOffset = transform.rotation * new Vector3(Random.Range(-bend, bend), Random.Range(0f, bend));
             _startTime = Time.time + delay;
-            _duration = Vector3.Distance(_start, end) / speed;
+            _duration = Vector3.Distance(_start, end) / (speed * SpeedRatio);
         }
 
         private void Update()

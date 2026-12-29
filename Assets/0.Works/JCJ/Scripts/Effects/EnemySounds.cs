@@ -78,6 +78,7 @@ namespace JCJ
             EnemyEvents.ProjectileFired += OnProjectileFired;
             EnemyEvents.ProjectileShotDown += OnProjectileShotDown;
             EnemyEvents.Killed += OnKilled;
+            EnemyEvents.LastWordsSaid += OnLastWordsSaid;
         }
 
         private void OnDisable()
@@ -91,6 +92,7 @@ namespace JCJ
             EnemyEvents.ProjectileFired -= OnProjectileFired;
             EnemyEvents.ProjectileShotDown -= OnProjectileShotDown;
             EnemyEvents.Killed -= OnKilled;
+            EnemyEvents.LastWordsSaid -= OnLastWordsSaid;
         }
 
         private void Update()
@@ -200,9 +202,13 @@ namespace JCJ
             if (info.Data.IsBoss || info.IsElite) Play(goldBurst, info.HeadPosition);
         }
 
-        private void Play(SoundCue cue, Vector3 position)
+        // 말풍선에 뜬 말과 같은 목소리를 낸다.
+        private void OnLastWordsSaid(LastWordsInfo info) => Play(info.Data.LastWordsVoice, info.Position, info.Line);
+
+        /// <param name="index">낼 클립. 음수면 알아서 고른다</param>
+        private void Play(SoundCue cue, Vector3 position, int index = -1)
         {
-            var voice = voices.Play(cue, masterVolume);
+            var voice = voices.Play(cue, masterVolume, index: index);
             if (voice != null) voice.Source.transform.position = position;
         }
 

@@ -10,6 +10,8 @@ namespace JCJ
         [field: SerializeField, Min(1)] public float MaxHealth { get; internal set; } = 30f;
         [field: Tooltip("0이면 쉴드가 없다. 있으면 체력보다 먼저 깎이는 추가 피")]
         [field: SerializeField, Min(0)] public float MaxShield { get; internal set; }
+        [field: Tooltip("쉴드가 남아 있는 동안 쉴드에 막히는 무기의 피해가 줄어드는 비율. 딱따구리, 벌, 스컹크는 줄어들지 않는다")]
+        [field: SerializeField, Range(0, 0.9f)] public float ShieldReduction { get; internal set; }
         [field: SerializeField, Min(0)] public int Gold { get; internal set; } = 5;
 
         [field: Tooltip("켜면 머리 위 대신 화면 상단에 큰 체력바를 띄운다")]
@@ -50,5 +52,7 @@ namespace JCJ
         [field: SerializeField] public string[] Shouts { get; internal set; } = System.Array.Empty<string>();
         [field: Tooltip("쓰러지며 하는 말. 이 중 하나를 고른다")]
         [field: SerializeField] public string[] LastWords { get; internal set; } = System.Array.Empty<string>();
+        [field: Tooltip("쓰러지며 하는 말의 목소리. 클립을 Last Words와 같은 순서로 넣는다. 보스의 목소리는 EnemySounds의 Boss Death에 넣는다")]
+        [field: SerializeField] public SoundCue LastWordsVoice { get; internal set; } = new SoundCue();
     }
 }

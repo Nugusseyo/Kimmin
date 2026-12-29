@@ -33,5 +33,9 @@ MonoBehaviour:
   <HealthLine>k__BackingField: 0.8
   <GaugeStep>k__BackingField: 0
   <Duration>k__BackingField: 10
-  <RangeMultiplier>k__BackingField: 1.5
-  <FireRateMultiplier>k__BackingField: 1.5
+  <RangeMultiplier>k__BackingField: 2.125
+  <FireRateMultiplier>k__BackingField: 1.2
+  <RangePerStage>k__BackingField: 0.04
+  <LongTime>k__BackingField: 5
+  <WideSpread>k__BackingField: 1.3
+  <ExecuteRatio>k__BackingField: 0.1

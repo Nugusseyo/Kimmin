@@ -38,3 +38,9 @@ MonoBehaviour:
   <StartDelay>k__BackingField: 0.4
   <ReloadTime>k__BackingField: 0.6
   <MuzzleSpacing>k__BackingField: 0.35
+  <TargetsPerStage>k__BackingField: 1
+  <BigDogScale>k__BackingField: 1.8
+  <BigDogDamage>k__BackingField: 1.5
+  <ExtraVolleys>k__BackingField: 7
+  <FastShellArc>k__BackingField: 0.35
+  <FastShellSpeed>k__BackingField: 1.4

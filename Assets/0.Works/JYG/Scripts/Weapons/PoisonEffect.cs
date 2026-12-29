@@ -52,6 +52,14 @@ namespace JYG.Weapons
             Add(prefab, enemy, source, damagePerSecond, duration, shieldRule);
         }
 
+        /// <summary>source가 건 독이 이미 있으면 그대로 두고, 없을 때만 하나 쌓는다.</summary>
+        public static void ApplyOnce(PoisonEffect prefab, Enemy enemy, Object source, float damagePerSecond, float duration, ShieldRule shieldRule = ShieldRule.Absorb)
+        {
+            if (Active.TryGetValue(enemy, out PoisonEffect effect) && effect._doses.Exists(dose => dose.Source == source)) return;
+
+            Add(prefab, enemy, source, damagePerSecond, duration, shieldRule);
+        }
+
         private static void Add(PoisonEffect prefab, Enemy enemy, Object source, float damagePerSecond, float duration, ShieldRule shieldRule)
         {
             if (damagePerSecond <= 0f || duration <= 0f) return;

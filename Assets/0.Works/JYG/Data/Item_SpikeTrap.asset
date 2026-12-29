@@ -18,7 +18,7 @@ MonoBehaviour:
   <Speed>k__BackingField: 16
   trapPrefab: {fileID: 6824175376758408582, guid: fc36e4cd6bf02fb418c4daca23da001d, type: 3}
   maxDistance: 25
-  <Damage>k__BackingField: 60
+  <Damage>k__BackingField: 80
   <Radius>k__BackingField: 3
   <TriggerDistance>k__BackingField: 0.35
   <Knockback>k__BackingField: 3

@@ -55,6 +55,20 @@
 
 평타와 장전음은 무기 프리팹, 궁극기는 `JYG/Data/Ultimate_...`, 쪼기와 길고양이는 Player의 `WeaponSounds`에 있다.
 
+### 적이 쓰러질 때의 음성
+`JYG/Sound/Siwidae`의 음성은 말풍선의 대사와 짝이다. 대사가 뜰 때(일반 적은 35%, 보스는 항상)만 함께 난다.
+
+| 적 | 대사와 음성 |
+|---|---|
+| 퍼리 반대 시위대 | 졌다. fail... · 털 싫어. AhNoTal! |
+| 철거 인부 | 퇴근이다. AhGoHome · 힘들다. AhItsHard |
+| 확성기 시위꾼 | 배터리 없다. AhNoBattery |
+| 제트팩 감시원 | 연료 없다. AhNoFuel · 고장 났네. AhShiBroken |
+| 진압대원 | 후퇴한다. GoBack · 집에 갈래. AhGoHomePlz |
+| 협회장 | 내가 지다니. 두고 보자. DoGoBoJa |
+
+`JCJ/Data`의 적 데이터에서 Last Words와 Last Words Voice의 Clips를 **같은 순서, 같은 수**로 넣는다. 한 줄에 음성 하나다.
+
 ## 4. "소리를 고쳐 줘"라고 했을 때의 순서
 Claude와 팀원이 똑같이 따른다.
 
