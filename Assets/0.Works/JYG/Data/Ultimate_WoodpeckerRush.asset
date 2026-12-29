@@ -70,3 +70,4 @@ MonoBehaviour:
   <ChiefPercent>k__BackingField: 10
   <ChiefBossPercent>k__BackingField: 3
   <ChiefExplosion>k__BackingField: {fileID: 1836152676330907752, guid: 9b7bb69cf8550ba46bd4c12764432a8a, type: 3}
+  <Shake>k__BackingField: 0.6

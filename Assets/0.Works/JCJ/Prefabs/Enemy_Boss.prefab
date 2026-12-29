@@ -1328,6 +1328,7 @@ MonoBehaviour:
   enragedPatterns: []
   restTime: 1.5
   stunTime: 3
+  stunShake: 0.8
   enrageHealthRatio: 0.5
   enrageSpeed: 1
 --- !u!114 &9207915110051784614
@@ -1364,7 +1365,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: JCJ.Enemy::JCJ.GroundImpact
   delay: 1
-  strength: 0.85
+  strength: 1
 --- !u!114 &1561244493867161884
 MonoBehaviour:
   m_ObjectHideFlags: 0

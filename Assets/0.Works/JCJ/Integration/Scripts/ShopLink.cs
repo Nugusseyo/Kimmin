@@ -13,8 +13,7 @@ namespace JCJ.Integration
     public sealed class ShopLink : MonoBehaviour
     {
         [SerializeField] private ShopInstaller shop;
-        [Tooltip("살 수 있는 상품이 있는 동안 상점 안내에 켜 두는 느낌표")]
-        [SerializeField] private GameObject alert;
+        [SerializeField] private ShopAlert alert;
         [SerializeField] private SettingsScreen settings;
         [SerializeField] private SurvivalDirector director;
         [SerializeField] private WeaponController weapons;
@@ -42,7 +41,7 @@ namespace JCJ.Integration
 
         private void Update()
         {
-            alert.SetActive(shop.HasAffordable);
+            alert.Show(shop.HasAffordable, director.IsResting);
 
             // 상점의 닫기 단추는 팝업만 끄므로 여기서 뒤처리를 한다.
             if (isOpen && !shop.gameObject.activeSelf) Close();

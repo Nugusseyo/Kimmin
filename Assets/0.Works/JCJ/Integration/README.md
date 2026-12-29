@@ -10,7 +10,9 @@
 | `WeaponUpgrades` | Player | 상점 수치를 무기에 적용 |
 | `WeaponHits`, `ShotEffects` | Player | 상점에는 있지만 무기에 없는 능력(폭발, 관통, 약점 추가 피해, 둔화) |
 | `CombatHudLink` | GameLinks | 웨이브, 시간, 체력, 무기를 HUD에 표시. 장전 중에는 조준점이 돈다 |
-| `ShopLink` | GameLinks | Tab으로 상점(Esc로도 닫힘), 처치하거나 웨이브를 끝내서 번 골드를 지갑에. 살 수 있는 것이 있으면 상점 안내에 느낌표 |
+| `ShopLink` | GameLinks | Tab으로 상점(Esc로도 닫힘), 처치하거나 웨이브를 끝내서 번 골드를 지갑에. 살 수 있는 것이 있으면 상점 안내를 강조 |
+| `ShopAlert` | GameUI의 ShopHint | 느낌표가 딸랑거린다. 웨이브 사이에는 더 세게 울리고 안내가 커져 튄다. 크기, 각도, 박자는 이 컴포넌트에서 |
+| `SkillShake` | GameLinks | 강한 공격에 화면을 흔든다. 세기는 무기, 궁극기, 황금 폭탄 자료의 Shake(0이면 없음). 보스 그로기는 보스 프리팹의 Stun Shake, 쓰러짐은 Ground Impact의 Strength |
 | `GoldCounter` | GameLinks | HUD의 골드 숫자. 처치한 자리의 아이콘이 날아와 닿을 때 차오른다 |
 | `SettingsLink` | GameLinks | 화면 흔들림과 데미지 숫자 설정 |
 | `BarricadeHealth`, `BarricadeView` | Barricade | 근접 적이 때리는 엄폐물 |

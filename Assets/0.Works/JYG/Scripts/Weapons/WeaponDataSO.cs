@@ -78,5 +78,7 @@ namespace JYG.Weapons
         [field: Header("연출")]
         [field: Tooltip("쏠 때 캐릭터가 받는 반동의 세기. 조준에는 영향이 없다")]
         [field: SerializeField, Min(0f)] public float Recoil { get; private set; } = 1f;
+        [field: Tooltip("명중할 때 화면이 흔들리는 세기. 0이면 흔들리지 않고, 1이면 보스가 착지할 때만큼 흔들린다")]
+        [field: SerializeField, Range(0f, 1f)] public float Shake { get; private set; }
     }
 }

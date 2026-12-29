@@ -17,6 +17,8 @@ namespace JCJ
         [SerializeField] internal BossPattern[] enragedPatterns = Array.Empty<BossPattern>();
         [SerializeField, Min(0.1f)] private float restTime = 1.5f;
         [SerializeField, Min(0.1f)] private float stunTime = 3f;
+        [Tooltip("그로기에 빠지는 순간 화면이 흔들리는 세기")]
+        [SerializeField, Range(0, 1)] private float stunShake = 0.8f;
         [SerializeField, Range(0, 1)] private float enrageHealthRatio = 0.5f;
         [SerializeField, Min(1)] private float enrageSpeed = 1.5f;
 
@@ -181,6 +183,7 @@ namespace JCJ
         {
             IsStunned = true;
             context.View.SetStunned(true);
+            EnemyEvents.RaiseGroundShaken(new GroundShakeInfo(GroundShakeKind.Stagger, transform.position, stunShake));
             try
             {
                 await BossPattern.Wait(stunTime, token);

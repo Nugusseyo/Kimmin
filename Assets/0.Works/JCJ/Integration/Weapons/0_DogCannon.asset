@@ -37,3 +37,4 @@ MonoBehaviour:
   <SprayRange>k__BackingField: 7
   <BulletDamageRate>k__BackingField: 1
   <Recoil>k__BackingField: 1
+  <Shake>k__BackingField: 0.5

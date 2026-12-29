@@ -72,3 +72,4 @@ MonoBehaviour:
   <BigCatDamage>k__BackingField: 2
   <QuickInterval>k__BackingField: 0.85
   <RefundRatio>k__BackingField: 0.1
+  <Shake>k__BackingField: 0.5

@@ -4,7 +4,7 @@ using UnityEngine.Rendering;
 namespace JCJ
 {
     /// <summary>
-    /// 카메라에 붙이면 EnemyEvents.GroundShaken에 맞춰 흔들린다.
+    /// 카메라에 붙이면 EnemyEvents.GroundShaken에 맞춰 흔들린다. 다른 곳에서는 Shake로 흔든다.
     /// 그리는 동안만 움직였다가 되돌리므로 조준이나 다른 카메라 스크립트에 영향이 없다.
     /// </summary>
     [DisallowMultipleComponent]
@@ -43,7 +43,11 @@ namespace JCJ
             trauma = 0f;
         }
 
-        private void OnGroundShaken(GroundShakeInfo info) => trauma = Mathf.Clamp01(Mathf.Max(trauma, info.Strength));
+        private void OnGroundShaken(GroundShakeInfo info) => Shake(info.Strength);
+
+        /// <summary>화면을 흔든다. 연달아 불러도 쌓이지 않고 가장 센 것만 남는다.</summary>
+        /// <param name="strength">0~1. 보스 착지가 1이다. 제곱으로 줄어서 0.5면 1의 4분의 1만큼 흔들린다</param>
+        public void Shake(float strength) => trauma = Mathf.Clamp01(Mathf.Max(trauma, strength));
 
         private void Update() => trauma = Mathf.Max(0f, trauma - decay * Time.deltaTime * Mathf.Max(0.3f, trauma));
 

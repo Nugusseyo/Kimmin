@@ -42,9 +42,12 @@ namespace JCJ.Tests
             Assert.IsNotNull(controller.CurrentPattern, "하나라도 남으면 계속 모은다");
             Assert.IsFalse(controller.IsStunned);
 
+            var staggers = 0;
+            EnemyEvents.GroundShaken += info => staggers += info.Kind == GroundShakeKind.Stagger ? 1 : 0;
             Break(boss.WeakPoints[1]);
             AdvanceTasks();
             Assert.IsTrue(controller.IsStunned);
+            Assert.AreEqual(1, staggers, "그로기에 빠지는 순간 화면이 한 번 흔들린다");
             Assert.IsNull(controller.CurrentPattern);
             Assert.AreEqual(0f, controller.CastRatio);
             CollectionAssert.AreEqual(new[] { BossMoment.ChargeStarted, BossMoment.ChargeStopped }, Events.Moments);

@@ -20,6 +20,8 @@ namespace JYG.Items
         [field: SerializeField, Min(0f)] public float FuseTime { get; private set; } = 1f;
         [field: Tooltip("맞은 적이 밀려나는 속도(m/s)")]
         [field: SerializeField, Min(0f)] public float Knockback { get; private set; } = 6f;
+        [field: Tooltip("터질 때 화면이 흔들리는 세기. 0이면 흔들리지 않고, 1이면 보스가 착지할 때만큼 흔들린다")]
+        [field: SerializeField, Range(0f, 1f)] public float Shake { get; private set; }
 
         public override void Throw(Vector3 origin, WeaponAim aim)
         {

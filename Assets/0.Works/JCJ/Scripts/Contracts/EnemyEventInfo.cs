@@ -141,6 +141,8 @@ namespace JCJ
         Impact,
         /// <summary>보스의 큰 공격이 플레이어에게 닿음.</summary>
         Blast,
+        /// <summary>약점이 모두 부서진 보스가 그로기에 빠짐. 화면만 흔들린다.</summary>
+        Stagger,
     }
 
     public readonly struct GroundShakeInfo
