@@ -10,7 +10,6 @@ namespace JCJ.Tests
     public sealed class UiTests : EnemyTestBase
     {
         private const string Folder = "Assets/0.Works/JCJ/Prefabs/";
-        private const string Tip = "이렇게 막으세요";
 
         private EnemySpawner spawner;
         private SurvivalDirector director;
@@ -23,6 +22,7 @@ namespace JCJ.Tests
             spawner = CreateSpawner();
             var config = Track(ScriptableObject.CreateInstance<SurvivalConfig>());
             config.Duration = 100f;
+            config.RestTime = 0f;
             config.bosses = System.Array.Empty<SurvivalConfig.BossSpawn>();
             config.phases = new[] { Wave(0f), Wave(10f), Wave(20f) };
             director = CreateObject("Director").AddComponent<SurvivalDirector>();
@@ -68,7 +68,7 @@ namespace JCJ.Tests
             Spawn(first);
             card.Tick(0.1f);
             Assert.AreEqual("첫째", card.title.text);
-            Assert.AreEqual(Tip, card.tip.text);
+            Assert.IsFalse(card.tip.gameObject.activeSelf, "대응법 팁은 보여주지 않는다");
             card.Tick(3f);
             Assert.AreEqual("첫째", card.title.text, "읽는 동안 다음 적이 끼어들지 않는다");
             card.Tick(2f);
@@ -148,7 +148,52 @@ namespace JCJ.Tests
             Run(banner, 2.99f);
             Assert.IsFalse(banner.IsShowing, "3초 뒤 보스가 떨어질 때는 같은 자리에 체력바가 뜬다");
             director.Tick(10f);
-            Assert.IsFalse(banner.IsShowing);
+            Assert.AreNotEqual("웨이브 2", banner.title.text, "보스 경고 자리에는 웨이브를 알리지 않는다");
+        }
+
+        [Test]
+        public void Banner_AnnouncesRest()
+        {
+            var banner = Hud<BattleBanner>();
+            director.config.RestTime = 6f;
+            director.Begin();
+            director.Tick(0.1f);
+            Run(banner, 2f);
+            director.Tick(10f);
+            Assert.IsTrue(banner.IsShowing);
+            Assert.AreEqual("휴식", banner.title.text);
+            Assert.AreEqual("적이 물러난다", banner.subtitle.text);
+        }
+
+        [Test]
+        public void Banner_ShowsBossKillBeforeRest()
+        {
+            var banner = Hud<BattleBanner>();
+            director.config.RestTime = 6f;
+            director.config.bosses = new[]
+            {
+                new SurvivalConfig.BossSpawn
+                {
+                    time = 0f,
+                    prefab = CreateEnemy(data =>
+                    {
+                        data.DisplayName = "대장";
+                        data.IsBoss = true;
+                    }),
+                },
+            };
+            director.Begin();
+            director.Tick(0.1f);
+            director.Tick(3.1f);
+            var boss = spawner.ActiveEnemies.First(enemy => enemy.Data.IsBoss);
+            Kill(boss);
+            director.Tick(0.1f);
+            Run(banner, 0.7f);
+            Assert.AreNotEqual("휴식", banner.title.text, "쓰러지는 동안에는 격파를 기다린다");
+            Run(banner, 1.2f);
+            StringAssert.Contains("격파", banner.title.text);
+            Run(banner, 3f);
+            Assert.AreEqual("휴식", banner.title.text);
         }
 
         [Test]
@@ -644,7 +689,6 @@ namespace JCJ.Tests
         private Enemy CreateIntroduced(string name, System.Action<EnemyData> setup = null) => CreateEnemy(data =>
         {
             data.DisplayName = name;
-            data.Tip = Tip;
             setup?.Invoke(data);
         });
 

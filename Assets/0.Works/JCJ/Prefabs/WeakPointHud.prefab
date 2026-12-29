@@ -592,7 +592,6 @@ MonoBehaviour:
   normalColor: {r: 1, g: 0.36, b: 0.3, a: 1}
   eliteColor: {r: 1, g: 0.8, b: 0.2, a: 1}
   eliteTitle: "\uC815\uC608 \uCD9C\uD604!"
-  eliteTip: "\uD06C\uACE0 \uB2E8\uB2E8\uD558\uC9C0\uB9CC \uC4F0\uB7EC\uB728\uB9AC\uBA74 \uACE8\uB4DC\uB97C \uB9CE\uC774 \uC90D\uB2C8\uB2E4!"
   holdTime: 4
   slideTime: 0.25
   corner: {x: 28, y: 430}
@@ -743,7 +742,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &207799753240519557
 RectTransform:
   m_ObjectHideFlags: 0

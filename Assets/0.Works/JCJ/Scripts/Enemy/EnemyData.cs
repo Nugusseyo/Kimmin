@@ -44,7 +44,7 @@ namespace JCJ
         [field: SerializeField, Min(0)] public float DeathDuration { get; internal set; } = 0.35f;
 
         [field: Header("안내와 대사")]
-        [field: Tooltip("처음 등장할 때 화면에 보여줄 대응법. 비우면 소개하지 않는다")]
+        [field: Tooltip("쓰지 않는다. 비워 둔다")]
         [field: SerializeField, TextArea] public string Tip { get; internal set; } = "";
         [field: Tooltip("공격하며 외치는 말. 이 중 하나를 고른다")]
         [field: SerializeField] public string[] Shouts { get; internal set; } = System.Array.Empty<string>();

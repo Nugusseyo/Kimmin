@@ -67,7 +67,7 @@ namespace JCJ.Integration
 
         private void LateUpdate()
         {
-            hud.SetTimeLeft(director.Remaining);
+            hud.SetElapsed(director.Elapsed);
             hud.SetBossProgress(director.BossProgress);
             hud.SetCover(cover.CanHide, cover.IsHiding);
             aimGroup.position = aim.ScreenPosition;
