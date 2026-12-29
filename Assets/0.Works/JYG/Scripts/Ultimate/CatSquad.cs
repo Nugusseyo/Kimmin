@@ -57,6 +57,9 @@ namespace JYG.Weapons
             }
         }
 
+        /// <summary>늦어도 seconds초 뒤에는 돌아가게 한다. 이미 더 적게 남았으면 그대로 둔다.</summary>
+        public void Shorten(float seconds) => _endTime = Mathf.Min(_endTime, Time.time + seconds);
+
         private void Update()
         {
             if (Time.time < _endTime) return;

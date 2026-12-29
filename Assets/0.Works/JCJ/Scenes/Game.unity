@@ -896,6 +896,12 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: f2c7e51f6640e184eb54e918b612da05, type: 3}
       insertIndex: -1
       addedObject: {fileID: 685122222}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: f2c7e51f6640e184eb54e918b612da05, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 685122226}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: f2c7e51f6640e184eb54e918b612da05, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 685122225}
   m_SourcePrefab: {fileID: 100100000, guid: f2c7e51f6640e184eb54e918b612da05, type: 3}
 --- !u!4 &685122199 stripped
 Transform:
@@ -1151,6 +1157,42 @@ MonoBehaviour:
     gripRatio: 0
     maxWristBend: 60
     bendDirection: {x: 0.62639165, y: 0.353145, z: 0.694926}
+--- !u!114 &685122225
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 685122221}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 26dd2952a5329d44694f6a1a609b5d3b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::JYG.Weapons.PlayerFall
+  health: {fileID: 861628905}
+  weaponHolder: {fileID: 297852984}
+  blendTime: 0.16
+  turnTime: 0.6
+  dropPosition: {x: -0.5, y: 0.75}
+  dropAngles: {x: 0, y: -60, z: 88}
+  dropTime: 0.5
+--- !u!111 &685122226
+Animation:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 685122221}
+  m_Enabled: 1
+  serializedVersion: 4
+  m_Animation: {fileID: 7400000, guid: 5972a726d558cbb4aadc04855dc5734f, type: 2}
+  m_Animations:
+  - {fileID: 7400000, guid: 5972a726d558cbb4aadc04855dc5734f, type: 2}
+  m_WrapMode: 0
+  m_PlayAutomatically: 0
+  m_AnimatePhysics: 0
+  m_UpdateMode: 0
+  m_CullingType: 0
 --- !u!114 &703227309
 MonoBehaviour:
   m_ObjectHideFlags: 0

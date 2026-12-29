@@ -38,6 +38,7 @@ namespace Kimmin.Tutorial
         [SerializeField, Tooltip("멀리서 쏘는 적. 엄폐를 배울 때 나온다")] private Enemy shooter;
         [SerializeField, Min(0f), Tooltip("적의 공격력 배율")] private float enemyDamage = 0.2f;
         [SerializeField, Min(1f), Tooltip("멀리서 쏘는 적의 체력 배율. 앞에서 궁극기로 부른 고양이들이 엄폐를 배우는 동안 쓰러뜨리지 못할 만큼 높인다")] private float shooterHealth = 100f;
+        [SerializeField, Min(0f), Tooltip("궁극기로 부른 고양이들이 머무는 시간(초). 엄폐를 배울 때 날아오는 발사체를 다 떨어뜨리지 않게 짧게 한다")] private float catStay = 4f;
 
         private readonly HashSet<GameKey> learned = new();
         private readonly List<Enemy> foes = new();
@@ -107,9 +108,15 @@ namespace Kimmin.Tutorial
             player = weapons.GetComponent<PlayerHealth>();
             playerCover = weapons.GetComponent<PlayerCover>();
             gauge = weapons.GetComponent<SkillGauge>();
+            weapons.GetComponent<UltimateSkill>().Used += ShortenCats;
             barricade = FindAnyObjectByType<BarricadeHealth>();
             shop = FindAnyObjectByType<ShopInstaller>(FindObjectsInactive.Include);
             settings = FindAnyObjectByType<SettingsScreen>();
+        }
+
+        private void ShortenCats(UltimateDataSO ultimate, float power)
+        {
+            if (ultimate is CatSquadDataSO) FindAnyObjectByType<CatSquad>().Shorten(catStay);
         }
 
         // 다른 씬으로 나가도 멈춘 시간과 꺼 둔 키가 남지 않게 한다
