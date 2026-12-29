@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Security.Cryptography;
 using System.Text;
+using System.Text.RegularExpressions;
 using UnityEditor;
 using UnityEngine;
 
@@ -18,6 +19,10 @@ namespace JYG.EditorTools
         {
             "Assets/0.Works/JCJ/Data", "Assets/0.Works/JCJ/Integration/Weapons", "Assets/0.Works/JYG/Data",
         };
+
+        // 소리는 난이도와 상관없으므로 바꿔도 같은 수치로 본다.
+        private static readonly Regex Sounds =
+            new(@"^  <(Sounds|LastWordsVoice)>k__BackingField:.*\n(?:  [- ].*\n)*", RegexOptions.Multiline);
 
         public string startedAt;
         public string scene;
@@ -76,7 +81,7 @@ namespace JYG.EditorTools
         {
             var text = new StringBuilder();
             foreach (string guid in AssetDatabase.FindAssets("t:ScriptableObject", SettingPaths))
-                text.Append(File.ReadAllText(AssetDatabase.GUIDToAssetPath(guid)).Replace("\r", ""));
+                text.Append(Sounds.Replace(File.ReadAllText(AssetDatabase.GUIDToAssetPath(guid)).Replace("\r", ""), ""));
 
             using MD5 md5 = MD5.Create();
             return BitConverter.ToString(md5.ComputeHash(Encoding.UTF8.GetBytes(text.ToString())), 0, 4).Replace("-", "");

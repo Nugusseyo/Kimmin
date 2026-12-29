@@ -9,7 +9,7 @@ namespace JYG.Weapons
     /// 침과 독은 모두 쉴드를 무시하고 체력을 바로 깎는다. 화면에서 가리키는 대로 맞아서, 앞의 적 너머로 보이는 적도 맞힌다.
     /// 무기 데이터의 IsAutomatic을 켜야 누르고 있는 동안 힘이 모인다. 궁극기를 쓰면 맵 전체에 독 안개가 깔린다.
     /// </summary>
-    public class SniperGun : RaycastGun, IChargeWeapon
+    public class SniperGun : RaycastGun, IChargeWeapon, IChargeSound
     {
         // 대상이 딛고 선 바닥이나 바로 뒤의 벽을 가로막은 것으로 보지 않는다.
         private const float WallMargin = 0.1f;
@@ -17,6 +17,8 @@ namespace JYG.Weapons
         [SerializeField] private PoisonEffect poisonPrefab;
         [Tooltip("모은 만큼 커지는 총구의 독 방울. 크기가 1일 때가 다 모은 크기다")]
         [SerializeField] private Transform chargeDrop;
+        [Tooltip("모으기 시작할 때 한 번 나는 소리. 쏘거나 그만두면 서서히 끊긴다")]
+        [SerializeField] private SoundCue chargeSound = new();
 
         [Header("궁극기")]
         [SerializeField] private PoisonZoneDataSO poisonZone;
@@ -29,6 +31,7 @@ namespace JYG.Weapons
         public override float HitDamage => Damage * _shotPower;
         public override ShieldRule ShieldRule => ShieldRule.Ignore;
         public bool IsCharging { get; private set; }
+        public SoundCue ChargeSound => chargeSound;
         /// <summary>모은 정도. 0이면 막 누른 상태, 1이면 다 모은 상태.</summary>
         public float ChargeRatio
         {

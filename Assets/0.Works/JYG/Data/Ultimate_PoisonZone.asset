@@ -16,7 +16,20 @@ MonoBehaviour:
   <Portrait>k__BackingField: {fileID: 21300000, guid: 2c56f9b0e51225441b3086dc7fe3e5e5, type: 3}
   <Icon>k__BackingField: {fileID: 21300000, guid: e8b0b8e3307b7ce4d8b383b10185d340, type: 3}
   <Color>k__BackingField: {r: 0.55, g: 0.95, b: 0.2, a: 1}
-  <Sounds>k__BackingField: []
+  <Sounds>k__BackingField:
+  - <Cue>k__BackingField:
+      clips:
+      - {fileID: 8300000, guid: fd2194bcda02b8a4d8c08889aa0a76db, type: 3}
+      weights: []
+      kind: 0
+      trim: 0
+      pitchVariation: 0
+      minInterval: 0.05
+      maxVoices: 1
+      focusTime: 1.2
+      focusVolume: 0.3
+    <Delay>k__BackingField: 0
+    <Health>k__BackingField: 0
   <HealthLine>k__BackingField: 0.8
   <GaugeStep>k__BackingField: 0
   <ZonePrefab>k__BackingField: {fileID: 1981773769064836908, guid: 6e7da8c9cdc42f34faabea4f797bd171, type: 3}

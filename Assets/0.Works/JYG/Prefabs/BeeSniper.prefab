@@ -66,12 +66,24 @@ MonoBehaviour:
   leftGrip: {fileID: 6069826055170620081}
   standOffset: {x: 0, y: 0}
   fireSound:
+    clips:
+    - {fileID: 8300000, guid: bdbfa2744864d7744bd7852b57853321, type: 3}
+    weights: []
+    kind: 3
+    trim: 0
+    pitchVariation: 0.08
+    minInterval: 0.05
+    maxVoices: 2
+    focusTime: 0
+    focusVolume: 0.5
+  loopFireSound: 0
+  reloadSound:
     clips: []
     weights: []
-    volume: 1
+    kind: 3
+    trim: 0
     pitchVariation: 0.06
     minInterval: 0.05
-    priority: 1
     maxVoices: 3
     focusTime: 0
     focusVolume: 0.5
@@ -83,6 +95,17 @@ MonoBehaviour:
   tracerPrefab: {fileID: 564331284832641393, guid: aba151101c20bbb47a0920dff3c10742, type: 3}
   poisonPrefab: {fileID: 2462299627277036260, guid: 8983da78d3d3f4945b504821cf760e71, type: 3}
   chargeDrop: {fileID: 7308239353737790530}
+  chargeSound:
+    clips:
+    - {fileID: 8300000, guid: 62664022b1f5318419f592b23673ea6a, type: 3}
+    weights: []
+    kind: 6
+    trim: 0
+    pitchVariation: 0.04
+    minInterval: 0
+    maxVoices: 1
+    focusTime: 0
+    focusVolume: 0.5
   poisonZone: {fileID: 11400000, guid: b7b931a38c041db42aed851e6ac76b36, type: 2}
 --- !u!1 &1602272153559601579
 GameObject:
