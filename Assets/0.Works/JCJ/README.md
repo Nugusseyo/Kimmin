@@ -46,8 +46,14 @@ target?.TakeDamage(new DamageInfo(damage, hit.point, direction, knockback));
 2. 인스펙터의 **약점 추가**를 누르고 Scene 뷰에서 모델 표면 클릭 (Esc 취소)
 3. 핸들로 위치와 크기 조절. 따라갈 본(Follow Bone)은 찍거나 옮긴 자리에 맞춰 저절로 정해진다
 
-보스 차지, 연설, 2페이즈 명령 중에만 열리는 약점은 Always Exposed를 끄고 Breakable을 켠 뒤 `ChargePattern`, `RallyPattern`, `IncitePattern`의 Weak Points에 넣는다. 차지는 어깨, 연설과 2페이즈 명령은 확성기를 연다.
-이미 있는 차지 약점을 **복제**하면 목록에도 함께 들어간다.
+보스는 시위 대장, 진압 대장, 퍼리 반대 협회장 순으로 나온다. 앞 보스가 쓰러진 뒤에만 다음이 3초 경고와 함께 나오고, 예정 시각보다 늦게 잡아도 죽은 뒤 3초 뒤에 나온다. 등장 시각과 프리팹은 `SurvivalConfig`의 Bosses에 있다. 보스 수치는 구간 배율을 곱하지 않는다.
+
+- 시위 대장: 고함 탄막과 시위대 소환. 작은 고함은 쏴서 지운다. 거대한 고함을 모으는 동안 등의 스피커 2개를 모두 부수면 기절하고 고함이 취소된다.
+- 진압 대장: 방패줄 소환과 진격. 방패 위 경광등을 부수면 기절하고 쉴드가 깨진다.
+- 협회장: 연설과 차지. 연설은 확성기, 차지는 어깨를 연다.
+
+보스 패턴 중에만 열리는 약점은 Always Exposed를 끄고 Breakable을 켠 뒤 그 패턴의 Weak Points에 넣는다. 거대한 고함(`BarragePattern`)은 스피커, 진격(`IncitePattern`)은 경광등, 차지(`ChargePattern`)는 어깨, 연설(`RallyPattern`)은 확성기를 연다.
+이미 있는 약점을 **복제**하면 목록에도 함께 들어간다.
 
 ## 전투 표시 (`WeakPointHud`)
 - **약점 마커**: 노출된 약점에 저절로 뜬다. 조준하면 노란색으로 바뀌고, 파괴 가능한 약점은 바깥 고리로 남은 내구도를 보여준다. 모양은 `Prefabs/WeakPointMarker`.
@@ -104,9 +110,9 @@ Animator를 새로 만들 때 쓰는 파라미터는 다음과 같다. 없는 �
 소품을 드는 팔 자세는 `Art/People/Animators/Hold`의 클립이고, Animator의 Hold 레이어가 기본 동작 위에 덧씌운다.
 
 ## 추가 / 조정
-- 수치와 대사: `Data/` 폴더. 시간대별 스폰과 전체 난이도는 `SurvivalConfig`. 방패 적은 `Max Shield`에 쉴드 피를 넣는다
+- 수치와 대사: `Data/` 폴더. 시간대별 스폰, 보스 순서, 전체 난이도는 `SurvivalConfig`. 방패 적은 `Max Shield`에 쉴드 피를 넣는다
 - 새 공격: `EnemyAttack` 또는 `TelegraphedAttack` 상속
-- 새 보스 패턴: `BossPattern` 상속 후 `BossController` 목록에 추가. 체력 절반 아래의 패턴은 분노 목록에만 넣는다. 그 목록은 1페이즈를 이어 붙이지 않고 갈아끼운다
+- 새 보스 패턴: `BossPattern` 상속 후 `BossController` 목록에 추가. 분노 목록이 있으면 체력 절반 아래에서 그 목록만 반복한다. 비워 두면 페이즈가 바뀌지 않는다
 - 새 등장 연출: `EnemySpawnMotion`을 상속해 적에 붙인다. 보스의 낙하는 `BossEntrance`
 
 고친 뒤에는 Test Runner(EditMode)에서 `PrefabTests`를 돌린다. 빠진 연결과 데이터를 찾아 준다.

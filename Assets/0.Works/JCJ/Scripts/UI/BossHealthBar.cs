@@ -38,6 +38,7 @@ namespace JCJ
         private Quaternion baseStatusRotation;
 
         internal bool HasBoss => boss;
+        internal bool HasLivingBoss => boss && boss.IsAlive;
 
         internal void Bind(Enemy target)
         {

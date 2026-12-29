@@ -18,8 +18,9 @@ namespace JCJ
 
         private float spawnTimer;
         private float bossArrival;
+        private int nextBoss;
+        private Enemy currentBoss;
         private bool bossWarned;
-        private bool bossSpawned;
 
         /// <summary>웨이브가 바뀔 때 발생. 1부터 시작한다.</summary>
         public event Action<int> WaveChanged;
@@ -32,8 +33,16 @@ namespace JCJ
         public float Elapsed { get; private set; }
         public float Remaining => Mathf.Max(0f, config.Duration - Elapsed);
         public int Wave { get; private set; }
-        /// <summary>보스 등장까지 얼마나 왔는지(0~1). 나온 뒤에는 1.</summary>
-        public float BossProgress => config.BossTime > 0f ? Mathf.Clamp01(Elapsed / config.BossTime) : 1f;
+        /// <summary>다음 보스 등장까지 얼마나 왔는지(0~1). 마지막이 나온 뒤에는 1.</summary>
+        public float BossProgress
+        {
+            get
+            {
+                if (nextBoss >= config.bosses.Length) return 1f;
+                var time = config.bosses[nextBoss].time;
+                return time > 0f ? Mathf.Clamp01(Elapsed / time) : 1f;
+            }
+        }
 
         private void Start()
         {
@@ -45,7 +54,8 @@ namespace JCJ
             foreach (var phase in config.phases)
                 foreach (var entry in phase.entries)
                     spawner.Prewarm(entry.prefab, PrewarmCount);
-            spawner.Prewarm(config.BossPrefab, 1);
+            foreach (var boss in config.bosses)
+                spawner.Prewarm(boss.prefab, 1);
             if (playOnStart) Begin();
         }
 
@@ -56,7 +66,9 @@ namespace JCJ
             Elapsed = 0f;
             Wave = 0;
             spawnTimer = 0f;
-            bossWarned = bossSpawned = false;
+            nextBoss = 0;
+            currentBoss = null;
+            bossWarned = false;
             State = SurvivalState.Running;
         }
 
@@ -91,22 +103,29 @@ namespace JCJ
 
         private void TickBoss()
         {
-            if (bossSpawned || !config.BossPrefab) return;
+            if (nextBoss >= config.bosses.Length) return;
+            // 앞 보스가 쓰러지기 전에는 다음을 경고하거나 내보내지 않는다.
+            if (currentBoss && currentBoss.IsAlive) return;
+
+            var spawn = config.bosses[nextBoss];
+            if (!spawn.prefab) return;
             if (!bossWarned)
             {
-                if (Elapsed < config.BossTime - BossWarning) return;
+                if (Elapsed < spawn.time - BossWarning) return;
                 bossWarned = true;
                 bossArrival = Elapsed + BossWarning;
                 EnemyEvents.RaiseBossMoment(
-                    new BossMomentInfo(BossMoment.Incoming, spawner.BossPoint, config.BossPrefab.Data));
+                    new BossMomentInfo(BossMoment.Incoming, spawner.BossPoint, spawn.prefab.Data));
                 return;
             }
             if (Elapsed < bossArrival) return;
-            bossSpawned = true;
+
             // 보스 수치는 EnemyData에 적은 그대로 쓰고 구간 배율은 곱하지 않는다.
-            var boss = spawner.SpawnAt(config.BossPrefab, spawner.BossPoint,
+            currentBoss = spawner.SpawnAt(spawn.prefab, spawner.BossPoint,
                 new EnemyPower(config.HealthScale, config.DamageScale));
-            if (boss) BossSpawned?.Invoke(boss);
+            nextBoss++;
+            bossWarned = false;
+            if (currentBoss) BossSpawned?.Invoke(currentBoss);
         }
 
         private void TickWave(float deltaTime)

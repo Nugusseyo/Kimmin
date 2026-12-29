@@ -171,12 +171,14 @@ namespace JCJ.Integration.Tests
             Spawner.DespawnAll();
             Listen();
             var sniper = Weapons.Weapons[(int)WeaponType.BeeSniper];
-            var front = SpawnStill("Shooter", Front, 10f);
-            var back = SpawnStill("Shooter", Front + Vector3.forward * 2f, 10f);
+            // 약점이 있는 적은 침이 약점에 맞을 때가 있어, 독 피해가 첫 명중으로 읽힌다.
+            var front = SpawnStill("Rusher", Front, 20f);
+            var back = SpawnStill("Rusher", Front + Vector3.forward * 2f, 20f);
+            var full = back.Health.Current;
             yield return Ready(front, back);
             yield return Shoot((int)WeaponType.BeeSniper, front.AttachPoint.position);
             Assert.AreEqual(sniper.HitDamage, FirstHitOn(front), 0.01f);
-            Assert.AreEqual(500f, back.Health.Current);
+            Assert.AreEqual(full, back.Health.Current);
 
             Shop.AddGold(5000);
             Buy(WeaponType.BeeSniper, UpgradeStat.PierceCount);
