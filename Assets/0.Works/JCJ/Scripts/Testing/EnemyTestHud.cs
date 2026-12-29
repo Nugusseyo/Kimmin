@@ -43,7 +43,7 @@ namespace JCJ.Testing
             if (refreshTimer > 0f) return;
             refreshTimer = RefreshInterval;
             text = $"{director.State}  웨이브 {director.Wave}  {director.Elapsed:0.0}s" +
-                   $"{(director.IsResting ? "  휴식" : "")}  x{Time.timeScale:0}\n" +
+                   $"{(director.IsResting ? "  휴식" : director.IsHoldingWave ? "  정리" : "")}  x{Time.timeScale:0}\n" +
                    $"HP {player.Health:0}{(player.Invincible ? " (무적)" : "")}   탄약 {gun.Ammo}   " +
                    $"골드 {Gold}   처치 {Kills}\n" +
                    $"적 {spawner.AliveCount}   투사체 {spawner.ProjectileCount}\n" +

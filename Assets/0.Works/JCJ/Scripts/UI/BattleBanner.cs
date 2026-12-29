@@ -46,6 +46,7 @@ namespace JCJ
         {
             hud.director.WaveChanged += OnWaveChanged;
             hud.director.RestStarted += OnRestStarted;
+            hud.director.WaveHoldStarted += OnWaveHoldStarted;
             EnemyEvents.BossMoment += OnBossMoment;
             EnemyEvents.Killed += OnKilled;
         }
@@ -54,6 +55,7 @@ namespace JCJ
         {
             hud.director.WaveChanged -= OnWaveChanged;
             hud.director.RestStarted -= OnRestStarted;
+            hud.director.WaveHoldStarted -= OnWaveHoldStarted;
             EnemyEvents.BossMoment -= OnBossMoment;
             EnemyEvents.Killed -= OnKilled;
             time = float.MaxValue;
@@ -117,14 +119,30 @@ namespace JCJ
             time = -victoryDelay;
         }
 
+        private void OnWaveHoldStarted()
+        {
+            if (!isBossFight)
+                Show("남은 적", "모두 쓰러뜨려라", 1.6f, waveColor);
+        }
+
         private void OnRestStarted()
         {
-            // 격파 띠가 남아 있으면 그게 끝난 뒤에 휴식을 알린다.
+            // 웨이브 Clear는 바로 띄운다. 보스 격파 띠가 남아 있으면 그게 끝난 뒤에 휴식을 알린다.
+            if (!hud.director.IsBossRest)
+            {
+                restQueued = false;
+                ShowRest();
+                return;
+            }
             if (IsShowing) restQueued = true;
             else ShowRest();
         }
 
-        private void ShowRest() => Show("휴식", "적이 물러난다", 1.4f, waveColor);
+        private void ShowRest()
+        {
+            if (hud.director.IsBossRest) Show("휴식", "적이 물러난다", 1.4f, waveColor);
+            else Show($"{hud.director.Wave}웨이브 Clear", "", 0.8f, victoryColor);
+        }
 
         private void Show(string message, string detail, float hold, Color color)
         {

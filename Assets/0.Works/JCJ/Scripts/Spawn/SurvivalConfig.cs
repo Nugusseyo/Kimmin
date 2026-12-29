@@ -54,6 +54,7 @@ namespace JCJ
 
         [field: SerializeField, Min(1)] public float Duration { get; internal set; } = 300f;
         [field: SerializeField, Min(0)] public float RestTime { get; internal set; } = 6f;
+        [field: SerializeField, Min(0)] public float WaveRestTime { get; internal set; } = 5f;
         [SerializeField] internal BossSpawn[] bosses = Array.Empty<BossSpawn>();
 
         /// <summary>첫 보스 등장 시각. 보스가 없으면 0.</summary>

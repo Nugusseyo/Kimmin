@@ -23,6 +23,7 @@ namespace JCJ.Tests
             var config = Track(ScriptableObject.CreateInstance<SurvivalConfig>());
             config.Duration = 100f;
             config.RestTime = 0f;
+            config.WaveRestTime = 0f;
             config.bosses = System.Array.Empty<SurvivalConfig.BossSpawn>();
             config.phases = new[] { Wave(0f), Wave(10f), Wave(20f) };
             director = CreateObject("Director").AddComponent<SurvivalDirector>();
@@ -156,13 +157,48 @@ namespace JCJ.Tests
         {
             var banner = Hud<BattleBanner>();
             director.config.RestTime = 6f;
+            director.config.bosses = new[]
+            {
+                new SurvivalConfig.BossSpawn
+                {
+                    time = 0f,
+                    prefab = CreateEnemy(data =>
+                    {
+                        data.DisplayName = "대장";
+                        data.IsBoss = true;
+                    }),
+                },
+                new SurvivalConfig.BossSpawn
+                {
+                    time = 40f,
+                    prefab = CreateEnemy(data => data.IsBoss = true),
+                },
+            };
             director.Begin();
             director.Tick(0.1f);
-            Run(banner, 2f);
-            director.Tick(10f);
+            director.Tick(3.1f);
+            Kill(spawner.ActiveEnemies.First(enemy => enemy.Data.IsBoss));
+            director.Tick(0.1f);
+            Run(banner, 4.5f);
             Assert.IsTrue(banner.IsShowing);
             Assert.AreEqual("휴식", banner.title.text);
             Assert.AreEqual("적이 물러난다", banner.subtitle.text);
+        }
+
+        [Test]
+        public void Banner_AnnouncesWaveClear()
+        {
+            var banner = Hud<BattleBanner>();
+            director.config.WaveRestTime = 5f;
+            director.Begin();
+            director.Tick(0.1f);
+            Run(banner, 2f);
+            var leftover = Spawn(CreateEnemy());
+            director.Tick(10f);
+            Assert.AreEqual("남은 적", banner.title.text);
+            Kill(leftover);
+            director.Tick(0.1f);
+            Assert.AreEqual("1웨이브 Clear", banner.title.text);
         }
 
         [Test]
@@ -415,6 +451,22 @@ namespace JCJ.Tests
             EndBattle();
             speech.Tick(Frame);
             Assert.IsEmpty(speech.Bubbles, "끝난 뒤에는 남지 않는다");
+        }
+
+        [Test]
+        public void Speech_LastWordsFadeOutWhenAimed()
+        {
+            var speech = Hud<SpeechHud>();
+            speech.lastWordsChance = 1f;
+            Kill(Spawn(CreateTalker(), Vector3.forward * 12f));
+            speech.Tick(0.2f);
+            var bubble = speech.Bubbles.Single();
+            hud.AimScreenPoint = bubble.transform.position;
+            speech.Tick(0.05f);
+            Assert.IsNotEmpty(speech.Bubbles, "바로 꺼지지 않고 흐려진다");
+            Assert.Less(bubble.group.alpha, 1f);
+            speech.Tick(0.25f);
+            Assert.IsEmpty(speech.Bubbles, "조준점이 가리면 다잉 메시지가 빨리 사라진다");
         }
 
         [Test]
