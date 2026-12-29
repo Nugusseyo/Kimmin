@@ -5,7 +5,7 @@ using UnityEngine.UI;
 namespace JCJ
 {
     /// <summary>
-    /// 이번 판에서 처음 나온 적의 이름과 대응법을 화면 왼쪽에 하나씩 차례로 보여준다.
+    /// 이번 판에서 처음 나온 적의 이름을 화면 왼쪽에 하나씩 차례로 보여준다.
     /// 보스는 띠로 알리므로 소개하지 않는다.
     /// </summary>
     [DisallowMultipleComponent]
@@ -16,13 +16,11 @@ namespace JCJ
         private readonly struct Card
         {
             public readonly string Title;
-            public readonly string Tip;
             public readonly Color Color;
 
-            public Card(string title, string tip, Color color)
+            public Card(string title, Color color)
             {
                 Title = title;
-                Tip = tip;
                 Color = color;
             }
         }
@@ -33,7 +31,6 @@ namespace JCJ
         [SerializeField] private Color normalColor = new Color(1f, 0.36f, 0.3f);
         [SerializeField] private Color eliteColor = new Color(1f, 0.8f, 0.2f);
         [SerializeField] private string eliteTitle = "정예 출현!";
-        [SerializeField, TextArea] private string eliteTip = "크고 단단하지만 쓰러뜨리면 골드를 많이 줍니다!";
         [SerializeField, Min(0.1f)] private float holdTime = 4f;
         [SerializeField, Min(0.01f)] private float slideTime = 0.25f;
         [Header("1080p 기준 픽셀")]
@@ -54,6 +51,7 @@ namespace JCJ
             hud = GetComponentInParent<WeakPointHud>();
             group = GetComponent<CanvasGroup>();
             group.alpha = 0f;
+            if (tip) tip.gameObject.SetActive(false);
         }
 
         private void OnEnable() => EnemyEvents.Spawned += OnSpawned;
@@ -68,11 +66,11 @@ namespace JCJ
         {
             var data = info.Enemy.Data;
             if (data.IsBoss) return;
-            if (!string.IsNullOrEmpty(data.Tip) && introduced.Add(data))
-                waiting.Enqueue(new Card(data.DisplayName, data.Tip, normalColor));
+            if (introduced.Add(data))
+                waiting.Enqueue(new Card(data.DisplayName, normalColor));
             if (!info.Enemy.IsElite || isEliteIntroduced) return;
             isEliteIntroduced = true;
-            waiting.Enqueue(new Card(eliteTitle, eliteTip, eliteColor));
+            waiting.Enqueue(new Card(eliteTitle, eliteColor));
         }
 
         private void LateUpdate() => Tick(Time.deltaTime);
@@ -98,7 +96,6 @@ namespace JCJ
         {
             title.text = card.Title;
             title.color = card.Color;
-            tip.text = card.Tip;
             accent.color = card.Color;
             time = 0f;
         }

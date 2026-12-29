@@ -110,7 +110,6 @@ namespace JCJ.Editor
             }
 
             Need(!string.IsNullOrWhiteSpace(data.DisplayName), "Display Name이 비었다");
-            Need(!string.IsNullOrWhiteSpace(data.Tip), "Tip이 비어 처음 나올 때 소개하지 않는다");
             Need(HasLines(data.Shouts), "Shouts에 할 말이 없거나 빈 줄이 있다");
             Need(HasLines(data.LastWords), "LastWords에 할 말이 없거나 빈 줄이 있다");
             Need(data.Gold > 0, "Gold가 0이라 처치해도 골드를 주지 않는다");

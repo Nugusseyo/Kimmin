@@ -31,6 +31,7 @@ namespace JCJ
         private float holdTime;
         private float time = float.MaxValue;
         private bool isBossFight;
+        private bool restQueued;
 
         internal bool IsShowing => time < openTime + holdTime + closeTime;
 
@@ -44,6 +45,7 @@ namespace JCJ
         private void OnEnable()
         {
             hud.director.WaveChanged += OnWaveChanged;
+            hud.director.RestStarted += OnRestStarted;
             EnemyEvents.BossMoment += OnBossMoment;
             EnemyEvents.Killed += OnKilled;
         }
@@ -51,9 +53,11 @@ namespace JCJ
         private void OnDisable()
         {
             hud.director.WaveChanged -= OnWaveChanged;
+            hud.director.RestStarted -= OnRestStarted;
             EnemyEvents.BossMoment -= OnBossMoment;
             EnemyEvents.Killed -= OnKilled;
             time = float.MaxValue;
+            restQueued = false;
         }
 
         private void LateUpdate() => Tick(Time.deltaTime);
@@ -63,7 +67,13 @@ namespace JCJ
             if (hud.IsBattleOver)
             {
                 isBossFight = false;
+                restQueued = false;
                 time = float.MaxValue;
+            }
+            else if (restQueued && !IsShowing)
+            {
+                restQueued = false;
+                ShowRest();
             }
             group.alpha = IsShowing ? 1f - Mathf.Clamp01((time - openTime - holdTime) / closeTime) : 0f;
             var view = hud.ViewCamera;
@@ -106,6 +116,15 @@ namespace JCJ
             Show($"{info.Data.DisplayName} 격파!", $"골드 +{info.Gold}", 2.2f, victoryColor);
             time = -victoryDelay;
         }
+
+        private void OnRestStarted()
+        {
+            // 격파 띠가 남아 있으면 그게 끝난 뒤에 휴식을 알린다.
+            if (IsShowing) restQueued = true;
+            else ShowRest();
+        }
+
+        private void ShowRest() => Show("휴식", "적이 물러난다", 1.4f, waveColor);
 
         private void Show(string message, string detail, float hold, Color color)
         {

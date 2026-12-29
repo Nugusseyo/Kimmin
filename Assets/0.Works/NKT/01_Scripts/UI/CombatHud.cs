@@ -291,6 +291,16 @@ namespace Kimmin.UI
             if (urgent && total > 0) Punch(timeText.rectTransform, 0.18f);
         }
 
+        /// <summary>버틴 시간을 보여준다. 카운트다운이 아니므로 임박 표시는 쓰지 않는다.</summary>
+        public void SetElapsed(float seconds)
+        {
+            int total = Mathf.FloorToInt(Mathf.Max(0f, seconds));
+            if (total == shownSeconds) return;
+            shownSeconds = total;
+            timeText.SetText("{0}:{1:00}", (float)(total / 60), (float)(total % 60));
+            timeText.color = timeNormal;
+        }
+
         public void SetGold(int amount)
         {
             goldText.text = amount.ToString("N0");
