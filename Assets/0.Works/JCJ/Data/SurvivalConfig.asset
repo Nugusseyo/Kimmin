@@ -13,8 +13,13 @@ MonoBehaviour:
   m_Name: SurvivalConfig
   m_EditorClassIdentifier: JCJ.Enemy::JCJ.SurvivalConfig
   <Duration>k__BackingField: 300
-  <BossTime>k__BackingField: 240
-  <BossPrefab>k__BackingField: {fileID: 7604553672625277621, guid: a81fa2829e88224448285ee0e4a034fb, type: 3}
+  bosses:
+  - time: 120
+    prefab: {fileID: 7604553672625277621, guid: 9cacb255bf0a23042b881ed8b3af865e, type: 3}
+  - time: 180
+    prefab: {fileID: 7604553672625277621, guid: a9a66a35c086d2f448a4a7b982eddf73, type: 3}
+  - time: 240
+    prefab: {fileID: 7604553672625277621, guid: a81fa2829e88224448285ee0e4a034fb, type: 3}
   <HealthScale>k__BackingField: 1
   <DamageScale>k__BackingField: 0.2
   phases:

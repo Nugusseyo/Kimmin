@@ -23,7 +23,7 @@ namespace JCJ.Tests
             spawner = CreateSpawner();
             var config = Track(ScriptableObject.CreateInstance<SurvivalConfig>());
             config.Duration = 100f;
-            config.BossTime = 0f;
+            config.bosses = System.Array.Empty<SurvivalConfig.BossSpawn>();
             config.phases = new[] { Wave(0f), Wave(10f), Wave(20f) };
             director = CreateObject("Director").AddComponent<SurvivalDirector>();
             director.config = config;
@@ -405,6 +405,28 @@ namespace JCJ.Tests
             var prefab = CreateEnemy();
             for (var i = 0; i < gold.maxPopups + 3; i++) Kill(Spawn(prefab));
             Assert.AreEqual(gold.maxPopups, gold.Popups.Count);
+        }
+
+        [Test]
+        public void BossHealthBar_RebindsAfterThePreviousBossFalls()
+        {
+            var health = Hud<HealthBarHud>();
+            var first = Spawn(CreateEnemy(data =>
+            {
+                data.IsBoss = true;
+                data.DisplayName = "첫째";
+            }));
+            health.Tick(Frame);
+            Assert.AreEqual("첫째", health.bossBar.nameText.text);
+
+            Kill(first);
+            var second = Spawn(CreateEnemy(data =>
+            {
+                data.IsBoss = true;
+                data.DisplayName = "둘째";
+            }));
+            health.Tick(Frame);
+            Assert.AreEqual("둘째", health.bossBar.nameText.text, "앞 보스가 쓰러지면 다음 보스에 다시 붙는다");
         }
 
         [Test]

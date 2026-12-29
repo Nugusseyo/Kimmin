@@ -83,7 +83,7 @@ namespace JCJ.Editor
                         MessageType.Warning);
                 if (WeakPointPlacer.NeverOpens(Enemy, weakPoint))
                     EditorGUILayout.HelpBox(
-                        $"'{weakPoint.label}'은 게임에서 열리지 않습니다. Always Exposed를 켜거나 ChargePattern의 " +
+                        $"'{weakPoint.label}'은 게임에서 열리지 않습니다. Always Exposed를 켜거나 보스 패턴의 " +
                         "Weak Points에 넣으세요.", MessageType.Warning);
             }
         }

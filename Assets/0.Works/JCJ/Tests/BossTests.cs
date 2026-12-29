@@ -107,9 +107,21 @@ namespace JCJ.Tests
         }
 
         [Test]
+        public void EmptyEnragedList_DoesNotEnrage()
+        {
+            var boss = CreateScriptedBoss(out _);
+            Fight(boss);
+            boss.Health.TakeDamage(new DamageInfo(600f));
+            boss.Tick(Frame);
+            Assert.IsFalse(Controller(boss).IsEnraged, "분노 패턴이 없으면 페이즈가 바뀌지 않는다");
+            Assert.IsEmpty(Events.Moments);
+        }
+
+        [Test]
         public void Enrage_HappensOnceAtHalfHealth()
         {
             var boss = CreateScriptedBoss(out _);
+            AddEnragedPattern(boss);
             Fight(boss);
             boss.Health.TakeDamage(new DamageInfo(499f));
             boss.Tick(Frame);
@@ -131,6 +143,7 @@ namespace JCJ.Tests
         public void Enrage_WaitsUntilBossWakesUp()
         {
             var boss = CreateScriptedBoss(out var pattern);
+            AddEnragedPattern(boss);
             Fight(boss);
             pattern.Finish(false);
             Assert.IsTrue(Controller(boss).IsStunned);
@@ -162,6 +175,7 @@ namespace JCJ.Tests
         public void Enrage_SpeedsUpFollowingPatterns()
         {
             var boss = CreateScriptedBoss(out var pattern);
+            var enraged = AddEnragedPattern(boss);
             Fight(boss);
             pattern.Finish(true);
             AdvanceTasks();
@@ -171,8 +185,8 @@ namespace JCJ.Tests
             boss.Tick(Frame);
             pattern.Finish(true);
             AdvanceTasks();
-            Assert.AreEqual(3, pattern.Speeds.Count);
-            Assert.Greater(pattern.Speeds[2], 1f, "분노하면 빨라진다");
+            Assert.AreEqual(1, enraged.Speeds.Count);
+            Assert.Greater(enraged.Speeds[0], 1f, "분노하면 빨라진다");
         }
 
         [Test]
@@ -215,6 +229,7 @@ namespace JCJ.Tests
         public void PlayerDown_EnragedBossStaysEnraged()
         {
             var boss = CreateScriptedBoss(out _);
+            AddEnragedPattern(boss);
             Fight(boss);
             Enrage(boss);
             Player.health = 0f;
@@ -288,6 +303,7 @@ namespace JCJ.Tests
         {
             var spawner = CreateSpawner();
             var prefab = CreateScriptedBoss(out _);
+            AddEnragedPattern(prefab);
             var boss = SpawnAndFight(spawner, prefab);
             Enrage(boss);
 
@@ -366,6 +382,40 @@ namespace JCJ.Tests
             Assert.IsFalse(minion.IsHeld, "민 뒤에는 다시 움직인다");
             Assert.AreEqual(1, Player.Hits.Count, "명령을 막지 못하면 방패줄이 민다");
             Assert.AreEqual(6f, Player.Hits[0].Amount, 0.01f);
+        }
+
+        [Test]
+        public void ChargedBarrage_AllSpeakersBroken_StunsAndNeverFires()
+        {
+            var boss = CreateBarrageBoss(out var barrage, waves: 1, shotsPerWave: 1);
+            barrage.weakPoints = new[] { AddWeakPoint(boss, false, 10f), AddWeakPoint(boss, false, 10f) };
+            Set(barrage, "chargeTime", Never);
+            Set(Controller(boss), "stunTime", Never);
+            Fight(boss);
+            foreach (var weakPoint in boss.WeakPoints) Assert.IsTrue(weakPoint.IsAlive, "모으는 동안 약점이 열린다");
+            Assert.Greater(Controller(boss).CastRatio, 0f, "남은 시간을 화면에 보여줄 수 있어야 한다");
+
+            Break(boss.WeakPoints[0]);
+            AdvanceTasks(5);
+            Assert.IsFalse(Controller(boss).IsStunned, "하나라도 남으면 계속 모은다");
+            Break(boss.WeakPoints[1]);
+            AdvanceTasks();
+            Assert.IsTrue(Controller(boss).IsStunned);
+            Assert.IsEmpty(Events.Fired, "저지하면 고함이 나가지 않는다");
+            CollectionAssert.AreEqual(new[] { BossMoment.ChargeStarted, BossMoment.ChargeStopped }, Events.Moments);
+        }
+
+        [Test]
+        public void ChargedBarrage_NotStopped_FiresAndClosesSpeakers()
+        {
+            var boss = CreateBarrageBoss(out var barrage, waves: 1, shotsPerWave: 1);
+            barrage.weakPoints = new[] { AddWeakPoint(boss, false, 10f) };
+            Set(barrage, "chargeTime", 0f);
+            Fight(boss);
+            AdvanceTasks(10);
+            Assert.AreEqual(1, Events.Fired.Count, "막지 못하면 고함이 나간다");
+            Assert.IsFalse(Controller(boss).IsStunned);
+            Assert.IsFalse(boss.WeakPoints[0].IsAlive, "끝나면 약점을 닫는다");
         }
 
         [Test]

@@ -45,9 +45,20 @@ namespace JCJ
             }
         }
 
+        [Serializable]
+        public struct BossSpawn
+        {
+            [Min(0)] public float time;
+            public Enemy prefab;
+        }
+
         [field: SerializeField, Min(1)] public float Duration { get; internal set; } = 300f;
-        [field: SerializeField, Min(0)] public float BossTime { get; internal set; } = 240f;
-        [field: SerializeField] public Enemy BossPrefab { get; internal set; }
+        [SerializeField] internal BossSpawn[] bosses = Array.Empty<BossSpawn>();
+
+        /// <summary>첫 보스 등장 시각. 보스가 없으면 0.</summary>
+        public float BossTime => bosses.Length > 0 ? bosses[0].time : 0f;
+        /// <summary>첫 보스 프리팹. 보스가 없으면 null.</summary>
+        public Enemy BossPrefab => bosses.Length > 0 ? bosses[0].prefab : null;
 
         [field: Header("전체 난이도: 무기 화력과 플레이어 체력에 맞춰 여기만 바꾼다")]
         [field: SerializeField, Min(0.1f)] public float HealthScale { get; internal set; } = 1f;
