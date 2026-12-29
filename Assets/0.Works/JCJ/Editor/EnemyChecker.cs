@@ -153,7 +153,7 @@ namespace JCJ.Editor
                 Need(Mathf.Approximately(weakPoint.radius * 2f, weakPoint.transform.localScale.x),
                     "보이는 크기와 맞는 크기가 다르다. Radius를 다시 넣는다");
                 Need(!WeakPointPlacer.NeverOpens(enemy, weakPoint),
-                    "열리지 않는 약점이다. Always Exposed를 켜거나 ChargePattern의 Weak Points에 넣는다");
+                    "열리지 않는 약점이다. Always Exposed를 켜거나 ChargePattern, IncitePattern의 Weak Points에 넣는다");
             }
 
             // 물리 검사는 씬에 있는 것만 할 수 있어 사본을 잠깐 놓는다.

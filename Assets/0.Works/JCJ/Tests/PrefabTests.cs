@@ -69,6 +69,35 @@ namespace JCJ.Tests
                 Assert.IsFalse(weakPoint.alwaysExposed, $"{weakPoint.label}: 모을 때만 열려야 한다");
             }
             Assert.IsFalse(boss.GetComponent<SummonPattern>().minionPrefab.Data.IsBoss);
+            var rally = boss.GetComponent<RallyPattern>();
+            Assert.IsNotNull(rally, "1페이즈에는 연설이 있어야 한다");
+            Assert.AreEqual("확성기", rally.weakPoints[0].label, "연설은 확성기를 연다");
+            Assert.IsNotEmpty(rally.lines, "연설 중에는 할 말이 보여야 한다");
+            CollectionAssert.AllItemsAreNotNull(rally.lines);
+            Assert.IsTrue(rally.lines.All(line => line.Length > 0), "빈 연설 문구가 있으면 안 된다");
+            Assert.AreSame(rally, controller.patterns[2], "연설은 시위대를 부른 다음에 한다");
+            foreach (var weakPoint in charge.weakPoints)
+                Assert.AreNotEqual("확성기", weakPoint.label, "차지는 어깨만 연다");
+            Assert.AreEqual(1f, new SerializedObject(controller).FindProperty("enrageSpeed").floatValue,
+                "2페이즈는 빨라지지 않고 공격 형식만 바뀐다");
+            var shieldLine = controller.enragedPatterns.OfType<SummonPattern>().Single();
+            Assert.AreEqual("Enemy_Tank", shieldLine.minionPrefab.name, "2페이즈는 진압대원을 부른다");
+            Assert.AreEqual(3, new SerializedObject(shieldLine).FindProperty("count").intValue);
+            var line = new SerializedObject(shieldLine);
+            Assert.Greater(line.FindProperty("centerGap").floatValue, 2f, "방패줄은 보스 앞 가운데를 비운다");
+            Assert.IsTrue(line.FindProperty("holdLine").boolValue, "명령 전에는 바리케이드까지 붙지 않는다");
+            Assert.Less(line.FindProperty("forward").floatValue, 4f, "방패줄은 보스 옆에 선다");
+            var incite = controller.enragedPatterns.OfType<IncitePattern>().Single();
+            Assert.IsNotEmpty(incite.weakPoints, "명령을 끊을 약점이 있어야 한다");
+            Assert.AreEqual("확성기", incite.weakPoints[0].label, "2페이즈는 어깨가 아니라 확성기를 연다");
+            Assert.AreEqual("진격!", incite.warning);
+            Assert.AreEqual("시위대 집결!", boss.GetComponents<SummonPattern>().First(summon => summon.minionPrefab.name != "Enemy_Tank").warning);
+            Assert.AreEqual("엄호해!", shieldLine.warning);
+            Assert.IsEmpty(charge.warning, "차지는 문구 대신 모으는 동작으로 알린다");
+            var shouts = boss.GetComponents<BarragePattern>();
+            Assert.AreEqual("야!", shouts.Single(shot => !shot.loud).warning);
+            Assert.AreEqual("야!", shouts.Single(shot => shot.loud).warning);
+            Assert.IsFalse(controller.enragedPatterns.OfType<BarragePattern>().Any(), "2페이즈는 탄막을 쏘지 않는다");
             Assert.IsTrue(boss.GetComponent<EnemyView>().stunEffect, "기절한 것이 눈에 보여야 한다");
             Assert.AreEqual(2, boss.GetComponent<BossFootsteps>().feet.Length);
             Assert.Less(boss.GetComponent<DeathImpact>().delay, boss.GetComponent<Enemy>().Data.DeathDuration,
@@ -180,11 +209,13 @@ namespace JCJ.Tests
                 "발밑이 아니라 확성기에서 쏜다");
             var stars = boss.GetComponent<EnemyView>().stunEffect;
             Assert.IsFalse(stars.activeSelf);
-            foreach (var weakPoint in boss.WeakPoints)
+            foreach (var weakPoint in boss.GetComponent<ChargePattern>().weakPoints)
             {
                 Assert.IsTrue(weakPoint.IsAlive, $"{weakPoint.label}: 모으는 동안 열린다");
                 weakPoint.TakeDamage(new DamageInfo(weakPoint.breakHealth));
             }
+            foreach (var weakPoint in boss.GetComponent<IncitePattern>().weakPoints)
+                Assert.IsFalse(weakPoint.IsAlive, $"{weakPoint.label}: 2페이즈 명령 전에는 닫혀 있다");
             AdvanceTasks();
             Assert.IsTrue(controller.IsStunned);
             Assert.IsTrue(stars.activeSelf, "머리 위에 별이 돈다");

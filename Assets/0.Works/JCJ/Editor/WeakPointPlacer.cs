@@ -101,9 +101,11 @@ namespace JCJ.Editor
             PrefabUtility.RecordPrefabInstancePropertyModifications(weakPoint);
         }
 
-        /// <summary>차지 패턴이 열어 주지 않아 게임에서 한 번도 맞지 않는 약점인지 검사한다.</summary>
+        /// <summary>차지와 명령이 열어 주지 않아 게임에서 한 번도 맞지 않는 약점인지 검사한다.</summary>
         internal static bool NeverOpens(Enemy enemy, EnemyWeakPoint weakPoint) => !weakPoint.alwaysExposed
             && !Array.Exists(enemy.GetComponents<ChargePattern>(),
+                pattern => Array.IndexOf(pattern.weakPoints, weakPoint) >= 0)
+            && !Array.Exists(enemy.GetComponents<IncitePattern>(),
                 pattern => Array.IndexOf(pattern.weakPoints, weakPoint) >= 0);
 
         private static bool TryPickFront(Enemy enemy, Vector3 position, out Vector3 point, out Transform bone)

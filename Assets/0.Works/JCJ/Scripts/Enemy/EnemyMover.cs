@@ -35,11 +35,16 @@ namespace JCJ
         internal Footprint Footprint { get; private set; }
         internal float HeightAboveGround => transform.position.y - groundY;
 
+        private float baseMoveSpeed;
+        private float rallySpeedScale = 1f;
+
         internal void Begin(EnemyData enemyData, in EnemyContext enemyContext, float radius)
         {
             data = enemyData;
             context = enemyContext;
-            MoveSpeed = data.MoveSpeed * (1f + data.SpeedVariation * Random.Range(-1f, 1f));
+            baseMoveSpeed = data.MoveSpeed * (1f + data.SpeedVariation * Random.Range(-1f, 1f));
+            rallySpeedScale = 1f;
+            MoveSpeed = baseMoveSpeed;
             Footprint = new Footprint(radius, data.HoverHeight > 0f);
             knockback = Vector3.zero;
             InAttackPosition = IsMoving = squeezing = false;
@@ -52,6 +57,13 @@ namespace JCJ
             context.Crowd.Add(this);
             RequestSlot();
             ApplyHeight(transform.position);
+        }
+
+        /// <summary>보스 연설처럼, 걷는 속도에 잠시 곱한다.</summary>
+        internal void SetRallyScale(float scale)
+        {
+            rallySpeedScale = Mathf.Max(0f, scale);
+            MoveSpeed = baseMoveSpeed * rallySpeedScale;
         }
 
         /// <summary>자리를 반납하고 멈춘다. 여러 번 호출해도 안전하다.</summary>

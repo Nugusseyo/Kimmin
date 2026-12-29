@@ -46,7 +46,7 @@ target?.TakeDamage(new DamageInfo(damage, hit.point, direction, knockback));
 2. 인스펙터의 **약점 추가**를 누르고 Scene 뷰에서 모델 표면 클릭 (Esc 취소)
 3. 핸들로 위치와 크기 조절. 따라갈 본(Follow Bone)은 찍거나 옮긴 자리에 맞춰 저절로 정해진다
 
-보스 차지 중에만 열리는 약점은 Always Exposed를 끄고 Breakable을 켠 뒤 `ChargePattern`의 Weak Points에 넣는다.
+보스 차지, 연설, 2페이즈 명령 중에만 열리는 약점은 Always Exposed를 끄고 Breakable을 켠 뒤 `ChargePattern`, `RallyPattern`, `IncitePattern`의 Weak Points에 넣는다. 차지는 어깨, 연설과 2페이즈 명령은 확성기를 연다.
 이미 있는 차지 약점을 **복제**하면 목록에도 함께 들어간다.
 
 ## 전투 표시 (`WeakPointHud`)
@@ -106,7 +106,7 @@ Animator를 새로 만들 때 쓰는 파라미터는 다음과 같다. 없는 �
 ## 추가 / 조정
 - 수치와 대사: `Data/` 폴더. 시간대별 스폰과 전체 난이도는 `SurvivalConfig`. 방패 적은 `Max Shield`에 쉴드 피를 넣는다
 - 새 공격: `EnemyAttack` 또는 `TelegraphedAttack` 상속
-- 새 보스 패턴: `BossPattern` 상속 후 `BossController` 목록에 추가
+- 새 보스 패턴: `BossPattern` 상속 후 `BossController` 목록에 추가. 체력 절반 아래의 패턴은 분노 목록에만 넣는다. 그 목록은 1페이즈를 이어 붙이지 않고 갈아끼운다
 - 새 등장 연출: `EnemySpawnMotion`을 상속해 적에 붙인다. 보스의 낙하는 `BossEntrance`
 
 고친 뒤에는 Test Runner(EditMode)에서 `PrefabTests`를 돌린다. 빠진 연결과 데이터를 찾아 준다.

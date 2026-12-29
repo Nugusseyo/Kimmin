@@ -160,7 +160,7 @@ namespace JCJ.Tests
             return spawner;
         }
 
-        protected EnemyContext CreateContext(IDamageable cover = null, Action<Enemy, Vector3> summon = null) =>
+        protected EnemyContext CreateContext(IDamageable cover = null, Func<Enemy, Vector3, Enemy> summon = null) =>
             new EnemyContext(Player.transform, Player, Slots, Crowd, Launcher, summon, cover);
 
         /// <summary>스포너 없이 플레이어 앞 distance 미터에 등장시킨다.</summary>

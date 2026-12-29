@@ -58,8 +58,11 @@ namespace JCJ
         private Vector3 bodyCenter;
         private float idleTimer;
         private float hitSide = 1f;
+        private float poseTime;
         private bool standing;
         private bool cached;
+        private bool charging;
+        private bool stunned;
 
         /// <summary>공격 동작이 시작될 때 발생.</summary>
         internal event System.Action AttackPlayed;
@@ -119,6 +122,7 @@ namespace JCJ
             EndTelegraph();
             SetStunned(false);
             tint.Enraged = false;
+            tint.Rallied = false;
             standing = false;
             // 환호가 켜져 있으면 쓰러지다 말고 다시 일어나 손을 흔든다.
             SetBool(CheerBool, false);
@@ -164,6 +168,20 @@ namespace JCJ
             SetBool(TelegraphBool, false);
         }
 
+        /// <summary>큰 공격을 모으는 동안 몸이 부풀었다 줄었다 하게 한다.</summary>
+        internal void BeginCharge()
+        {
+            Cache();
+            charging = true;
+            poseTime = 0f;
+        }
+
+        internal void EndCharge()
+        {
+            charging = false;
+            if (cached && visual) visual.localScale = baseScale;
+        }
+
         internal void SetMoving(bool moving, float speed)
         {
             SetBool(MovingBool, moving);
@@ -177,9 +195,12 @@ namespace JCJ
 
         internal void SetStunned(bool value)
         {
+            Cache();
+            stunned = value;
             tint.Stunned = value;
             SetBool(StunnedBool, value);
             if (stunEffect) stunEffect.SetActive(value);
+            if (!value && visual) visual.localRotation = baseRotation;
         }
 
         /// <summary>하늘에서 떨어지는 동안 공격할 때처럼 확성기를 옆으로 든다.</summary>
@@ -187,10 +208,31 @@ namespace JCJ
 
         internal void SetEnraged(bool value) => tint.Enraged = value;
 
+        internal void SetRallied(bool value)
+        {
+            Cache();
+            tint.Rallied = value;
+        }
+
         private void Update()
         {
             TickTint(Time.deltaTime);
             TickIdle(Time.deltaTime);
+            TickPose(Time.deltaTime);
+        }
+
+        private void TickPose(float deltaTime)
+        {
+            if (!cached || !visual) return;
+            poseTime += deltaTime;
+            if (charging)
+            {
+                var pulse = 1f + 0.07f * (0.5f + 0.5f * Mathf.Sin(poseTime * 9f));
+                visual.localScale = baseScale * pulse;
+            }
+            if (stunned)
+                visual.localRotation = baseRotation * Quaternion.Euler(6f * Mathf.Sin(poseTime * 5f), 0f,
+                    11f * Mathf.Sin(poseTime * 7.5f));
         }
 
         internal void TickTint(float deltaTime)
@@ -219,6 +261,8 @@ namespace JCJ
         {
             KillTween();
             standing = false;
+            charging = false;
+            stunned = false;
             foreach (var prop in props)
                 if (prop) prop.Restore();
             if (stunEffect) stunEffect.SetActive(false);

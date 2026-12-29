@@ -38,6 +38,9 @@ namespace JCJ
             ShieldRatioBeforeHit = ShieldMax > 0f ? 1f : 0f;
         }
 
+        /// <summary>쉴드만 없앤다. 몸 체력과 피격 연출은 건드리지 않는다.</summary>
+        internal void ClearShield() => ShieldCurrent = 0f;
+
         /// <summary>물러나는 적이 더는 조준되지 않게 한다. 죽은 것이 아니므로 알리지 않는다.</summary>
         internal void Retire()
         {
