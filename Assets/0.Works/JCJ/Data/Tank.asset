@@ -25,7 +25,7 @@ MonoBehaviour:
   <StrafeWidth>k__BackingField: 0
   <StrafeSpeed>k__BackingField: 2
   <Damage>k__BackingField: 25
-  <AttackRange>k__BackingField: 9
+  <AttackRange>k__BackingField: 4
   <AttackInterval>k__BackingField: 2.5
   <TelegraphTime>k__BackingField: 1
   <SpawnDuration>k__BackingField: 0.4
