@@ -4,6 +4,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
+using UnityEngine.UI;
 
 namespace Kimmin.UI
 {
@@ -100,6 +101,23 @@ namespace Kimmin.UI
             Cursor.lockState = CursorLockMode.None;
             Cursor.visible = true;
 
+            Fill(result);
+            PlayIntro(result.Wave, SaveBest(result.Wave));
+        }
+
+        /// <summary>튜토리얼처럼 화면을 보여 주기만 할 때 부른다. 기록을 남기지 않고, 게임을 멈추지 않으며, 버튼과 키도 듣지 않는다.</summary>
+        /// <param name="order">캔버스 순서. 이보다 높은 캔버스는 이 화면 위에 나온다</param>
+        public void Preview(in RunResult result, int order)
+        {
+            enabled = false;
+            GetComponent<GraphicRaycaster>().enabled = false;
+            GetComponent<Canvas>().sortingOrder = order;
+            Fill(result);
+            PlayIntro(result.Wave, false);
+        }
+
+        private void Fill(in RunResult result)
+        {
             if (result.Cleared)
             {
                 titleText.text = clearTitle;
@@ -111,7 +129,6 @@ namespace Kimmin.UI
             goldText.text = result.Gold.ToString("N0");
             window.gameObject.SetActive(true);
             Select(0);
-            PlayIntro(result.Wave, SaveBest(result.Wave));
         }
 
         private static bool SaveBest(int wave)

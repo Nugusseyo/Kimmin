@@ -9,6 +9,7 @@ using JJM.Shop;
 using JYG.Weapons;
 using Kimmin.Settings;
 using Kimmin.UI;
+using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
@@ -52,15 +53,17 @@ namespace Kimmin.Tutorial
         private BarricadeHealth barricade;
         private ShopInstaller shop;
         private SettingsScreen settings;
+        private GameOverScreen result;
 
         private GameKey asked;       // 안내 카드가 기다리는 키
         private bool waitsContinue;  // 아무 조작 없이 넘기는 카드
         private bool waitsClick;     // 가리키는 단추를 눌러야 하는 카드
+        private bool isPreviewing;   // 안내 없이 결과나 랭킹 화면만 보여 주는 동안
         private bool ready, ending, leaving;
         private int selected;
 
         private bool IsShopOpen => shop.gameObject.activeSelf;
-        private bool IsCardOpen => asked != null || waitsContinue || waitsClick || ending;
+        private bool IsCardOpen => asked != null || waitsContinue || waitsClick || isPreviewing || ending;
 
         private IEnumerator Start()
         {
@@ -87,6 +90,7 @@ namespace Kimmin.Tutorial
             yield return LearnCover();
             yield return LearnShop();
             yield return ExplainWaves();
+            yield return ExplainRanking();
             End();
         }
 
@@ -112,6 +116,7 @@ namespace Kimmin.Tutorial
             barricade = FindAnyObjectByType<BarricadeHealth>();
             shop = FindAnyObjectByType<ShopInstaller>(FindObjectsInactive.Include);
             settings = FindAnyObjectByType<SettingsScreen>();
+            result = FindAnyObjectByType<GameOverScreen>();
         }
 
         private void ShortenCats(UltimateDataSO ultimate, float power)
@@ -199,7 +204,7 @@ namespace Kimmin.Tutorial
             Send(walker, 1f, 22f, -7f, -3.5f, 0f, 3.5f, 7f);
             gauge.Add(float.MaxValue);
             yield return new WaitForSeconds(0.8f);
-            yield return Ask(GameKeys.Aim, "게이지가 찼어요! 궁극기를 써 보세요!\n게이지가 많을수록 더 강해요.", AreaOf("GameUI/SkillGauge"), "궁극기를 쓰세요");
+            yield return Ask(GameKeys.Aim, "게이지가 찼어요! 궁극기를 써 보세요!\n게이지가 많을수록 더 강해요.\n쓰고 나면 다음 무기로 바뀌어요.", AreaOf("GameUI/SkillGauge"), "궁극기를 쓰세요");
             while (gauge.Ratio >= 1f) yield return null; // 쓰면 가득 찼던 게이지가 줄어든다
             view.ShowGoal("남은 적을 쓰러뜨리세요", () => NameOf(GameKeys.Fire));
             yield return Defeat();
@@ -268,6 +273,44 @@ namespace Kimmin.Tutorial
             yield return Explain("발바닥이 다 차면 보스가 나타나요!\n보스의 약점이 열리면 집중해서 쏘세요.", AreaOf("CombatHUD/Wave"));
         }
 
+        // 결과 화면을 예시로 띄워 랭킹 버튼을 눌러 보게 하고, 열린 랭킹 화면에서 설명한다.
+        // 기록은 판이 끝나면 저절로 올라간다(RankingLink). 랭킹 화면에서는 이름과 색만 고른다
+        private IEnumerator ExplainRanking()
+        {
+            const float lookTime = 1.6f;  // 안내가 어둡게 덮기 전에 결과 화면을 보여 주는 시간
+            const float slideTime = 0.8f; // 랭킹 화면이 다 미끄러져 들어올 때까지의 시간
+            isPreviewing = true;
+            GamePause.Set(true);
+            int order = view.GetComponent<Canvas>().sortingOrder;
+            result.Preview(new RunResult(7, 412f, 86, 2350), order - 2);
+            yield return new WaitForSecondsRealtime(lookTime);
+            isPreviewing = false;
+
+            GraphicRaycaster clicks = result.GetComponent<GraphicRaycaster>();
+            clicks.enabled = true; // 랭킹 단추 말고는 안내의 어둠이 막는다
+            RankingScreen ranking = null;
+            yield return AskClick("게임이 끝나면 이런 화면이 나와요!\n랭킹 버튼을 눌러 보세요!", result.GetComponentInChildren<RankingButton>(),
+                () => (ranking = FindAnyObjectByType<RankingScreen>()) != null);
+            clicks.enabled = false;
+
+            // 설명하는 동안 Esc로 닫히거나 이름이 바뀌지 않게 한다
+            isPreviewing = true;
+            GamePause.Set(true);
+            ranking.enabled = ranking.GetComponent<GraphicRaycaster>().enabled = false;
+            ranking.GetComponent<Canvas>().sortingOrder = order - 1;
+            yield return new WaitForSecondsRealtime(slideTime);
+            isPreviewing = false;
+
+            IEnumerable<Rect> choices = ranking.GetComponentsInChildren<RankingSwatch>().Select(swatch => AreaOf((RectTransform)swatch.transform));
+            Rect nameArea = AreaOf((RectTransform)ranking.GetComponentInChildren<TMP_InputField>().transform);
+            yield return Explain("게임이 끝나면 기록이 랭킹에 올라가요!\n여기서 이름과 색을 골라 보세요.", Union(choices.Append(nameArea)));
+
+            // 랭킹 화면은 스스로 닫혀야 설정 화면의 Esc를 돌려준다
+            ranking.Close();
+            ranking.enabled = true;
+            result.gameObject.SetActive(false);
+        }
+
         private void End()
         {
             view.ShowMenu("준비 끝!\n이제 바리케이드를 지키러 가 볼까요?");
@@ -296,7 +339,7 @@ namespace Kimmin.Tutorial
         }
 
         /// <summary>단추 하나만 누를 수 있게 하고, 눌러서 할 일이 끝날 때까지 기다린다.</summary>
-        private IEnumerator AskClick(string message, Button button, Func<bool> isDone)
+        private IEnumerator AskClick(string message, Component button, Func<bool> isDone)
         {
             RectTransform part = (RectTransform)button.transform;
             view.Show(message, AreaOf(part), () => KeyNames.Of("<Mouse>/leftButton"), button: part);

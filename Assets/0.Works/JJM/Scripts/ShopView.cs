@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -20,6 +21,9 @@ namespace JJM.Shop
         [SerializeField, Tooltip("무기 번호 순서")] Button[] tabs;
         [SerializeField] Sprite tabOn, tabOff;
         [SerializeField, Min(1f)] float selectedScale = 1.16f;
+
+        /// <summary>무기를 고르는 단추. 무기 번호 순서다.</summary>
+        public IReadOnlyList<Button> Tabs => tabs;
 
         public event Action<WeaponType> WeaponChanged;
         public event Action<UpgradeStat, float> Purchased;

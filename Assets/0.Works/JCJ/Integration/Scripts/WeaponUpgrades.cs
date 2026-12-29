@@ -15,7 +15,7 @@ namespace JCJ.Integration
         private const float SpreadRatio = 0.125f;
 
         // 한 무기를 이만큼 강화할 때마다 그 무기의 궁극기가 한 단계 세진다.
-        private const int LevelsPerStage = 5;
+        internal const int LevelsPerStage = 5;
 
         // 상점 항목을 끝까지 강화하면 그 무기의 궁극기에 붙는 효과.
         private static readonly Dictionary<(WeaponType, UpgradeStat), UltimatePerk> MaxedPerks = new Dictionary<(WeaponType, UpgradeStat), UltimatePerk>
@@ -55,6 +55,10 @@ namespace JCJ.Integration
         [SerializeField] private WeaponController weapons;
 
         private ShotTraits[] traits;
+
+        /// <summary>그 항목을 끝까지 강화했을 때 궁극기에 붙는 효과.</summary>
+        internal static bool TryGetPerk(WeaponType weapon, UpgradeStat stat, out UltimatePerk perk) =>
+            MaxedPerks.TryGetValue((weapon, stat), out perk);
 
         internal ShotTraits TraitsOf(int weaponNumber) => traits[weaponNumber];
 

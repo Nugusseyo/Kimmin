@@ -9,6 +9,7 @@ using NUnit.Framework;
 using TMPro;
 using UnityEditor;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.Controls;
 using UnityEngine.InputSystem.LowLevel;
@@ -216,6 +217,57 @@ namespace JCJ.Integration.Tests
                 Assert.IsFalse(buy.interactable, $"{page}: 끝까지 올리면 골드가 남아도 눌리지 않는다");
             }
             yield return null;
+        }
+
+        [UnityTest]
+        public IEnumerator Shop_Tooltip_ExplainsWhatThePointerIsOn()
+        {
+            Object.FindAnyObjectByType<ShopLink>().Open();
+            var window = Shop.transform.Find("Shop");
+            var weaponTip = window.Find("Weapon Tooltip").gameObject;
+            var cardTip = window.Find("Card Tooltip").gameObject;
+            yield return null;
+            Assert.IsFalse(weaponTip.activeSelf || cardTip.activeSelf, "올리기 전에는 뜨지 않는다");
+
+            foreach (WeaponType weapon in System.Enum.GetValues(typeof(WeaponType)))
+            {
+                var tab = Shop.view.Tabs[(int)weapon].gameObject;
+                Point(tab, ExecuteEvents.pointerEnterHandler);
+                yield return null;
+                Assert.IsTrue(weaponTip.activeSelf);
+                AssertTextFits(weaponTip, weapon);
+                Point(tab, ExecuteEvents.pointerExitHandler);
+
+                Shop.view.Weapon = weapon;
+                foreach (var row in Shop.view.rows)
+                {
+                    Point(row.gameObject, ExecuteEvents.pointerEnterHandler);
+                    yield return null;
+                    Assert.IsTrue(cardTip.activeSelf, $"{weapon}: {row.title.text}");
+                    Assert.IsFalse(weaponTip.activeSelf);
+                    AssertTextFits(cardTip, weapon);
+                    Point(row.gameObject, ExecuteEvents.pointerExitHandler);
+                }
+            }
+
+            Point(Shop.view.rows[0].gameObject, ExecuteEvents.pointerEnterHandler);
+            Shop.view.Show(ShopPage.Stats);
+            yield return null;
+            Assert.IsFalse(cardTip.activeSelf, "기본 스탯에는 궁극기 효과가 없다");
+        }
+
+        private static void Point<T>(GameObject target, ExecuteEvents.EventFunction<T> handler) where T : IEventSystemHandler =>
+            ExecuteEvents.Execute(target, new PointerEventData(EventSystem.current), handler);
+
+        private static void AssertTextFits(GameObject tooltip, WeaponType weapon)
+        {
+            foreach (var text in tooltip.GetComponentsInChildren<TMP_Text>())
+            {
+                Assert.IsNotEmpty(text.text, $"{weapon}: {text.name}");
+                text.ForceMeshUpdate();
+                Assert.AreEqual(text.text.Split('\n').Length, text.textInfo.lineCount, $"{weapon}: 줄이 중간에서 끊긴다. {text.text}");
+                Assert.LessOrEqual(text.preferredHeight, text.rectTransform.rect.height + 1f, $"{weapon}: 칸을 넘친다. {text.text}");
+            }
         }
 
         [UnityTest]
