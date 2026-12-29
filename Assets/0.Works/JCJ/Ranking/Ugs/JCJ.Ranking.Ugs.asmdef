@@ -1,0 +1,11 @@
+{
+    "name": "JCJ.Ranking.Ugs",
+    "rootNamespace": "JCJ.Ranking",
+    "references": ["JCJ.Ranking", "UniTask", "Unity.Services.Core", "Unity.Services.Authentication", "Unity.Services.Leaderboards"],
+    "autoReferenced": false,
+    "defineConstraints": ["JCJ_UGS_LEADERBOARDS", "JCJ_UGS_AUTHENTICATION"],
+    "versionDefines": [
+        { "name": "com.unity.services.leaderboards", "expression": "2.0.0", "define": "JCJ_UGS_LEADERBOARDS" },
+        { "name": "com.unity.services.authentication", "expression": "3.0.0", "define": "JCJ_UGS_AUTHENTICATION" }
+    ]
+}

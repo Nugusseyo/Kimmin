@@ -14,7 +14,8 @@ namespace Kimmin.Tutorial
     public class TutorialView : MonoBehaviour, ICanvasRaycastFilter
     {
         private const float FadeIn = 0.2f, FadeOut = 0.18f, CloseTime = 0.4f;
-        private const float KeyPadding = 90f, KeyMin = 140f, KeyMax = 290f; // 키 이름 길이에 맞추는 판의 너비
+        private const float KeyPadding = 90f, KeyMin = 140f, KeyMax = 440f; // 키 이름 길이에 맞추는 판의 너비
+        private const float KeyUsual = 290f; // 이보다 넓은 판은 손을 가리지 않게 바깥으로 민다
         // 어둠 그림에서 완전히 밝은 부분의 반지름 비율. 가리키는 곳이 이 안에 들어간다
         private const float ClearRatio = 0.62f;
 
@@ -76,6 +77,7 @@ namespace Kimmin.Tutorial
             pointer.anchoredPosition = new Vector2(x, isHigh ? target.yMin - 10f : target.yMax + 10f);
             hand.localRotation = Quaternion.Euler(0f, 0f, isHigh ? 180f : 0f);
             Vector2 side = keyOffset;
+            side.x += Mathf.Max(0f, keyCap.sizeDelta.x - KeyUsual) * 0.5f;
             if (x > root.rect.width * 0.7f) side.x = -side.x;
             if (isHigh) side.y = -side.y;
             keyCap.anchoredPosition = side;
