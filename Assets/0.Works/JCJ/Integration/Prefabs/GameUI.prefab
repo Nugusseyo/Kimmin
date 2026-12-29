@@ -2373,12 +2373,12 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_FontData:
-    m_Font: {fileID: 12800000, guid: 84137389e1b155b44a06e0ac8307aecf, type: 3}
-    m_FontSize: 54
+    m_Font: {fileID: 12800000, guid: 137f87003d41cf642b2ca6f9ceb4b918, type: 3}
+    m_FontSize: 59
     m_FontStyle: 0
     m_BestFit: 0
     m_MinSize: 10
-    m_MaxSize: 54
+    m_MaxSize: 59
     m_Alignment: 4
     m_AlignByGeometry: 0
     m_RichText: 0
