@@ -15,6 +15,11 @@ namespace JCJ
         [Header("1080p 기준 픽셀")]
         [SerializeField, Min(1)] private float minRadius = 26f;
         [SerializeField, Min(1)] private float maxRadius = 110f;
+        [Header("과녁 십자선")]
+        [Tooltip("투사체 크기 1일 때 과녁의 반지름(m)")]
+        [SerializeField, Min(0.01f)] private float targetRadius = 0.28f;
+        [Tooltip("1초에 좁혔다 넓히는 횟수")]
+        [SerializeField, Min(0)] private float crossFrequency = 2f;
 
         private readonly List<EnemyProjectile> nearest = new List<EnemyProjectile>();
         private WeakPointHud hud;
@@ -39,8 +44,29 @@ namespace JCJ
             var view = hud.ViewCamera;
             if (!view || hud.IsBattleOver) return;
 
-            foreach (var projectile in hud.spawner.ActiveProjectiles) Consider(projectile);
+            foreach (var projectile in hud.spawner.ActiveProjectiles)
+            {
+                Consider(projectile);
+                AddCross(view, projectile);
+            }
             foreach (var projectile in nearest) AddRing(view, projectile);
+        }
+
+        // 과녁이 있는 투사체에는 날아오는 내내 십자선을 띄운다.
+        private void AddCross(Camera view, EnemyProjectile projectile)
+        {
+            if (!projectile.IsAlive || !projectile.hasTarget) return;
+            var center = projectile.transform.position;
+            var screen = view.WorldToScreenPoint(center);
+            if (screen.z <= view.nearClipPlane) return;
+
+            var size = targetRadius * projectile.transform.lossyScale.x;
+            var edge = view.WorldToScreenPoint(center + view.transform.right * size);
+            var radius = Vector2.Distance(screen, edge);
+            // 함께 날아오는 것들이 똑같이 움직이지 않게 출발 위치로 박자를 어긋낸다.
+            var phase = projectile.Phase;
+            var spread = 0.5f - 0.5f * Mathf.Cos((Time.time * crossFrequency + phase) * Mathf.PI * 2f);
+            rings.AddCross(new TargetCross(screen, radius, spread), HudScale.Follow(view));
         }
 
         private void Consider(EnemyProjectile projectile)
