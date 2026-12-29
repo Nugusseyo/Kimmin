@@ -702,19 +702,40 @@ namespace JCJ.Integration.Tests
         {
             var config = Object.Instantiate(AssetDatabase.LoadAssetAtPath<SurvivalConfig>(
                 "Assets/0.Works/JCJ/Data/SurvivalConfig.asset"));
-            Write(config, "<Duration>k__BackingField", 1f);
+            // 게임은 끝이 없는 판이므로, 마지막 보스를 잡으면 이기는 판으로 바꿔서 확인한다.
+            Write(config, "<Duration>k__BackingField", 300f);
+            Write(config, "<RestTime>k__BackingField", 0.4f);
+            var bosses = new SerializedObject(config).FindProperty("bosses");
+            bosses.arraySize = 1;
+            bosses.GetArrayElementAtIndex(0).FindPropertyRelative("time").floatValue = 0f;
+            bosses.GetArrayElementAtIndex(0).FindPropertyRelative("prefab").objectReferenceValue = LoadEnemy("Boss");
+            bosses.serializedObject.ApplyModifiedPropertiesWithoutUndo();
             Write(Director, "config", config);
             var cleared = 0;
             Director.Cleared += () => cleared++;
-            var enemy = SpawnStill("Shooter", new Vector3(0f, 0f, 9f));
             Director.enabled = true;
-            yield return Until(() => Time.timeScale == 0f, 8f);
+            Director.Begin();
+            yield return Until(() => System.Array.Exists(
+                System.Linq.Enumerable.ToArray(Spawner.ActiveEnemies),
+                enemy => enemy.Data.IsBoss && enemy.IsAlive && enemy.State != EnemyState.Spawning), 8f);
+            var boss = System.Array.Find(
+                System.Linq.Enumerable.ToArray(Spawner.ActiveEnemies),
+                enemy => enemy.Data.IsBoss && enemy.IsAlive);
+            Assert.IsNotNull(boss, "협회장이 나와야 한다");
+            var leftover = SpawnStill("Shooter", new Vector3(0f, 0f, 9f));
+            var gold = Shop.Shop.Balance;
+            boss.Health.TakeDamage(new DamageInfo(99999f));
+            yield return Until(() => Director.State == SurvivalState.Cleared, 4f);
+            yield return Until(() => Time.timeScale == 0f, 6f);
 
             Assert.AreEqual(1, cleared);
             Assert.AreEqual(SurvivalState.Cleared, Director.State);
-            Assert.IsFalse(enemy.IsAlive);
-            Assert.AreEqual(500, Shop.Shop.Balance);
+            Assert.IsFalse(leftover.IsAlive);
+            Assert.AreEqual(gold + boss.Data.Gold, Shop.Shop.Balance, "물러난 졸개는 골드를 주지 않는다");
             Assert.AreEqual(0f, Time.timeScale, "결과 창이 뜨면 시간이 멈춘다");
+            var result = Object.FindAnyObjectByType<GameOverScreen>();
+            Assert.IsTrue(result.IsOpen);
+            Assert.AreEqual("게임 클리어", result.transform.Find("Window/Title").GetComponent<TMP_Text>().text);
         }
     }
 }

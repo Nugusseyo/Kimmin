@@ -106,8 +106,12 @@ namespace JCJ
             public bool pausesShieldEnemy;
         }
 
-        [field: Tooltip("이 시간(초)을 버티면 이긴다. 0이면 끝이 없고, 쓰러질 때까지 이어진다")]
+        [field: Tooltip("0이면 끝이 없고, 쓰러질 때까지 이어진다. 0보다 크면 마지막 보스를 잡았을 때 이긴다")]
         [field: SerializeField, Min(0)] public float Duration { get; internal set; } = 300f;
+        [field: Tooltip("보스를 잡은 뒤 쉬는 시간(초)")]
+        [field: SerializeField, Min(0)] public float RestTime { get; internal set; } = 6f;
+        [field: Tooltip("웨이브의 적을 모두 쓰러뜨린 뒤 쉬는 시간(초)")]
+        [field: SerializeField, Min(0)] public float WaveRestTime { get; internal set; } = 5f;
         [SerializeField] internal BossSpawn[] bosses = Array.Empty<BossSpawn>();
         [Tooltip("보스가 살아 있는 동안 등장 간격에 곱하는 배율. 1보다 크면 졸개가 덜 나온다")]
         [SerializeField, Min(1)] internal float bossSpawnSlow = 1f;

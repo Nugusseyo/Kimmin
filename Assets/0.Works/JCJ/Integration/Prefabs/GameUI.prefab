@@ -1068,13 +1068,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::JCJ.Integration.ResultScreen
   director: {fileID: 0}
-  settings: {fileID: 0}
   gameOver: {fileID: 0}
-  window: {fileID: 2693289633073206311}
-  timeText: {fileID: 756325085511539021}
-  killText: {fileID: 888451051984239402}
-  goldText: {fileID: 2065252173965826961}
-  retry: {fileID: 359959544050097886}
   delay: 2
 --- !u!1 &2038873231407344410
 GameObject:

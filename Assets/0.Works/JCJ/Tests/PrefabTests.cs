@@ -37,7 +37,6 @@ namespace JCJ.Tests
                 .Select(guid => AssetDatabase.LoadAssetAtPath<EnemyData>(AssetDatabase.GUIDToAssetPath(guid)));
             CollectionAssert.AreEquivalent(made, used, "쓰이지 않거나 둘이 함께 쓰는 데이터가 있다");
             CollectionAssert.AllItemsAreUnique(used.Select(data => data.DisplayName), "소개에 같은 이름이 두 번 나온다");
-            CollectionAssert.AllItemsAreUnique(used.Select(data => data.Tip), "소개 문구를 그대로 복사한 적이 있다");
         }
 
         [Test]
@@ -134,7 +133,7 @@ namespace JCJ.Tests
             for (var i = 0; i < config.phases.Length; i++)
             {
                 var phase = config.phases[i];
-                if (!config.IsEndless) Assert.Less(phase.startTime, config.Duration, $"{i}번 구간은 게임이 끝날 때까지 오지 않는다");
+                Assert.GreaterOrEqual(phase.startTime, 0f);
                 Assert.Greater(phase.spawnInterval, 0f);
                 Assert.Greater(phase.healthMultiplier, 0f);
                 Assert.Greater(phase.damageMultiplier, 0f);
@@ -155,8 +154,11 @@ namespace JCJ.Tests
             {
                 Assert.IsTrue(boss.prefab, "보스 목록에 빈 프리팹이 있다");
                 Assert.IsTrue(boss.prefab.Data.IsBoss);
-                if (!config.IsEndless) Assert.Less(boss.time + 3f, config.Duration, "보스와 싸울 시간이 있어야 한다");
+                Assert.Greater(boss.time, 0f);
             }
+            Assert.AreEqual(6f, config.RestTime);
+            Assert.Greater(config.RestTime, 2.5f, "후퇴가 끝난 뒤에 다음이 시작된다");
+            Assert.AreEqual(5f, config.WaveRestTime);
             Assert.Greater(config.HealthScale, 0f);
             Assert.Greater(config.DamageScale, 0f);
         }

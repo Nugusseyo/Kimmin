@@ -7,8 +7,6 @@ namespace JCJ.Testing
     public sealed class EnemyTestHud : MonoBehaviour
     {
         private const float RefreshInterval = 0.2f;
-        // C 키를 누른 뒤 클리어까지 남기는 시간.
-        private const float ClearDelay = 3f;
 
         [SerializeField] internal SurvivalDirector director;
         [SerializeField] internal EnemySpawner spawner;
@@ -44,13 +42,14 @@ namespace JCJ.Testing
             refreshTimer -= Time.unscaledDeltaTime;
             if (refreshTimer > 0f) return;
             refreshTimer = RefreshInterval;
-            text = $"{director.State}  웨이브 {director.Wave}  {director.Elapsed:0.0}s " +
-                   $"({(director.config.IsEndless ? "다음 보스까지" : "남은 시간")} {director.Remaining:0})  x{Time.timeScale:0}\n" +
+            text = $"{director.State}  웨이브 {director.Wave}  {director.Elapsed:0.0}s" +
+                   $"{(director.IsResting ? "  휴식" : director.IsHoldingWave ? "  정리" : "")}" +
+                   $"{(director.config.IsEndless ? $"  (다음 보스까지 {director.Remaining:0})" : "")}  x{Time.timeScale:0}\n" +
                    $"HP {player.Health:0}{(player.Invincible ? " (무적)" : "")}   탄약 {gun.Ammo}   " +
                    $"골드 {Gold}   처치 {Kills}\n" +
                    $"적 {spawner.AliveCount}   투사체 {spawner.ProjectileCount}\n" +
                    $"좌클릭 발사 | 1~{spawnPrefabs.Length} 소환 | Shift+숫자 정예 소환 | K 모두 처치 | N 다음 웨이브 | B 보스 | " +
-                   "C 클리어 직전\n" +
+                   "C 마지막 보스\n" +
                    "T 배속 | G 무적 | F 자동 사격 | R 재시작";
         }
 
@@ -67,7 +66,7 @@ namespace JCJ.Testing
             if (keyboard.fKey.wasPressedThisFrame) gun.AutoFire = !gun.AutoFire;
             if (keyboard.bKey.wasPressedThisFrame) director.SkipTo(director.Elapsed + (director.config.IsEndless ? director.Remaining : director.config.BossTime - director.Elapsed));
             if (keyboard.nKey.wasPressedThisFrame) SkipToNextWave();
-            if (keyboard.cKey.wasPressedThisFrame && !director.config.IsEndless) director.SkipTo(director.config.Duration - ClearDelay);
+            if (keyboard.cKey.wasPressedThisFrame) SkipToLastBoss();
             if (keyboard.kKey.wasPressedThisFrame) KillAll();
 #if UNITY_EDITOR
             // 빌드 설정을 건드리지 않고 씬을 다시 불러온다.
@@ -80,6 +79,20 @@ namespace JCJ.Testing
         internal void Summon(int index, bool isElite) => spawner.SpawnAt(spawnPrefabs[index],
             spawner.spawnPoints[index % spawner.spawnPoints.Length].position,
             isElite ? spawner.Difficulty.AsElite(spawner.elite) : spawner.Difficulty);
+
+        /// <summary>마지막 보스가 나와 있으면 쓰러뜨리고, 아니면 그 등장 시각으로 건너뛴다.</summary>
+        internal void SkipToLastBoss()
+        {
+            var bosses = director.config.bosses;
+            if (bosses.Length == 0) return;
+            var current = director.CurrentBoss;
+            if (current && current.IsAlive)
+            {
+                current.Health.TakeDamage(new DamageInfo(current.Health.Current));
+                return;
+            }
+            director.SkipTo(bosses[bosses.Length - 1].time);
+        }
 
         /// <summary>끝이 있는 판의 마지막 웨이브면 그대로 둔다.</summary>
         internal void SkipToNextWave()

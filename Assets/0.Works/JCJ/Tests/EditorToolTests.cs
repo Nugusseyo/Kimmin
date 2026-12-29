@@ -121,7 +121,6 @@ namespace JCJ.Tests
 
             enemy.GetComponent<ProjectileAttack>().muzzle = null;
             enemy.data = Track(Object.Instantiate(enemy.Data));
-            enemy.data.Tip = "";
             enemy.data.Shouts = new[] { "야!", " " };
             enemy.GetComponentInChildren<BoxCollider>().isTrigger = true;
             var buried = WeakPointPlacer.Create(enemy, new Vector3(0f, 1f, -0.2f), enemy.transform, 0.1f);
@@ -130,10 +129,10 @@ namespace JCJ.Tests
 
             var problems = EnemyChecker.Check(enemy);
             foreach (var expected in new[]
-                         { "muzzle", "Tip", "Shouts", "Is Trigger", "몸통 판정에 먼저", "열리지 않는", "메시가 없다" })
+                         { "muzzle", "Shouts", "Is Trigger", "몸통 판정에 먼저", "열리지 않는", "메시가 없다" })
                 Assert.IsTrue(problems.Exists(item => item.Contains(expected)),
                     $"'{expected}'을 찾지 못했다\n{string.Join("\n", problems)}");
-            Assert.AreEqual(7, problems.Count, string.Join("\n", problems));
+            Assert.AreEqual(6, problems.Count, string.Join("\n", problems));
         }
 
         [Test]

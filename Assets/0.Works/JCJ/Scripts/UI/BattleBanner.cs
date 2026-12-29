@@ -31,6 +31,7 @@ namespace JCJ
         private float holdTime;
         private float time = float.MaxValue;
         private bool isBossFight;
+        private bool restQueued;
 
         internal bool IsShowing => time < openTime + holdTime + closeTime;
 
@@ -44,6 +45,8 @@ namespace JCJ
         private void OnEnable()
         {
             hud.director.WaveChanged += OnWaveChanged;
+            hud.director.RestStarted += OnRestStarted;
+            hud.director.WaveHoldStarted += OnWaveHoldStarted;
             EnemyEvents.BossMoment += OnBossMoment;
             EnemyEvents.Killed += OnKilled;
         }
@@ -51,9 +54,12 @@ namespace JCJ
         private void OnDisable()
         {
             hud.director.WaveChanged -= OnWaveChanged;
+            hud.director.RestStarted -= OnRestStarted;
+            hud.director.WaveHoldStarted -= OnWaveHoldStarted;
             EnemyEvents.BossMoment -= OnBossMoment;
             EnemyEvents.Killed -= OnKilled;
             time = float.MaxValue;
+            restQueued = false;
         }
 
         private void LateUpdate() => Tick(Time.deltaTime);
@@ -63,7 +69,13 @@ namespace JCJ
             if (hud.IsBattleOver)
             {
                 isBossFight = false;
+                restQueued = false;
                 time = float.MaxValue;
+            }
+            else if (restQueued && !IsShowing)
+            {
+                restQueued = false;
+                ShowRest();
             }
             group.alpha = IsShowing ? 1f - Mathf.Clamp01((time - openTime - holdTime) / closeTime) : 0f;
             var view = hud.ViewCamera;
@@ -105,6 +117,31 @@ namespace JCJ
             if (!info.Data.IsBoss) return;
             Show($"{info.Data.DisplayName} 격파!", $"골드 +{info.Gold}", 2.2f, victoryColor);
             time = -victoryDelay;
+        }
+
+        private void OnWaveHoldStarted()
+        {
+            if (!isBossFight)
+                Show("남은 적", "모두 쓰러뜨려라", 1.6f, waveColor);
+        }
+
+        private void OnRestStarted()
+        {
+            // 웨이브 Clear는 바로 띄운다. 보스 격파 띠가 남아 있으면 그게 끝난 뒤에 휴식을 알린다.
+            if (!hud.director.IsBossRest)
+            {
+                restQueued = false;
+                ShowRest();
+                return;
+            }
+            if (IsShowing) restQueued = true;
+            else ShowRest();
+        }
+
+        private void ShowRest()
+        {
+            if (hud.director.IsBossRest) Show("휴식", "적이 물러난다", 1.4f, waveColor);
+            else Show($"{hud.director.Wave}웨이브 Clear", "", 0.8f, victoryColor);
         }
 
         private void Show(string message, string detail, float hold, Color color)

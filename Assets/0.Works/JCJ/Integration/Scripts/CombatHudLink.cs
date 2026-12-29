@@ -36,6 +36,7 @@ namespace JCJ.Integration
         private void OnEnable()
         {
             director.WaveChanged += hud.SetWave;
+            director.RestStarted += OnRestStarted;
             player.Changed += ShowPlayer;
             barricade.Damaged += ShowBarricade;
             barricade.Repaired += ShowBarricade;
@@ -49,6 +50,7 @@ namespace JCJ.Integration
         private void OnDisable()
         {
             director.WaveChanged -= hud.SetWave;
+            director.RestStarted -= OnRestStarted;
             player.Changed -= ShowPlayer;
             barricade.Damaged -= ShowBarricade;
             barricade.Repaired -= ShowBarricade;
@@ -67,7 +69,7 @@ namespace JCJ.Integration
 
         private void LateUpdate()
         {
-            hud.SetTimeLeft(director.Remaining);
+            hud.SetElapsed(director.Elapsed);
             hud.SetBossProgress(director.BossProgress);
             hud.SetCover(cover.CanHide, cover.IsHiding);
             aimGroup.position = aim.ScreenPosition;
@@ -132,6 +134,12 @@ namespace JCJ.Integration
         private void OnBossMoment(BossMomentInfo info)
         {
             if (info.Moment == BossMoment.Incoming) hud.ShowBoss();
+        }
+
+        private void OnRestStarted()
+        {
+            if (!director.IsBossRest)
+                hud.ShowCallout($"{director.Wave}웨이브 Clear");
         }
 
         private void OnFired(Weapon weapon) => hud.PlayFire();

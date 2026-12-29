@@ -104,6 +104,8 @@ namespace Kimmin.UI
         private Vector2[] boxHomes;
         private bool baseAlive;
         private Sequence callout, burst;
+        private string bossLabel;
+        private Color bossColor;
 
         public int WeaponCount => weapons.Length;
 
@@ -114,6 +116,8 @@ namespace Kimmin.UI
             damageHome = damageTexts[0].rectTransform.anchoredPosition;
             boxHomes = Array.ConvertAll(boxes, box => box.rectTransform.anchoredPosition);
             foreach (TMP_Text text in damageTexts) text.gameObject.SetActive(false);
+            bossLabel = bossText.text;
+            bossColor = bossText.color;
             bossText.gameObject.SetActive(false);
         }
 
@@ -252,6 +256,8 @@ namespace Kimmin.UI
         public void ShowBoss()
         {
             ResetCallout();
+            bossText.SetText(bossLabel);
+            bossText.color = bossColor;
             bossText.gameObject.SetActive(true);
             bossText.alpha = 1f;
             callout = DOTween.Sequence().SetLink(gameObject);
@@ -259,6 +265,28 @@ namespace Kimmin.UI
             callout.Append(bossText.rectTransform.DOPunchScale(Vector3.one * 0.12f, 1.4f, 5, 0.8f));
             callout.Append(bossText.DOFade(0f, 0.25f));
             callout.OnComplete(() => bossText.gameObject.SetActive(false));
+        }
+
+        /// <summary>웨이브 클리어처럼 같은 자리에 짧게 띄운다.</summary>
+        public void ShowCallout(string message)
+        {
+            ResetCallout();
+            bossText.SetText(message);
+            bossText.color = Color.white;
+            bossText.gameObject.SetActive(true);
+            bossText.alpha = 1f;
+            callout = DOTween.Sequence().SetLink(gameObject);
+            callout.Append(bossText.rectTransform.DOScale(1f, 0.16f).From(1.5f).SetEase(Ease.OutBack));
+            callout.AppendInterval(0.4f);
+            callout.Append(bossText.DOFade(0f, 0.16f));
+            callout.OnComplete(RestoreBossText);
+        }
+
+        private void RestoreBossText()
+        {
+            bossText.gameObject.SetActive(false);
+            bossText.SetText(bossLabel);
+            bossText.color = bossColor;
         }
 
         // 도중에 끊겨도 바뀐 숫자가 제자리에 남게 끝까지 보낸다
@@ -289,6 +317,16 @@ namespace Kimmin.UI
             bool urgent = total <= urgentSeconds;
             timeText.color = urgent ? timeUrgent : timeNormal;
             if (urgent && total > 0) Punch(timeText.rectTransform, 0.18f);
+        }
+
+        /// <summary>버틴 시간을 보여준다. 카운트다운이 아니므로 임박 표시는 쓰지 않는다.</summary>
+        public void SetElapsed(float seconds)
+        {
+            int total = Mathf.FloorToInt(Mathf.Max(0f, seconds));
+            if (total == shownSeconds) return;
+            shownSeconds = total;
+            timeText.SetText("{0}:{1:00}", (float)(total / 60), (float)(total % 60));
+            timeText.color = timeNormal;
         }
 
         public void SetGold(int amount)
