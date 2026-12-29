@@ -272,6 +272,15 @@ MonoBehaviour:
   - clip: {fileID: 8300000, guid: 0b3dccfb521f423296b3d9b6fc664500, type: 3}
     loudness: -11.5
     lead: 0
+  - clip: {fileID: 8300000, guid: 62664022b1f5318419f592b23673ea6a, type: 3}
+    loudness: -23
+    lead: 0
+  - clip: {fileID: 8300000, guid: bdbfa2744864d7744bd7852b57853321, type: 3}
+    loudness: -10.6
+    lead: 0
+  - clip: {fileID: 8300000, guid: fd2194bcda02b8a4d8c08889aa0a76db, type: 3}
+    loudness: -21.7
+    lead: 0.025
   - clip: {fileID: 8300000, guid: 9f54cf4a87b4d9643912f91f649ce1e9, type: 3}
     loudness: -5.8
     lead: 0.028

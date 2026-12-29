@@ -7,6 +7,8 @@ Shader "JYG/CharacterToon"
         [MainColor] _BaseColor ("색", Color) = (1, 1, 1, 1)
         _ShadeColor ("그늘에 곱하는 색", Color) = (0.64, 0.54, 0.68, 1)
         _RimStrength ("가장자리 빛의 세기", Range(0, 1)) = 0.3
+        _GlossStrength ("반짝임의 세기 (쇠나 금. 0이면 없음)", Range(0, 1)) = 0
+        _GlossSize ("반짝임의 크기", Range(0.01, 0.5)) = 0.08
 
         [Header(Outline)]
         _OutlineColor ("외곽선 색", Color) = (0.08, 0.05, 0.07, 1)
@@ -29,6 +31,8 @@ Shader "JYG/CharacterToon"
             half4 _ShadeColor;
             half4 _OutlineColor;
             half _RimStrength;
+            half _GlossStrength;
+            half _GlossSize;
             float _OutlineWidth;
             float _OutlineMaxPixels;
             float _OutlineDepth;
@@ -94,6 +98,11 @@ Shader "JYG/CharacterToon"
 
                 half3 color = _BaseColor.rgb * ambient + sun * lerp(shade, _BaseColor.rgb, lit);
                 color += sun * rim * lerp(_BaseColor.rgb, 1, 0.35) * lerp(0.35, 1, lit);
+
+                // 번지지 않고 또렷하게 끊어지는 만화식 반짝임.
+                half gloss = dot(normal, normalize(light.direction + view));
+                gloss = smoothstep(1 - _GlossSize, 1 - _GlossSize * 0.8, gloss) * lit * _GlossStrength;
+                color = lerp(color, sun * lerp(_BaseColor.rgb, 1, 0.75), gloss);
                 return half4(MixFog(color, input.fogFactor), 1);
             }
             ENDHLSL
