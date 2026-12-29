@@ -22,11 +22,12 @@ namespace JCJ
         internal Dictionary<EnemyProjectile, ObjectPool<EnemyProjectile>>.KeyCollection Active => pool.Active;
 
         /// <param name="bend">날아가는 도중 바깥으로 벌어지는 정도. 0이면 직선</param>
+        /// <param name="attacker">쏜 적</param>
         public void Fire(EnemyProjectile prefab, Vector3 origin, Transform targetPoint, IDamageable target,
-            float speed, float damage, Vector3 bend = default)
+            float speed, float damage, Vector3 bend = default, Enemy attacker = null)
         {
             var projectile = pool.Get(prefab, origin, Quaternion.identity);
-            projectile.Launch(targetPoint, target, speed, damage, bend, release);
+            projectile.Launch(targetPoint, target, speed, damage, bend, release, attacker);
             EnemyEvents.RaiseProjectileFired(new ProjectileFiredInfo(projectile));
         }
 

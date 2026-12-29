@@ -5,6 +5,8 @@ namespace JCJ
 {
     public readonly struct AttackContext
     {
+        /// <summary>공격하는 적.</summary>
+        public readonly Enemy Attacker;
         public readonly EnemyData Data;
         public readonly float Damage;
         public readonly Transform TargetPoint;
@@ -15,16 +17,17 @@ namespace JCJ
         public readonly EnemyHealth Health;
         public readonly EnemyView View;
 
-        public AttackContext(EnemyData data, float damage, in EnemyContext context, EnemyHealth health, EnemyView view)
+        public AttackContext(Enemy attacker, float damage, in EnemyContext context, EnemyView view)
         {
-            Data = data;
+            Attacker = attacker;
+            Data = attacker.Data;
             Damage = damage;
             TargetPoint = context.TargetPoint;
             Target = context.Target;
             cover = context.Cover;
             Projectiles = context.Projectiles;
             Summon = context.Summon;
-            Health = health;
+            Health = attacker.Health;
             View = view;
         }
 

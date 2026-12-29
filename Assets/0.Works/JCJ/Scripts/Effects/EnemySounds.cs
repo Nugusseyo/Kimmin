@@ -141,12 +141,15 @@ namespace JCJ
             else if (info.Enemy.IsElite) Play(eliteSpawn, info.Position);
         }
 
-        private void OnGroundShaken(GroundShakeInfo info) => Play(info.Kind switch
+        private void OnGroundShaken(GroundShakeInfo info)
         {
-            GroundShakeKind.Step => footstep,
-            GroundShakeKind.Impact => land,
-            _ => chargeBlast,
-        }, info.Position);
+            switch (info.Kind)
+            {
+                case GroundShakeKind.Step: Play(footstep, info.Position); break;
+                case GroundShakeKind.Impact: Play(land, info.Position); break;
+                case GroundShakeKind.Blast: Play(chargeBlast, info.Position); break;
+            }
+        }
 
         private void OnBossMoment(BossMomentInfo info)
         {

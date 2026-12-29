@@ -507,7 +507,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 48c8af8c78165e64ea16fd0014e124eb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: JCJ.Enemy::JCJ.ProjectileRingGraphic
-  m_Material: {fileID: 0}
+  m_Material: {fileID: 2100000, guid: cff8a205e1ca470584664b010df1bbab, type: 2}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
@@ -515,14 +515,28 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  safeColor: {r: 1, g: 0.86, b: 0.25, a: 1}
-  dangerColor: {r: 1, g: 0.18, b: 0.12, a: 1}
-  outlineColor: {r: 0.05, g: 0.02, b: 0.04, a: 0.6}
+  safeColor: {r: 1, g: 0.8, b: 0.2, a: 1}
+  dangerColor: {r: 1, g: 0.1, b: 0.1, a: 1}
+  outlineColor: {r: 0.05, g: 0.02, b: 0.04, a: 0.8}
   healthColor: {r: 1, g: 1, b: 1, a: 1}
-  closingGap: 60
-  lineWidth: 4
-  outlineWidth: 1.5
+  closingGap: 46
+  lineWidth: 9
+  outlineWidth: 2
   healthGap: 9
+  crescentSweep: 62
+  closingTurn: 135
+  urgentFrom: 0.7
+  markColor: {r: 1, g: 0.93, b: 0.45, a: 1}
+  markNear: 0.7
+  markFar: 1.25
+  markLength: 0.85
+  markWidth: 0.62
+  markMinRadius: 13
+  lightColor: {r: 1, g: 0.16, b: 0.3, a: 1}
+  glowStrength: 0.5
+  glowSize: 0.8
+  rayLength: 3.2
+  rayPulse: 1.2
 --- !u!1 &2723735684711596276
 GameObject:
   m_ObjectHideFlags: 0
@@ -1017,7 +1031,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Text
   m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 0.9, b: 0.35, a: 1}
+  m_Color: {r: 0.62, g: 0.06, b: 0.11, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -1050,8 +1064,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
-  m_EffectColor: {r: 0.08, g: 0.05, b: 0.07, a: 1}
-  m_EffectDistance: {x: 3, y: -3}
+  m_EffectColor: {r: 0.97, g: 0.97, b: 0.96, a: 1}
+  m_EffectDistance: {x: 4, y: -4}
   m_UseGraphicAlpha: 1
 --- !u!1 &5250708813537576242
 GameObject:

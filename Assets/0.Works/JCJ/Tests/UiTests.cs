@@ -359,6 +359,25 @@ namespace JCJ.Tests
         }
 
         [Test]
+        public void ProjectileCross_FollowsTargetedShotsFromLaunch()
+        {
+            var warning = Hud<ProjectileWarningHud>();
+            var shot = Fire(1)[0];
+            warning.Tick();
+            Assert.AreEqual(1, warning.rings.Crosses.Count, "쏘자마자 과녁 위에 뜬다");
+            Assert.Greater(warning.rings.Crosses[0].Radius, 0f);
+
+            shot.hasTarget = false;
+            warning.Tick();
+            Assert.IsEmpty(warning.rings.Crosses, "과녁이 없는 투사체에는 띄우지 않는다");
+
+            shot.hasTarget = true;
+            shot.TakeDamage(new DamageInfo(10f));
+            warning.Tick();
+            Assert.IsEmpty(warning.rings.Crosses, "격추하면 사라진다");
+        }
+
+        [Test]
         public void ProjectileWarning_ShowsHealthOnlyWhenOneShotIsNotEnough()
         {
             var warning = Hud<ProjectileWarningHud>();
@@ -676,6 +695,17 @@ namespace JCJ.Tests
             for (var i = 0; i < 60; i++) hud.Tick(Frame);
             Assert.IsTrue(Marker().GetComponent<ReticleGraphic>().enabled, "어디에 있는지는 계속 알려준다");
             Assert.AreNotEqual(open, Marker().GetComponent<ReticleGraphic>().color, "쏴도 앞의 적에게 맞는다");
+        }
+
+        [TestCase(true)]
+        [TestCase(false)]
+        public void WeakPointMarker_IsEmphasizedOnlyOnBosses(bool isBoss)
+        {
+            var prefab = CreateEnemy(data => data.IsBoss = isBoss);
+            AddWeakPoint(prefab);
+            Spawn(prefab);
+            for (var i = 0; i < 10; i++) hud.Tick(Frame);
+            Assert.AreEqual(isBoss, Marker().GetComponentInChildren<WeakPointFlare>(true).enabled);
         }
 
         [Test]

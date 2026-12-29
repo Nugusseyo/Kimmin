@@ -96,6 +96,12 @@ add('set_plate', 1200, 770, `<path d="${shape([[30, 22], [1184, 16], [1162, 748]
 for (const c of ['pink', 'cyan', 'yellow']) add('slab_' + c, 860, 1130, `<linearGradient id="sl${c}" x1="0" y1="0" x2=".5" y2="1"><stop offset="0" stop-color="${GRAD[c][0]}"/><stop offset="1" stop-color="${GRAD[c][1]}"/></linearGradient><path d="M262 0H860V1130H16Z" fill="url(#sl${c})"/>`);
 add('set_row', 1280, 126, slabby(shape([[32, 9], [1272, 7], [1258, 104], [18, 107]]), WHITE, 7, -8, 11));
 for (const [n, c] of [['pink', 'pink'], ['cyan', 'cyan'], ['yellow', 'yellow'], ['off', '#4b4a55']]) add('tab_' + n, 200, 100, slabby(shape([[20, 8], [194, 7], [186, 80], [12, 82]]), c, 6, -5, 9, 'gt' + n));
+// 상점 구매 단추: 살 수 있으면 초록, 없으면 빨강. 그라데이션 대신 아래쪽에 단단한 그늘을 깐다
+const cel = (d, base, shade, cut, id) => `<path d="${d}" fill="${INK}" ${edge(6)} transform="translate(${-5 * OUTLINE} ${9 * OUTLINE})"/><clipPath id="${id}"><path d="${d}"/></clipPath><path d="${d}" fill="${base}"/><path clip-path="url(#${id})" d="${cut}" fill="${shade}"/><path d="${d}" fill="none" ${edge(6)}/>`;
+for (const [n, base, shade] of [['green', '#54d14b', '#36b244'], ['red', '#cc2a3a', '#a71c30']]) add('tab_' + n, 200, 100, cel(shape([[16, 8], [190, 8], [190, 81], [16, 81]], .9), base, shade, 'M0 65H200V100H0Z', 'gt' + n));
+// 상점에 살 수 있는 것이 있을 때 뜨는 느낌표. 빨간 몸통에 흰 테두리, 그 밖에 잉크 외곽선
+const bang = (c, w) => `<g fill="${c}" stroke="${c}" stroke-width="${w}" stroke-linejoin="round"><path d="M30 15Q39 11 48 16L43 57Q39 61 34 57Z"/><circle cx="38.5" cy="74" r="8.5"/></g>`;
+add('icon_alert', 84, 104, `<g transform="rotate(10 39 48)"><g transform="translate(-2 4)">${bang(INK, 19)}</g>${bang(INK, 19)}${bang(WHITE, 11)}${bang(RED, 0.01)}</g>`);
 add('set_list', 640, 860, `<path d="${shape([[28, 14], [630, 10], [612, 848], [10, 844]], 1.6)}" fill="${INK}"/>`);
 add('set_key', 100, 58, slabby(shape([[12, 6], [95, 6], [92, 45], [9, 45]]), WHITE, 5, -3, 6));
 for (const [n, a, b] of [['pink', '#f0148c', '#ff7a1e'], ['cyan', '#35dcf0', '#1a7fe0'], ['yellow', '#ffc928', '#ff8f12'], ['off', '#3a3942', '#3a3942']]) add('block_' + n, 40, 84, `<linearGradient id="b${n}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient><path d="${shape([[8, 3], [38, 3], [32, 81], [2, 81]], .3)}" fill="url(#b${n})"/>`);

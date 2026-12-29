@@ -32,9 +32,12 @@ MonoBehaviour:
     <Health>k__BackingField: 0
   <HealthLine>k__BackingField: 0.8
   <GaugeStep>k__BackingField: 0.5
+  <Duration>k__BackingField: 5
   <DamageBonus>k__BackingField: 0.5
-  <DamageRatio>k__BackingField: 0.5
+  <DamageRatio>k__BackingField: 0.2
   <FireInterval>k__BackingField: 0.25
+  <CounterRatio>k__BackingField: 0.5
+  <CounterInterval>k__BackingField: 0.5
   <SpikesPrefab>k__BackingField: {fileID: 1675796884933840919, guid: 7913bd4be41211043834c09d70fba1ed, type: 3}
   <Rows>k__BackingField: 5
   <FanAngle>k__BackingField: 60
@@ -43,6 +46,7 @@ MonoBehaviour:
   <MinReach>k__BackingField: 6
   <MaxReach>k__BackingField: 40
   <Speed>k__BackingField: 45
+  <TimePerStage>k__BackingField: 1
   <RowsPerStage>k__BackingField: 1
   <DamagePerRow>k__BackingField: 0.08
   <QuickInterval>k__BackingField: 0.12
@@ -50,3 +54,4 @@ MonoBehaviour:
   <SkyReach>k__BackingField: 18
   <LaneWidth>k__BackingField: 2
   <CenterScale>k__BackingField: 1.4
+  <Shake>k__BackingField: 0.65

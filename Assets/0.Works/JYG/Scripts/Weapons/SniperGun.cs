@@ -15,7 +15,7 @@ namespace JYG.Weapons
         private const float WallMargin = 0.1f;
 
         [SerializeField] private PoisonEffect poisonPrefab;
-        [Tooltip("모은 만큼 커지는 총구의 독 방울. 크기가 1일 때가 다 모은 크기다")]
+        [Tooltip("모은 만큼 커지는 총구의 독 방울. 크기가 1일 때가 100% 모은 크기다")]
         [SerializeField] private Transform chargeDrop;
         [Tooltip("모으기 시작할 때 한 번 나는 소리. 쏘거나 그만두면 서서히 끊긴다")]
         [SerializeField] private SoundCue chargeSound = new();
@@ -32,17 +32,17 @@ namespace JYG.Weapons
         public override ShieldRule ShieldRule => ShieldRule.Ignore;
         public bool IsCharging { get; private set; }
         public SoundCue ChargeSound => chargeSound;
-        /// <summary>모은 정도. 0이면 막 누른 상태, 1이면 다 모은 상태.</summary>
+        /// <summary>모은 정도. 0이면 막 누른 상태, 1이면 100%. 그 뒤로도 같은 빠르기로 MaxChargeRatio까지 모인다.</summary>
         public float ChargeRatio
         {
             get
             {
                 if (!IsCharging) return 0f;
-                return ChargeTime > 0f ? Mathf.Clamp01((Time.time - _chargeStartTime) / ChargeTime) : 1f;
+                return ChargeTime > 0f ? Mathf.Min(MaxChargeRatio, (Time.time - _chargeStartTime) / ChargeTime) : MaxChargeRatio;
             }
         }
-        /// <summary>지금 떼면 나갈 위력. 1이면 100%.</summary>
-        public float ChargePower => Mathf.Lerp(MinChargePower, MaxChargePower, ChargeRatio);
+        /// <summary>지금 떼면 나갈 위력. 1이면 무기의 피해 그대로다. 100%를 넘겨 모으면 넘긴 비율만큼 더 세진다.</summary>
+        public float ChargePower => Mathf.Lerp(MinChargePower, MaxChargePower, ChargeRatio) * Mathf.Max(1f, ChargeRatio);
 
         /// <summary>힘을 모으기 시작한다. 총알은 뗄 때 쓴다.</summary>
         public override void Execute()

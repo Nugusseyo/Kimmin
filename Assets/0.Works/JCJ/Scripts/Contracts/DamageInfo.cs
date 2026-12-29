@@ -34,14 +34,17 @@ namespace JCJ
         public readonly float GoldMultiplier;
         /// <summary>쉴드가 남은 적에게 피해가 들어가는 방식.</summary>
         public readonly ShieldRule Shield;
+        /// <summary>때린 적. 적이 플레이어나 바리케이드를 때렸을 때만 들어 있다. 이미 쓰러졌을 수 있다.</summary>
+        public readonly Enemy Attacker;
 
         /// <param name="point">맞은 위치. 모르면 비워둔다</param>
+        /// <param name="attacker">때린 적. 무기로 적을 때릴 때는 비워둔다</param>
         public DamageInfo(float amount, Vector3? point = null, Vector3 direction = default, float knockback = 0f,
-            float goldMultiplier = 1f, ShieldRule shield = ShieldRule.Absorb)
-            : this(amount, point, direction, knockback, goldMultiplier, shield, HitPart.Body) { }
+            float goldMultiplier = 1f, ShieldRule shield = ShieldRule.Absorb, Enemy attacker = null)
+            : this(amount, point, direction, knockback, goldMultiplier, shield, HitPart.Body, attacker) { }
 
         private DamageInfo(float amount, Vector3? point, Vector3 direction, float knockback, float goldMultiplier,
-            ShieldRule shield, HitPart part)
+            ShieldRule shield, HitPart part, Enemy attacker)
         {
             Amount = amount;
             this.point = point;
@@ -50,6 +53,7 @@ namespace JCJ
             GoldMultiplier = goldMultiplier;
             Shield = shield;
             Part = part;
+            Attacker = attacker;
         }
 
         /// <summary>맞은 위치. 무기가 넘기지 않았으면 대신 쓸 위치를 돌려준다.</summary>
@@ -57,9 +61,10 @@ namespace JCJ
 
         /// <summary>쉴드에 막혀 줄어든 것처럼, 피해의 양만 바꾼다.</summary>
         internal DamageInfo WithAmount(float amount) =>
-            new DamageInfo(amount, point, Direction, Knockback, GoldMultiplier, Shield, Part);
+            new DamageInfo(amount, point, Direction, Knockback, GoldMultiplier, Shield, Part, Attacker);
 
         internal DamageInfo Through(HitPart part, float multiplier) =>
-            new DamageInfo(Amount * multiplier, point, Direction, Knockback * Mathf.Min(1f, multiplier), GoldMultiplier, Shield, part);
+            new DamageInfo(Amount * multiplier, point, Direction, Knockback * Mathf.Min(1f, multiplier), GoldMultiplier, Shield, part,
+                Attacker);
     }
 }

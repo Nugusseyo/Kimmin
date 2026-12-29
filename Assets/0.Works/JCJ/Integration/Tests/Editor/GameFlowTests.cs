@@ -191,7 +191,7 @@ namespace JCJ.Integration.Tests
             Director.enabled = true;
             Director.Begin();
             yield return Until(() => Director.Wave == 1, 3f);
-            Write(Director, "<Elapsed>k__BackingField", 44.95f);
+            Director.SkipTo(44.95f);
             yield return Until(() =>
             {
                 if (Director.IsHoldingWave)
@@ -225,6 +225,33 @@ namespace JCJ.Integration.Tests
             Assert.AreEqual(Shop.Profile(Shop.view.Weapon).displayName,
                 Shop.transform.Find("Shop/Weapon Name").GetComponent<TMP_Text>().text);
             yield return null;
+        }
+
+        [UnityTest]
+        public IEnumerator ShopAlert_ShowsWhileSomethingIsAffordable()
+        {
+            var alert = GameObject.Find("GameUI").transform.Find("ShopHint/Alert").gameObject;
+            yield return null;
+            Assert.IsTrue(alert.activeSelf, "처음 가진 골드로 살 것이 있다");
+
+            // 살 수 있는 것을 모두 산다.
+            for (var i = 0; i < 4; i++)
+            {
+                while (Shop.Run.BuyStat(i)) { }
+                Shop.Run.BuyItem(i);
+            }
+            foreach (var profile in Shop.profiles)
+            {
+                Shop.view.Weapon = profile.weapon;
+                for (var i = 0; i < profile.rules.Length; i++)
+                    while (Shop.Shop.TryBuy(i)) { }
+            }
+            yield return null;
+            Assert.IsFalse(alert.activeSelf, $"{Shop.Shop.Balance}골드로는 살 것이 없다");
+
+            Shop.AddGold(1000);
+            yield return null;
+            Assert.IsTrue(alert.activeSelf, "골드가 모이면 다시 뜬다");
         }
 
         [UnityTest]
@@ -510,10 +537,10 @@ namespace JCJ.Integration.Tests
             Assert.IsFalse(scope.activeSelf);
 
             InputSystem.QueueStateEvent(mouse, press);
-            yield return Until(() => sniper.ChargeRatio >= 1f, 5f);
+            yield return Until(() => sniper.ChargeRatio >= 1.5f, 5f);
             InputSystem.QueueStateEvent(mouse, new MouseState());
             yield return Until(() => sniper.CurrentAmmo < ammo - 1, 1f);
-            Assert.AreEqual(sniper.Damage * 2f, sniper.HitDamage, 0.01f, "다 모으면 상점에 적힌 피해의 두 배가 나간다");
+            Assert.AreEqual(sniper.Damage * 3f, sniper.HitDamage, 0.01f, "150%까지 모으면 상점에 적힌 피해의 세 배가 나간다");
 
             // 모으는 중에 상점을 열면 버린다.
             InputSystem.QueueStateEvent(mouse, press);
@@ -555,13 +582,16 @@ namespace JCJ.Integration.Tests
                     Assert.IsTrue(((Flamethrower)Weapons.Weapons[i]).IsRampaging);
                     continue;
                 }
-                // 고슴도치의 가시는 쏘아야 솟고, 채운 탄창을 다 쏘면 다음 무기로 넘어간다.
+                // 고슴도치의 가시는 쏘아야 솟고, 시간이 다 되면 다음 무기로 넘어간다. 그동안 플레이어는 다치지 않는다.
                 if (i == (int)WeaponType.HedgehogShotgun)
                 {
                     InputSystem.QueueStateEvent(mouse, new MouseState { position = point }.WithButton(MouseButton.Left));
-                    yield return Until(() => Weapons.CurrentWeapon != Weapons.Weapons[i], 5f);
+                    var health = Weapons.GetComponent<PlayerHealth>();
+                    Assert.IsTrue(health.IsInvincible);
+                    yield return Until(() => Weapons.CurrentWeapon != Weapons.Weapons[i], 12f);
                     yield return MoveMouse(point);
-                    Assert.AreEqual(Weapons.Weapons[i].MagazineSize, fired, "채운 탄창만큼 쏘아야 한다");
+                    Assert.Greater(fired, Weapons.Weapons[i].MagazineSize, "시간이 남아 있으면 탄창보다 많이 쏜다");
+                    Assert.IsFalse(health.IsInvincible);
                 }
                 yield return Until(() => enemy.Health.Current < before || !enemy.IsAlive, 4f);
                 Assert.Less(enemy.Health.Current, before, $"{i}번 무기의 궁극기가 적을 맞히지 못했다");
@@ -620,9 +650,17 @@ namespace JCJ.Integration.Tests
             Assert.AreEqual(0.5f, seen.y, 0.01f);
             Assert.IsTrue(zoomed.enabled);
 
-            hud.SetCharge(1f);
+            hud.SetCharge(1f, 1.5f);
             yield return null;
             Assert.AreEqual("100%", percent.GetParsedText());
+            Assert.AreEqual(arrows[0].color, arrows[3].color);
+            hud.SetCharge(1.3f, 1.5f);
+            yield return null;
+            Assert.AreEqual("130%", percent.GetParsedText());
+            Assert.AreNotEqual(arrows[0].color, arrows[3].color, "100%를 넘긴 만큼 아래부터 색이 바뀐다");
+            hud.SetCharge(9f, 1.5f);
+            yield return null;
+            Assert.AreEqual("150%", percent.GetParsedText());
             Assert.AreEqual(arrows[0].color, arrows[3].color);
             hud.SetCharge(0f);
             Assert.IsFalse(scope.activeSelf, "쏘면 사라진다");

@@ -54,12 +54,14 @@ namespace JYG.Weapons
         [field: SerializeField, Min(0)] public int ChainCount { get; private set; }
 
         [field: Header("차징 (스나이퍼만 쓴다)")]
-        [field: Tooltip("최대로 모으는 데 걸리는 시간(초)")]
+        [field: Tooltip("100%까지 모으는 데 걸리는 시간(초)")]
         [field: SerializeField, Min(0f)] public float ChargeTime { get; private set; } = 1.5f;
         [field: Tooltip("누르자마자 뗐을 때의 위력. 0.5면 50%")]
         [field: SerializeField, Min(0f)] public float MinChargePower { get; private set; } = 0.5f;
-        [field: Tooltip("끝까지 모았을 때의 위력. 2면 200%")]
+        [field: Tooltip("100%까지 모았을 때의 위력. 2면 200%")]
         [field: SerializeField, Min(0f)] public float MaxChargePower { get; private set; } = 2f;
+        [field: Tooltip("100%를 넘겨서 모을 수 있는 한도. 1.5면 150%까지 모으며, 걸리는 시간과 위력도 100%일 때의 1.5배가 된다")]
+        [field: SerializeField, Min(1f)] public float MaxChargeRatio { get; private set; } = 1f;
 
         [field: Header("독 (스나이퍼와 화염방사기가 쓴다)")]
         [field: Tooltip("독 하나가 1초에 주는 피해. 스나이퍼는 맞힐 때마다 하나씩 쌓이고, 화염방사기는 하나만 걸려 시간이 되돌아간다")]
@@ -76,5 +78,7 @@ namespace JYG.Weapons
         [field: Header("연출")]
         [field: Tooltip("쏠 때 캐릭터가 받는 반동의 세기. 조준에는 영향이 없다")]
         [field: SerializeField, Min(0f)] public float Recoil { get; private set; } = 1f;
+        [field: Tooltip("명중할 때 화면이 흔들리는 세기. 0이면 흔들리지 않고, 1이면 보스가 착지할 때만큼 흔들린다")]
+        [field: SerializeField, Range(0f, 1f)] public float Shake { get; private set; }
     }
 }

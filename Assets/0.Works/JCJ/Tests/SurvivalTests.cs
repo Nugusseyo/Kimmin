@@ -473,6 +473,22 @@ namespace JCJ.Tests
         }
 
         [Test]
+        public void WaveEnd_PaysMoreGoldEachTime()
+        {
+            config.waveGold = 10;
+            config.waveGoldStep = 2.5f;
+            var rewards = new List<int>();
+            director.WaveRewarded += rewards.Add;
+            for (var i = 0; i < 2; i++)
+            {
+                Run(10.1f);
+                KillMinions();
+                Run(Frame);
+            }
+            CollectionAssert.AreEqual(new[] { 10, 12 }, rewards, "소수는 버린다");
+        }
+
+        [Test]
         public void BossKill_RetreatsMinionsWithoutGold()
         {
             config.RestTime = 6f;
@@ -491,9 +507,12 @@ namespace JCJ.Tests
             Run(3.2f);
             Assert.AreEqual(1, bosses.Count);
             var walker = spawner.SpawnAt(minion, Vector3.forward * 12f);
+            var rewarded = false;
+            director.WaveRewarded += _ => rewarded = true;
             bosses[0].Health.TakeDamage(new DamageInfo(99999f));
             Run(Frame);
             Assert.IsTrue(director.IsResting);
+            Assert.IsFalse(rewarded, "보스를 잡고 쉴 때는 웨이브가 끝난 것이 아니다");
             Assert.AreEqual(EnemyState.Retreating, walker.State);
             Assert.AreEqual(1, Events.Killed.Count, "보스만 골드를 준다");
             Assert.AreEqual(SurvivalState.Running, director.State);

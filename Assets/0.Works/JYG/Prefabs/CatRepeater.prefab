@@ -79,6 +79,17 @@ MonoBehaviour:
     maxVoices: 3
     focusTime: 0
     focusVolume: 0.5
+  loopFireSound: 0
+  reloadSound:
+    clips: []
+    weights: []
+    kind: 3
+    trim: 0
+    pitchVariation: 0.06
+    minInterval: 0.05
+    maxVoices: 3
+    focusTime: 0
+    focusVolume: 0.5
   firePoint: {fileID: 8485681705598831649}
   range: 60
   hitLayers:
@@ -292,16 +303,16 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -7987289678007510012, guid: df3826ab59ca82042a1f3c9bcc85afdc, type: 3}
       propertyPath: m_Materials.Array.size
-      value: 3
+      value: 2
       objectReference: {fileID: 0}
     - target: {fileID: -7987289678007510012, guid: df3826ab59ca82042a1f3c9bcc85afdc, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
-      objectReference: {fileID: 2100000, guid: 6d4c6a0c5c69730499cff0217ff10dd3, type: 2}
+      objectReference: {fileID: 2100000, guid: 1243fea205dcb3a49b90e0d1da8a43d7, type: 2}
     - target: {fileID: -7987289678007510012, guid: df3826ab59ca82042a1f3c9bcc85afdc, type: 3}
       propertyPath: 'm_Materials.Array.data[1]'
       value: 
-      objectReference: {fileID: 2100000, guid: 385d9393f1983ab48b62db866acb7262, type: 2}
+      objectReference: {fileID: 2100000, guid: f6281ef5a01eaaf49b855ab37bbb8311, type: 2}
     - target: {fileID: -7987289678007510012, guid: df3826ab59ca82042a1f3c9bcc85afdc, type: 3}
       propertyPath: 'm_Materials.Array.data[2]'
       value: 

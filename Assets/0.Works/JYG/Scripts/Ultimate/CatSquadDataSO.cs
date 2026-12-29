@@ -18,8 +18,8 @@ namespace JYG.Weapons
         [field: SerializeField, Min(0.1f)] public float FireInterval { get; private set; } = 1f;
 
         [field: Header("보스 약점과 투사체")]
-        [field: Tooltip("보스의 열린 약점을 맞혔을 때 피해에 곱하는 배율. 다섯 마리면 유저가 노리지 않아도 약점이 닫히기 전에 부순다")]
-        [field: SerializeField, Min(0f)] public float BossWeakPointRatio { get; private set; } = 3f;
+        [field: Tooltip("보스의 열린 약점을 맞혔을 때 피해에 곱하는 배율. 높을수록 유저가 노리지 않아도 약점을 빨리 부순다")]
+        [field: SerializeField, Min(0f)] public float BossWeakPointRatio { get; private set; } = 2f;
         [field: Tooltip("날아오는 투사체를 맞혔을 때 피해에 곱하는 배율. 거대한 투사체는 여러 번 맞아야 떨어진다")]
         [field: SerializeField, Min(0f)] public float ProjectileRatio { get; private set; } = 10f;
         [field: Tooltip("이 거리(m) 안으로 들어온 투사체를 쏘아 떨어뜨린다")]

@@ -668,6 +668,7 @@ GameObject:
   - component: {fileID: 596903029}
   - component: {fileID: 596903030}
   - component: {fileID: 596903031}
+  - component: {fileID: 596903032}
   m_Layer: 0
   m_Name: GameLinks
   m_TagString: Untagged
@@ -702,6 +703,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::JCJ.Integration.ShopLink
   shop: {fileID: 1944200912}
+  alert: {fileID: 1202468135}
   settings: {fileID: 1524605520}
   director: {fileID: 1583873835}
   weapons: {fileID: 861628907}
@@ -792,6 +794,21 @@ MonoBehaviour:
   icon: {fileID: 946414473}
   countTime: 0.35
   punch: 0.22
+--- !u!114 &596903032
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 596903024}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 50ea6bc95f9c438bb4e7e08eca4ffc7f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::JCJ.Integration.SkillShake
+  cameraShake: {fileID: 527279981}
+  weapons: {fileID: 861628907}
+  ultimate: {fileID: 1418994699}
 --- !u!1001 &685122198
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -935,6 +952,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: f2c7e51f6640e184eb54e918b612da05, type: 3}
       insertIndex: -1
       addedObject: {fileID: 685122225}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: f2c7e51f6640e184eb54e918b612da05, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 685122227}
   m_SourcePrefab: {fileID: 100100000, guid: f2c7e51f6640e184eb54e918b612da05, type: 3}
 --- !u!4 &685122199 stripped
 Transform:
@@ -1226,6 +1246,37 @@ Animation:
   m_AnimatePhysics: 0
   m_UpdateMode: 0
   m_CullingType: 0
+--- !u!114 &685122227
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 685122221}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 96da7a757721ca146b2e319cd1456559, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::JYG.Weapons.SpikeArmor
+  weaponController: {fileID: 861628907}
+  body: {fileID: 685122220}
+  clothIndex: 0
+  mesh: {fileID: 4300000, guid: 60abe62f143daab4b8d318d62b19fb6a, type: 2}
+  materials:
+  - {fileID: 2100000, guid: 7038aed9b93c96d4aa4ff6e5116a9230, type: 2}
+  - {fileID: 2100000, guid: f8314e8467c6aae45bda7524c0cbb1e5, type: 2}
+  count: 40
+  length: {x: 0.16, y: 0.26}
+  thickness: 1
+  lift: 0.35
+  growTime: 0.25
+  bristle: 0.5
+  bristleTime: 0.25
+  warnTime: 2
+  warnRate: 4
+  dartLength: 0.6
+  dartThickness: 0.45
+  dartTime: 0.12
 --- !u!114 &703227309
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2978,6 +3029,17 @@ MonoBehaviour:
   readyText: 100%
   blinkRate: 0
   dimAlpha: 0.5
+--- !u!114 &1202468135 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 8120467339051127416, guid: db54a5bb82819994c890e1049eea9b64, type: 3}
+  m_PrefabInstance: {fileID: 849943072}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 439fce3b18944d3894f470503db75d84, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::JCJ.Integration.ShopAlert
 --- !u!114 &1229602663
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -5100,7 +5162,7 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: 57, y: -115, z: 0}
 --- !u!114 &2011313756 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 7588335914854290225, guid: 94e3b6ae97a5e76459b2478e39ac3549, type: 3}

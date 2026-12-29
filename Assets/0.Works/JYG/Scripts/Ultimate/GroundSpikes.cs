@@ -21,9 +21,6 @@ namespace JYG.Weapons
             public float StartTime;
         }
 
-        // 한 번에 그릴 수 있는 수. 이보다 많으면 나머지는 그리지 않는다.
-        private const int MaxDrawn = 511;
-
         [Header("가시")]
         [Tooltip("바닥이 원점이고 위로 뻗은, 높이 1m의 가시")]
         [SerializeField] private Mesh mesh;
@@ -50,7 +47,7 @@ namespace JYG.Weapons
 
         private readonly List<Spike> _spikes = new();
         private readonly HashSet<Enemy> _struck = new();
-        private readonly Matrix4x4[] _matrices = new Matrix4x4[MaxDrawn];
+        private readonly Matrix4x4[] _matrices = new Matrix4x4[SpikeDrawer.MaxCount];
         private GroundSpikesDataSO _data;
         private UltimatePerks _perks;
         private int _rows;
@@ -203,9 +200,8 @@ namespace JYG.Weapons
         {
             _spikes.RemoveAll(spike => Time.time - spike.StartTime >= riseTime + stayTime + sinkTime);
 
-            int count = Mathf.Min(_spikes.Count, MaxDrawn);
-            if (count == 0) return;
-
+            // 한 번에 그릴 수 있는 수보다 많으면 나머지는 그리지 않는다.
+            int count = Mathf.Min(_spikes.Count, SpikeDrawer.MaxCount);
             for (int i = 0; i < count; i++)
             {
                 Spike spike = _spikes[i];
@@ -214,13 +210,7 @@ namespace JYG.Weapons
                 _matrices[i] = Matrix4x4.TRS(spike.Position + buried, spike.Rotation, new Vector3(spike.Width, spike.Size, spike.Width));
             }
 
-            for (int i = 0; i < materials.Length; i++)
-                Graphics.RenderMeshInstanced(new RenderParams(materials[i])
-                {
-                    layer = gameObject.layer,
-                    shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On,
-                    receiveShadows = true
-                }, mesh, i, _matrices, count);
+            SpikeDrawer.Draw(mesh, materials, _matrices, count, gameObject.layer);
         }
 
         /// <summary>땅 위로 나온 비율. 조금 넘치게 솟았다가 자리를 잡고, 들어갈 때는 점점 빨라진다.</summary>

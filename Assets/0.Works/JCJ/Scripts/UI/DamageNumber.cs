@@ -19,7 +19,7 @@ namespace JCJ
 
         // 글자를 두 배 크기로 만들어 줄여 그려야 4K에서도 흐려지지 않는다.
         private const float TextScale = 0.5f;
-        private static readonly string[] CachedNumbers = new string[1000];
+        private static readonly string[] CachedNumbers = new string[4000];
 
         [SerializeField] private Look blocked = new Look { color = new Color(0.7f, 0.76f, 0.85f), scale = 0.6f };
         [SerializeField] private Look body = new Look { color = Color.white, scale = 0.68f };

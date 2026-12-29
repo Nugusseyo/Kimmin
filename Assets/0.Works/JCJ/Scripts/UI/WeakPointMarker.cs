@@ -12,6 +12,8 @@ namespace JCJ
         // 연사 중에도 조준 색이 보이도록 절반만 덮는다.
         private const float HitTint = 0.5f;
 
+        [Tooltip("보스 약점에서 기본 마커 대신 나오는 빛과 과녁. 비우면 보스도 기본 마커를 쓴다")]
+        [SerializeField] private WeakPointFlare flare;
         [Header("색")]
         [SerializeField] private Color normalColor = new Color(1f, 0.36f, 0.26f);
         [SerializeField] private Color aimedColor = new Color(1f, 0.82f, 0.15f);
@@ -40,6 +42,7 @@ namespace JCJ
         private bool occluded;
         private bool blocked;
         private bool broken;
+        private bool emphasized;
 
         internal void Bind(EnemyWeakPoint target)
         {
@@ -52,6 +55,8 @@ namespace JCJ
             spin = 45f;
             occluded = blocked = broken = false;
             graphic.enabled = false;
+            emphasized = flare && target.IsOnBoss;
+            if (flare) flare.Begin();
         }
 
         /// <returns>연출까지 끝나 반납해도 되면 false</returns>
@@ -68,6 +73,7 @@ namespace JCJ
             if (screen.z <= view.nearClipPlane)
             {
                 graphic.enabled = false;
+                if (flare) flare.enabled = false;
                 return true;
             }
 
@@ -85,11 +91,11 @@ namespace JCJ
             hit = Mathf.MoveTowards(hit, 0f, deltaTime / HitDuration);
             spin = Mathf.Repeat(spin + Mathf.Lerp(spinSpeed, aimedSpinSpeed, aimed) * deltaTime, 360f);
 
-            Draw(screen, radius, resolution);
+            Draw(screen, radius, resolution, deltaTime);
             return true;
         }
 
-        private void Draw(Vector2 screen, float radius, float resolution)
+        private void Draw(Vector2 screen, float radius, float resolution, float deltaTime)
         {
             var eased = 1f - Mathf.Pow(1f - appear, 3f);
             var scale = Mathf.Lerp(appearScale, 1f, eased);
@@ -101,9 +107,24 @@ namespace JCJ
             var tint = broken ? aimedColor : Color.Lerp(Color.Lerp(normalColor, aimedColor, aimed), hitColor, hit * HitTint);
             tint.a *= eased * visibility * (1f - closing);
 
-            graphic.enabled = tint.a > 0.01f;
             transform.position = screen;
-            graphic.SetShape(radius * scale, spin, broken ? -1f : weakPoint.BreakRatio, resolution, tint);
+            graphic.enabled = !emphasized && tint.a > 0.01f;
+            if (!emphasized)
+            {
+                graphic.SetShape(radius * scale, spin, broken ? -1f : weakPoint.BreakRatio, resolution, tint);
+                return;
+            }
+            flare.Show(new FlareState
+            {
+                Radius = radius,
+                Scale = resolution,
+                Alpha = visibility * (broken ? 1f : 1f - closing),
+                Remaining = Mathf.Abs(weakPoint.BreakRatio),
+                Opening = 1f - eased,
+                Aimed = aimed,
+                Hit = hit,
+                Breaking = broken ? closing : 0f
+            }, deltaTime);
         }
 
         // 자기 몸에 가려질 때만 숨긴다. 앞의 다른 적에게 가려진 약점은 계속 알려주되, 쏴도 맞지 않으니 조준된 색은 켜지 않는다.

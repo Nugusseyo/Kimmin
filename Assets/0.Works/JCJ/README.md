@@ -20,6 +20,7 @@ void OnEnable()  => EnemyEvents.Killed += OnKilled;
 void OnDisable() => EnemyEvents.Killed -= OnKilled; // 반드시 해제
 void OnKilled(EnemyKilledInfo info) => gold += info.Gold;
 ```
+웨이브를 끝낼 때마다 `SurvivalDirector.WaveRewarded`가 줄 골드를 알린다. 첫 웨이브에 주는 양과 웨이브마다 늘어나는 양은 `SurvivalConfig`의 Wave Gold, Wave Gold Step에 있다.
 
 ## 무기
 맞은 **콜라이더**에서 찾아야 약점이 구분된다. Rigidbody나 루트에서 찾으면 몸통으로 처리된다.
@@ -40,6 +41,8 @@ target?.TakeDamage(new DamageInfo(damage, hit.point, direction, knockback));
 플레이어는 `IDamageable`을 구현하고, 가슴 높이에 `AimPoint`라는 자식을 둔다. 설치 메뉴가 이 이름을 찾아 연결한다.
 플레이어 `IsAlive`가 false가 되면 `SurvivalDirector.Failed`, 마지막 협회장을 잡고 휴식이 끝나면 `Cleared`가 발생한다(끝이 없는 판에서는 발생하지 않는다). 웨이브는 40초마다 바뀐다. 웨이브 시각이 지나도 남은 적은 물러나지 않고 계속 공격하며, 다 쓰러질 때까지 시간이 멈춘다. 다 쓰러뜨리면 `1웨이브 Clear`처럼 짧게 띄운 뒤 `WaveRestTime`(기본 5초) 동안 쉰 다음 웨이브가 시작된다. 보스를 잡으면 남은 적이 물러나고 `RestTime`(기본 6초) 동안 쉰다. 첫 웨이브 시작에는 쉬지 않는다. 보스가 살아 있는 동안과 휴식 중에도 시간이 멈춘다.
 
+맞을 때 받는 `DamageInfo`의 `Attacker`는 때린 적이다. 투사체는 쏜 적이 들어 있고, 날아오는 사이에 이미 쓰러졌을 수 있으니 `IsAlive`를 확인한다.
+
 바리케이드도 `IDamageable`을 구현해 `EnemySpawner`의 Cover에 넣는다. 부서질 때까지 근접 공격을 대신 맞고, 투사체와 보스의 큰 공격은 막지 못한다.
 
 ## 약점 붙이기
@@ -59,7 +62,8 @@ target?.TakeDamage(new DamageInfo(damage, hit.point, direction, knockback));
 이미 있는 약점을 **복제**하면 목록에도 함께 들어간다.
 
 ## 전투 표시 (`WeakPointHud`)
-- **약점 마커**: 노출된 약점에 저절로 뜬다. 조준하면 노란색으로 바뀌고, 파괴 가능한 약점은 바깥 고리로 남은 내구도를 보여준다. 모양은 `Prefabs/WeakPointMarker`.
+- **약점 마커**: 노출된 약점에 저절로 뜬다. 조준하면 노란색으로 바뀌고, 파괴 가능한 약점은 바깥 고리로 남은 내구도를 보여준다. 모양은 `Prefabs/WeakPointMarker`. 보스 약점에는 기본 마커 대신 테두리 없는 + 모양 붉은 빛과 모이는 과녁 원이 나온다. 바깥 고리가 남은 내구도이고, 줄수록 빨리 번쩍인다. 크기, 색, 박자는 프리팹의 `Flare`에서, 빛의 진하기는 `Shaders/WeakPointLight` 재질에서 고친다.
+- **날아오는 투사체**: 과녁에는 빛이 깔리고 화살촉 네 개가 물었다 놓는다. 가까워지면 초승달 고리가 돌면서 조여들고, 안쪽 원에 닿으면 맞는다. 크기, 색, 속도는 `WeakPointHud` 프리팹의 `ProjectileRingGraphic`과 `ProjectileWarningHud`에서, 빛의 진하기는 `Shaders/TargetLight` 재질에서 고친다.
 - **체력바**: 일반 적은 맞으면 머리 위에 잠깐 뜬다(`Prefabs/EnemyHealthBar`). 쉴드가 있으면 빨간 체력 위에 파란 쉴드 막대가 따로 뜬다. `EnemyData`의 Is Boss를 켜면 화면 위의 `BossHealthBar`를 쓴다.
 - **숫자와 히트 마커**: 몸통, 방패, 약점마다 색이 다르다(`Prefabs/DamageNumber`). 숫자만 끄려면 `HitFeedbackHud.ShowNumbers`를 false로 한다.
 - **조준점**: `Crosshair`가 커서 위치에 그려지고 기본 커서를 숨긴다. 상점처럼 커서가 필요한 화면이나 조준점을 따로 만들 때는 이 오브젝트를 끈다.
@@ -84,7 +88,7 @@ weakPointHud.AimScreenPoint = crosshairScreenPosition;
 | `EnemyEvents.BossMoment` | 보스 등장 경고, 분노, 큰 공격의 시작과 저지 |
 | `EnemyEvents.LastWordsSaid` | 쓰러진 적이 마지막 말을 할 때. 말풍선과 같은 순서의 음성을 낸다 |
 
-웨이브와 승패는 `SurvivalDirector`의 `WaveChanged`, `WaveHoldStarted`, `BossSpawned`, `RestStarted`, `Cleared`, `Failed`로 온다.
+웨이브와 승패는 `SurvivalDirector`의 `WaveChanged`, `WaveHoldStarted`, `BossSpawned`, `RestStarted`, `WaveRewarded`, `Cleared`, `Failed`로 온다.
 
 ## 외형 교체
 적은 퍼리를 싫어하는 사람들이므로 모델도 사람으로 쓴다.

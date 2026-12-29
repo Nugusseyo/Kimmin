@@ -258,6 +258,17 @@ MonoBehaviour:
     maxVoices: 3
     focusTime: 0
     focusVolume: 0.5
+  loopFireSound: 0
+  reloadSound:
+    clips: []
+    weights: []
+    kind: 3
+    trim: 0
+    pitchVariation: 0.06
+    minInterval: 0.05
+    maxVoices: 3
+    focusTime: 0
+    focusVolume: 0.5
   firePoint: {fileID: 2846160021965737061}
   launchDelay: 0.08
   chainRange: 8
@@ -420,12 +431,12 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -7511558181221131132, guid: e9f1de0a71571b249a0e5442a94a903f, type: 3}
       propertyPath: m_Materials.Array.size
-      value: 2
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: -7511558181221131132, guid: e9f1de0a71571b249a0e5442a94a903f, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
-      objectReference: {fileID: 2100000, guid: cb04620e6a8744e45a89a72e066dffbc, type: 2}
+      objectReference: {fileID: 2100000, guid: 7f4ccb4ad45210c439a8a73ef14bb3cb, type: 2}
     - target: {fileID: -7511558181221131132, guid: e9f1de0a71571b249a0e5442a94a903f, type: 3}
       propertyPath: 'm_Materials.Array.data[1]'
       value: 

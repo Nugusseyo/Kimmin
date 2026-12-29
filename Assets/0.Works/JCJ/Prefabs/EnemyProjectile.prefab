@@ -203,6 +203,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: JCJ.Enemy::JCJ.EnemyProjectile
   maxHealth: 1
+  hasTarget: 1
   minShotRadius: 0.6
   maxShotRadius: 0.95
   shotRadiusPerMeter: 0.05

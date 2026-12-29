@@ -16,6 +16,8 @@ namespace JCJ
 
         [Tooltip("이만큼 맞으면 격추된다. 1이면 어떤 무기든 한 발")]
         [SerializeField, Min(0.01f)] private float maxHealth = 1f;
+        [Tooltip("앞면에 과녁이 있어 그 위에 조준 표시 UI를 띄운다")]
+        [SerializeField] internal bool hasTarget = true;
         [Header("격추 판정: 멀리 있어 작게 보일수록 넓어진다")]
         [SerializeField, Min(0.05f)] private float minShotRadius = 0.6f;
         [SerializeField, Min(0.05f)] private float maxShotRadius = 0.95f;
@@ -27,6 +29,7 @@ namespace JCJ
         private Transform targetPoint;
         private IDamageable target;
         private Action<EnemyProjectile> finished;
+        private Enemy attacker;
         private Vector3 origin;
         private Vector3 bend;
         private float speed;
@@ -39,10 +42,12 @@ namespace JCJ
         public float HealthRatio => Mathf.Clamp01(health / maxHealth);
         /// <summary>발사된 곳에서 플레이어까지 온 정도(0~1). 1이면 맞는다.</summary>
         public float Progress => progress;
+        /// <summary>날아가는 투사체마다 다른 0~1 값. 표시의 박자를 어긋내는 데 쓴다.</summary>
+        internal float Phase => Mathf.Repeat(origin.x * 0.37f + origin.y * 0.61f + origin.z * 0.23f, 1f);
 
         /// <param name="curve">날아가는 도중 바깥으로 가장 멀리 벌어지는 정도</param>
         internal void Launch(Transform aimPoint, IDamageable damageTarget, float flySpeed, float amount, Vector3 curve,
-            Action<EnemyProjectile> onFinished)
+            Action<EnemyProjectile> onFinished, Enemy shooter = null)
         {
             targetPoint = aimPoint;
             target = damageTarget;
@@ -50,6 +55,7 @@ namespace JCJ
             damage = amount;
             bend = curve;
             finished = onFinished;
+            attacker = shooter;
             origin = transform.position;
             health = maxHealth;
             if (tint == null)
@@ -103,13 +109,14 @@ namespace JCJ
             UpdateShotRadius();
             if (progress < 1f) return;
 
-            if (target.IsAlive) target.TakeDamage(new DamageInfo(damage, to, (to - origin).normalized));
+            if (target.IsAlive) target.TakeDamage(new DamageInfo(damage, to, (to - origin).normalized, attacker: attacker));
             Finish();
         }
 
         private void OnDisable()
         {
             finished = null;
+            attacker = null;
             target = null;
             targetPoint = null;
         }

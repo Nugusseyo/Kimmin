@@ -14,7 +14,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1914815440688751406, guid: 8d0979bb7366cd24ea7991e6d56e1485, type: 3}
       propertyPath: maxHealth
-      value: 100
+      value: 300
       objectReference: {fileID: 0}
     - target: {fileID: 1914815440688751406, guid: 8d0979bb7366cd24ea7991e6d56e1485, type: 3}
       propertyPath: maxShotRadius

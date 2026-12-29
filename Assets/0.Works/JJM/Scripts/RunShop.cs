@@ -72,11 +72,30 @@ namespace JJM.Shop
         public bool Usable(RunEffect effect) =>
             (effect != RunEffect.Defense || totals[3] < 80) && (CanUse?.Invoke(effect) ?? true);
 
+        public bool CanBuyItem(int i) =>
+            (uint)i < Slots && offers[i] && !sold[i] && offers[i].price <= wallet.Balance && Usable(offers[i].effect);
+
+        public bool CanBuyStat(int i) =>
+            (uint)i < rules.Length && levels[i] < rules[i].maxLevel && rules[i].Price(levels[i]) <= wallet.Balance
+            && Usable((RunEffect)i);
+
+        public bool CanBuyAny
+        {
+            get
+            {
+                for (int i = 0; i < rules.Length; i++)
+                    if (CanBuyStat(i)) return true;
+                for (int i = 0; i < Slots; i++)
+                    if (CanBuyItem(i)) return true;
+                return false;
+            }
+        }
+
         public bool BuyItem(int i)
         {
-            if ((uint)i >= Slots) return false;
+            if (!CanBuyItem(i)) return false;
             var item = offers[i];
-            if (!item || sold[i] || !Usable(item.effect) || !wallet.TrySpend(item.price)) return false;
+            wallet.TrySpend(item.price);
             sold[i] = true;
             if (item.IsConsumable)
             {
@@ -86,10 +105,6 @@ namespace JJM.Shop
             else Apply(item.effect, item.amount);
             return true;
         }
-
-        public bool CanBuyStat(int i) =>
-            (uint)i < rules.Length && levels[i] < rules[i].maxLevel && Usable((RunEffect)i)
-            && wallet.Balance >= rules[i].Price(levels[i]);
 
         public bool BuyStat(int i)
         {

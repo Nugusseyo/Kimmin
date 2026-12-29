@@ -42,7 +42,7 @@ namespace JCJ
 
             var point = context.TargetPoint.position;
             context.Target.TakeDamage(
-                new DamageInfo(context.Damage * damageScale, point, (point - transform.position).normalized));
+                new DamageInfo(context.Damage * damageScale, point, (point - transform.position).normalized, attacker: context.Attacker));
             EnemyEvents.RaiseGroundShaken(new GroundShakeInfo(GroundShakeKind.Blast, point, 1f));
             return true;
         }

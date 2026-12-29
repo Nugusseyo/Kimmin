@@ -13,6 +13,10 @@ namespace JYG.Weapons
         public event Action Changed;
         public event Action Died;
         public event Action Damaged;
+        /// <summary>무적이라 다치지 않고 막아 낸 공격마다 발생한다.</summary>
+        public event Action<DamageInfo> Blocked;
+        /// <summary>켜져 있는 동안에는 어떤 공격에도 다치지 않는다.</summary>
+        public bool IsInvincible { get; set; }
         /// <summary>플레이어 대신 피해를 받는 것. 엄폐하는 동안의 바리케이드가 들어간다.</summary>
         public IDamageable Shelter { get; set; }
         public float DefensePercent { get; private set; }
@@ -45,6 +49,12 @@ namespace JYG.Weapons
         public void TakeDamage(in DamageInfo info)
         {
             if (!IsAlive || info.Amount <= 0f) return;
+
+            if (IsInvincible)
+            {
+                Blocked?.Invoke(info);
+                return;
+            }
 
             if (Shelter != null && Shelter.IsAlive)
             {

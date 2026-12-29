@@ -35,6 +35,8 @@ namespace JYG.Weapons
         [field: SerializeField] public Sprite Icon { get; private set; }
         [field: Tooltip("컷인과 게이지의 색")]
         [field: SerializeField] public Color Color { get; private set; } = Color.white;
+        [field: Tooltip("쓰는 순간 화면이 흔들리는 세기. 0이면 흔들리지 않고, 1이면 보스가 착지할 때만큼 흔들린다")]
+        [field: SerializeField, Range(0f, 1f)] public float Shake { get; private set; }
         [field: Tooltip("쓸 때 나는 소리. 소리마다 나는 시각을 따로 정한다. 비워 두면 나지 않는다")]
         [field: SerializeField] public UltimateSound[] Sounds { get; private set; } = Array.Empty<UltimateSound>();
 

@@ -268,16 +268,17 @@ namespace Kimmin.UI
         }
 
         /// <summary>웨이브 클리어처럼 같은 자리에 짧게 띄운다.</summary>
-        public void ShowCallout(string message)
+        /// <param name="detail">아래 줄에 작게 적는 글. 비워 두면 한 줄만 띄운다</param>
+        public void ShowCallout(string message, string detail = null)
         {
             ResetCallout();
-            bossText.SetText(message);
+            bossText.SetText(string.IsNullOrEmpty(detail) ? message : $"{message}\n<size=55%>{detail}");
             bossText.color = Color.white;
             bossText.gameObject.SetActive(true);
             bossText.alpha = 1f;
             callout = DOTween.Sequence().SetLink(gameObject);
             callout.Append(bossText.rectTransform.DOScale(1f, 0.16f).From(1.5f).SetEase(Ease.OutBack));
-            callout.AppendInterval(0.4f);
+            callout.AppendInterval(calloutHold);
             callout.Append(bossText.DOFade(0f, 0.16f));
             callout.OnComplete(RestoreBossText);
         }
@@ -350,11 +351,12 @@ namespace Kimmin.UI
             shownPips = -1;
         }
 
-        /// <summary>벌 스나이퍼를 모은 정도(0~1). 모으지 않을 때는 0을 넣는다. 매 프레임 불러도 된다.</summary>
-        public void SetCharge(float ratio)
+        /// <summary>벌 스나이퍼를 모은 정도. 1이면 100%이고, 모으지 않을 때는 0을 넣는다. 매 프레임 불러도 된다.</summary>
+        /// <param name="max">더 모을 수 없는 정도. 1.5면 150%까지 모인다</param>
+        public void SetCharge(float ratio, float max = 1f)
         {
             if (meters == null) return;
-            meters.SetCharge(ratio);
+            meters.SetCharge(ratio, max);
             if (scoped == ratio > 0f) return;
             scoped = !scoped;
             if (shownPips >= 0) LayoutPips(shownPips);

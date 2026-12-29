@@ -7,12 +7,13 @@ using UnityEngine.InputSystem;
 
 namespace JCJ.Integration
 {
-    /// <summary>처치 골드를 상점 지갑에 넣고, 설정의 상점 키로 상점을 여닫는다. Esc로도 닫는다.</summary>
+    /// <summary>처치하거나 웨이브를 끝내서 번 골드를 상점 지갑에 넣고, 설정의 상점 키로 상점을 여닫는다. Esc로도 닫는다.</summary>
     // 같은 Esc로 상점이 닫히고 설정이 열리지 않도록, 설정 화면이 Esc를 본 다음에 실행한다.
     [DefaultExecutionOrder(100)]
     public sealed class ShopLink : MonoBehaviour
     {
         [SerializeField] private ShopInstaller shop;
+        [SerializeField] private ShopAlert alert;
         [SerializeField] private SettingsScreen settings;
         [SerializeField] private SurvivalDirector director;
         [SerializeField] private WeaponController weapons;
@@ -24,12 +25,14 @@ namespace JCJ.Integration
         private void OnEnable()
         {
             EnemyEvents.Killed += OnKilled;
+            director.WaveRewarded += shop.AddGold;
             director.Failed += OnFailed;
         }
 
         private void OnDisable()
         {
             EnemyEvents.Killed -= OnKilled;
+            director.WaveRewarded -= shop.AddGold;
             director.Failed -= OnFailed;
         }
 
@@ -38,6 +41,8 @@ namespace JCJ.Integration
 
         private void Update()
         {
+            alert.Show(shop.HasAffordable, director.IsResting);
+
             // 상점의 닫기 단추는 팝업만 끄므로 여기서 뒤처리를 한다.
             if (isOpen && !shop.gameObject.activeSelf) Close();
 

@@ -34,6 +34,8 @@ namespace JCJ
         public event Action<Enemy> BossSpawned;
         /// <summary>보스를 잡아 남은 적이 물러날 때, 또는 웨이브를 비우고 쉴 때 발생.</summary>
         public event Action RestStarted;
+        /// <summary>웨이브를 끝내서 골드를 줄 때 발생. 보스를 잡고 쉴 때는 웨이브가 끝나지 않았으므로 발생하지 않는다.</summary>
+        public event Action<int> WaveRewarded;
         /// <summary>웨이브 시각이 지났는데 남은 적이 있어 정리를 시작할 때 발생.</summary>
         public event Action WaveHoldStarted;
         public event Action Cleared;
@@ -45,11 +47,22 @@ namespace JCJ
         public float Remaining => State == SurvivalState.Cleared ? 0f
             : Mathf.Max(0f, (config.IsEndless ? config.BossAt(nextBoss).time : config.Duration) - Elapsed);
         public int Wave { get; private set; }
+        /// <summary>지금 웨이브를 끝내면 주는 골드.</summary>
+        public int WaveGold => config.WaveGoldAt(Wave);
         public bool IsResting => restLeft > 0f;
         /// <summary>보스 처치 뒤의 휴식인지. 웨이브 정리 뒤 휴식과 띠 문구를 가른다.</summary>
         public bool IsBossRest => bossRest;
         /// <summary>웨이브 시각이 지났지만 남은 적을 아직 쓰러뜨리지 못한 동안.</summary>
         public bool IsHoldingWave => holdingWave;
+        public bool IsBossWavePending
+        {
+            get
+            {
+                if (pendingWave <= 0) return false;
+                var next = config.BossAt(nextBoss);
+                return next.prefab && config.WaveAt(next.time) == pendingWave;
+            }
+        }
         internal Enemy CurrentBoss => currentBoss;
         /// <summary>다음 보스 등장까지 얼마나 왔는지(0~1). 마지막이 나온 뒤에는 1.</summary>
         public float BossProgress
@@ -95,6 +108,8 @@ namespace JCJ
             holdingWave = false;
             bossRest = false;
             State = SurvivalState.Running;
+            // 튜토리얼처럼 시작만 하고 웨이브를 흘리지 않는 곳에서도 첫 웨이브의 난이도를 쓰게 한다.
+            if (config.PhaseAt(0f) is { } first) SetDifficulty(first);
         }
 
         /// <summary>테스트용으로 시간을 앞당긴다.</summary>
@@ -194,6 +209,7 @@ namespace JCJ
             bossRest = retreat;
             restLeft = Mathf.Max(0f, duration);
             if (retreat) spawner.RetreatAll();
+            else WaveRewarded?.Invoke(WaveGold);
             RestStarted?.Invoke();
             if (restLeft > 0f) return;
             FinishRest();
@@ -270,11 +286,14 @@ namespace JCJ
         private void EnterWave(int wave, SurvivalConfig.Phase phase)
         {
             Wave = wave;
-            spawner.SetDifficulty(new EnemyPower(phase.healthMultiplier * config.HealthScale,
-                phase.shieldMultiplier * config.HealthScale, phase.damageMultiplier * config.DamageScale,
-                phase.goldMultiplier), phase.eliteChance);
+            SetDifficulty(phase);
             for (var i = 0; i < phase.openingCount; i++) spawner.Spawn(phase.Pick(Random.value));
             WaveChanged?.Invoke(wave);
         }
+
+        private void SetDifficulty(SurvivalConfig.Phase phase) =>
+            spawner.SetDifficulty(new EnemyPower(phase.healthMultiplier * config.HealthScale,
+                phase.shieldMultiplier * config.HealthScale, phase.damageMultiplier * config.DamageScale,
+                phase.goldMultiplier), phase.eliteChance);
     }
 }

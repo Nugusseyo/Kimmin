@@ -40,6 +40,7 @@ namespace JCJ
         public float BreakRatio => breakable ? Mathf.Clamp01(remainingBreakHealth / maxBreakHealth) : -1f;
 
         public bool IsBroken { get; private set; }
+        internal bool IsOnBoss => owner && owner.Data.IsBoss;
         public bool IsAlive => exposed && !IsBroken && owner && owner.Health.IsAlive;
 
         /// <param name="healthScale">적의 체력 배율. 부수는 데 드는 피해도 함께 늘린다</param>
