@@ -56,11 +56,10 @@ namespace JCJ.Integration.Tests
             swatch.OnPointerDown(new PointerEventData(EventSystem.current) { button = PointerEventData.InputButton.Left });
             var chosen = Rankings.Load(RankingKind.Survival, 1).GetAwaiter().GetResult().Mine.Value.Player.Color;
             var mine = screen.GetComponentInChildren<RankingRow>().transform.Find("Body");
-            var nameColor = mine.Find("Name").GetComponent<TMPro.TMP_Text>().color;
             var pawColor = mine.Find("Paw").GetComponent<UnityEngine.UI.Image>().color;
             Rankings.ChangePlayer(saved.Name, saved.Color).Forget();
             Assert.AreEqual(2, chosen, "고른 색이 방금 끝난 판에 남는다");
-            Assert.AreEqual(pawColor, nameColor, "내 줄의 이름도 고른 색으로 나온다");
+            Assert.AreEqual(swatch.GetComponent<UnityEngine.UI.Image>().color, pawColor, "내 줄의 발바닥이 고른 색으로 나온다");
 
             screen.Close();
             yield return null;

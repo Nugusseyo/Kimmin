@@ -1,4 +1,5 @@
 using DG.Tweening;
+using JCJ.Integration;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
@@ -8,11 +9,12 @@ namespace Kimmin.UI
     /// <summary>타이틀 화면. 위아래 키나 마우스로 메뉴를 고른다.</summary>
     public class TitleScreen : MonoBehaviour
     {
-        private enum Command { Play, Tutorial, Settings, Quit }
+        private enum Command { Play, Tutorial, Ranking, Settings, Quit }
 
         [Header("메뉴")]
-        [SerializeField, Tooltip("위에서부터 게임 시작, 튜토리얼, 설정, 나가기")] private MenuButton[] items;
+        [SerializeField, Tooltip("위에서부터 게임 시작, 튜토리얼, 랭킹, 설정, 나가기")] private MenuButton[] items;
         [SerializeField] private SettingsScreen settings;
+        [SerializeField, Tooltip("랭킹을 처음 누를 때 만드는 화면")] private RankingScreen rankingPrefab;
         [SerializeField, Tooltip("게임 시작을 누르면 여는 씬. 빌드 설정에도 들어 있어야 한다")] private string gameScene = "NKT";
         [SerializeField, Tooltip("튜토리얼을 누르면 여는 씬. 빌드 설정에도 들어 있어야 한다")] private string tutorialScene = "Tutorial";
 
@@ -29,6 +31,7 @@ namespace Kimmin.UI
         private int selected;
         private int busyUntil; // 세팅을 닫은 입력이 메뉴에 또 먹지 않게 한다
         private bool leaving;
+        private RankingScreen ranking;
 
         private bool CanChoose => !leaving && !settings.IsOpen && Time.frameCount > busyUntil;
 
@@ -90,6 +93,10 @@ namespace Kimmin.UI
                     break;
                 case Command.Tutorial:
                     Leave(tutorialScene);
+                    break;
+                case Command.Ranking:
+                    if (!ranking) ranking = Instantiate(rankingPrefab);
+                    ranking.Open(this); // 닫힐 때까지 이 화면의 키 입력을 멈춘다
                     break;
                 case Command.Settings:
                     settings.Open();
