@@ -16,6 +16,7 @@ namespace JCJ.Integration
         [Tooltip("장전하는 동안 도는 가운데 조준점. 둘레의 탄약 조각은 돌지 않는다")]
         [SerializeField] private RectTransform crosshair;
         [SerializeField] private WeakPointHud enemyHud;
+        [SerializeField] private WaveClearNotice waveClear;
 
         [SerializeField] private SurvivalDirector director;
         [SerializeField] private PlayerHealth player;
@@ -139,7 +140,7 @@ namespace JCJ.Integration
         private void OnRestStarted()
         {
             if (!director.IsBossRest)
-                hud.ShowCallout($"{director.Wave}웨이브 Clear");
+                waveClear.Show(director.Wave);
         }
 
         private void OnFired(Weapon weapon) => hud.PlayFire();

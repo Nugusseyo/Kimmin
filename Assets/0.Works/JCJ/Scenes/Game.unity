@@ -667,6 +667,7 @@ GameObject:
   - component: {fileID: 596903025}
   - component: {fileID: 596903029}
   - component: {fileID: 596903030}
+  - component: {fileID: 596903031}
   m_Layer: 0
   m_Name: GameLinks
   m_TagString: Untagged
@@ -701,7 +702,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::JCJ.Integration.ShopLink
   shop: {fileID: 1944200912}
-  hud: {fileID: 946414470}
   settings: {fileID: 1524605520}
   director: {fileID: 1583873835}
   weapons: {fileID: 861628907}
@@ -722,6 +722,7 @@ MonoBehaviour:
   aimGroup: {fileID: 946414471}
   crosshair: {fileID: 1108616856}
   enemyHud: {fileID: 1583873833}
+  waveClear: {fileID: 849943073}
   director: {fileID: 1583873835}
   player: {fileID: 861628905}
   barricade: {fileID: 806594412}
@@ -773,6 +774,24 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::JCJ.Integration.RankingLink
   director: {fileID: 1583873835}
+--- !u!114 &596903031
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 596903024}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ee8cbc60d46fe524dae775590950814a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::JCJ.Integration.GoldCounter
+  shop: {fileID: 1944200912}
+  popups: {fileID: 1445555862}
+  amount: {fileID: 946414474}
+  icon: {fileID: 946414473}
+  countTime: 0.35
+  punch: 0.22
 --- !u!1001 &685122198
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -2226,6 +2245,17 @@ PrefabInstance:
       insertIndex: -1
       addedObject: {fileID: 1148280860}
   m_SourcePrefab: {fileID: 100100000, guid: db54a5bb82819994c890e1049eea9b64, type: 3}
+--- !u!114 &849943073 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 1692760136252988470, guid: db54a5bb82819994c890e1049eea9b64, type: 3}
+  m_PrefabInstance: {fileID: 849943072}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d40e4a4b762699c4b9fcff6a5f9248ba, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::JCJ.Integration.WaveClearNotice
 --- !u!1001 &861628903
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -2616,6 +2646,22 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 88bf9791536c14148a09c458ded616af, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Kimmin.UI.ScopeView
+--- !u!224 &946414473 stripped
+RectTransform:
+  m_CorrespondingSourceObject: {fileID: 7324704659867506606, guid: e943e0ab48fa7f0469c04e59c40da01d, type: 3}
+  m_PrefabInstance: {fileID: 946414469}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &946414474 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 3788810382354010263, guid: e943e0ab48fa7f0469c04e59c40da01d, type: 3}
+  m_PrefabInstance: {fileID: 946414469}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
 --- !u!1 &954586328
 GameObject:
   m_ObjectHideFlags: 0
@@ -3024,6 +3070,17 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4ffa41b4ecc4abe48b132829b7becd29, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::JYG.Weapons.UltimateSkill
+--- !u!114 &1445555862 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 5337990052268884034, guid: 11ef99b5187a81d42ac870c950bcfe74, type: 3}
+  m_PrefabInstance: {fileID: 1583873831}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2f8d095892b2cb14d863e9a78a961155, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: JCJ.Enemy::JCJ.GoldHud
 --- !u!224 &1483235159 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 4143240611968975460, guid: db54a5bb82819994c890e1049eea9b64, type: 3}
