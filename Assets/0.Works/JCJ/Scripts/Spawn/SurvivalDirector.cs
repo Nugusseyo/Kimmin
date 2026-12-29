@@ -18,21 +18,28 @@ namespace JCJ
 
         private float spawnTimer;
         private float bossArrival;
+        private float restLeft;
         private int nextBoss;
+        private int pendingWave;
         private Enemy currentBoss;
         private bool bossWarned;
+        private bool clearAfterRest;
 
         /// <summary>웨이브가 바뀔 때 발생. 1부터 시작한다.</summary>
         public event Action<int> WaveChanged;
         /// <summary>보스가 떨어지기 시작할 때 발생. 경고는 EnemyEvents.BossMoment로 먼저 온다.</summary>
         public event Action<Enemy> BossSpawned;
+        /// <summary>웨이브가 바뀌거나 보스를 잡아 남은 적이 물러날 때 발생.</summary>
+        public event Action RestStarted;
         public event Action Cleared;
         public event Action Failed;
 
         public SurvivalState State { get; private set; }
         public float Elapsed { get; private set; }
-        public float Remaining => Mathf.Max(0f, config.Duration - Elapsed);
+        public float Remaining => State == SurvivalState.Cleared ? 0f : Mathf.Max(0f, config.Duration - Elapsed);
         public int Wave { get; private set; }
+        public bool IsResting => restLeft > 0f;
+        internal Enemy CurrentBoss => currentBoss;
         /// <summary>다음 보스 등장까지 얼마나 왔는지(0~1). 마지막이 나온 뒤에는 1.</summary>
         public float BossProgress
         {
@@ -67,8 +74,11 @@ namespace JCJ
             Wave = 0;
             spawnTimer = 0f;
             nextBoss = 0;
+            pendingWave = 0;
             currentBoss = null;
             bossWarned = false;
+            restLeft = 0f;
+            clearAfterRest = false;
             State = SurvivalState.Running;
         }
 
@@ -88,17 +98,75 @@ namespace JCJ
                 return;
             }
 
-            Elapsed += deltaTime;
-            if (Elapsed >= config.Duration)
+            if (restLeft > 0f)
             {
-                State = SurvivalState.Cleared;
-                spawner.RetreatAll();
-                Cleared?.Invoke();
-                return;
+                restLeft -= deltaTime;
+                if (restLeft > 0f) return;
+                FinishRest();
+                if (State != SurvivalState.Running) return;
             }
 
+            var bossAlive = currentBoss && currentBoss.IsAlive;
+            if (currentBoss && !bossAlive)
+            {
+                var lastBoss = nextBoss >= config.bosses.Length;
+                currentBoss = null;
+                StartRest(lastBoss);
+                if (restLeft > 0f || State != SurvivalState.Running) return;
+            }
+
+            // 살아 있는 보스가 있으면 시계를 멈춘다. 경고 3초는 보스가 나오기 전에만 흐른다.
+            if (!(currentBoss && currentBoss.IsAlive))
+                Elapsed += deltaTime;
+
+            if (!(currentBoss && currentBoss.IsAlive) && !TryEnterDueWave()) return;
+
             TickBoss();
-            TickWave(deltaTime);
+            TickSpawns(deltaTime);
+        }
+
+        private bool TryEnterDueWave()
+        {
+            var phase = config.PhaseAt(Elapsed);
+            if (phase == null) return true;
+
+            var wave = config.WaveAt(Elapsed);
+            if (wave == Wave) return true;
+            if (Wave == 0)
+            {
+                EnterWave(wave, phase);
+                return true;
+            }
+
+            pendingWave = wave;
+            StartRest(false);
+            return restLeft <= 0f && State == SurvivalState.Running;
+        }
+
+        private void StartRest(bool clear)
+        {
+            clearAfterRest |= clear;
+            restLeft = Mathf.Max(0f, config.RestTime);
+            spawner.RetreatAll();
+            RestStarted?.Invoke();
+            if (restLeft > 0f) return;
+            FinishRest();
+        }
+
+        private void FinishRest()
+        {
+            restLeft = 0f;
+            if (pendingWave > 0)
+            {
+                var phase = config.PhaseAt(Elapsed);
+                if (phase != null) EnterWave(pendingWave, phase);
+                pendingWave = 0;
+            }
+            if (!clearAfterRest) return;
+            clearAfterRest = false;
+            State = SurvivalState.Cleared;
+            spawner.RetreatAll();
+            Cleared?.Invoke();
         }
 
         private void TickBoss()
@@ -128,13 +196,10 @@ namespace JCJ
             if (currentBoss) BossSpawned?.Invoke(currentBoss);
         }
 
-        private void TickWave(float deltaTime)
+        private void TickSpawns(float deltaTime)
         {
             var phase = config.PhaseAt(Elapsed);
             if (phase == null) return;
-
-            var wave = config.WaveAt(Elapsed);
-            if (wave != Wave) EnterWave(wave, phase);
 
             spawnTimer -= deltaTime;
             if (spawnTimer > 0f) return;

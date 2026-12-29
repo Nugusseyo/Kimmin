@@ -31,7 +31,7 @@ MonoBehaviour:
   <TelegraphTime>k__BackingField: 1
   <SpawnDuration>k__BackingField: 2
   <DeathDuration>k__BackingField: 3
-  <Tip>k__BackingField: "\uBC29\uD328 \uC704 \uACBD\uAD11\uB4F1\uC744 \uC3D8\uBA74 \uBC29\uD328\uC904\uC774 \uBA48\uCDA5\uB2C8\uB2E4!"
+  <Tip>k__BackingField:
   <Shouts>k__BackingField:
   - "\uC5C4\uD638\uD574!"
   - "\uC9C4\uACA9!"

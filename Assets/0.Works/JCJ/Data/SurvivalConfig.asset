@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: SurvivalConfig
   m_EditorClassIdentifier: JCJ.Enemy::JCJ.SurvivalConfig
   <Duration>k__BackingField: 300
+  <RestTime>k__BackingField: 6
   bosses:
   - time: 120
     prefab: {fileID: 7604553672625277621, guid: 9cacb255bf0a23042b881ed8b3af865e, type: 3}
