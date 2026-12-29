@@ -13,6 +13,7 @@
 | `ShopLink` | GameLinks | Tab으로 상점(Esc로도 닫힘), 처치 골드를 지갑에 |
 | `SettingsLink` | GameLinks | 화면 흔들림과 데미지 숫자 설정 |
 | `BarricadeHealth`, `BarricadeView` | Barricade | 근접 적이 때리는 엄폐물 |
+| `RankingLink` | GameLinks | 생존 시간, 번 골드, 준 피해, 처치 수를 모아 판이 끝나면 랭킹에 보냄 |
 | `HurtFlash`, `ResultScreen`, `SkillReadyCue` | GameUI | 피격 테두리, 결과 창, 스킬 준비 표시 |
 | `GameSounds` | GameSounds | 적을 뺀 모든 효과음 |
 
@@ -50,6 +51,28 @@ Player의 `WeaponController` 목록, 상점의 `WeaponType`과 `ShopView`의 단
 쓰러지면 NKT의 `GameOverScreen`이, 버텨 내면 `ResultScreen`이 뜬다. 지금은 끝나지 않는 아레나라 버텨 내는 끝이 없다. 처치 수와 골드는 `ResultScreen`이 세어 넘긴다.
 이긴 화면도 따로 생기면 `ResultScreen`과 GameUI의 `Result`를 통째로 지운다.
 게임 오버의 다시 하기와 타이틀의 게임 시작은 빌드 설정에 있는 씬만 열 수 있으므로 Game 씬을 목록에서 빼지 않는다.
+
+## 랭킹
+최장 생존 시간, 최다 골드, 최다 데미지, 최다 킬 네 가지. 게임 오버의 **랭킹** 버튼으로 연다. UGS를 연결하기 전에는 이 PC에 저장한 기록이 나온다.
+
+**UGS 연결하기**: 패키지(`com.unity.services.leaderboards`, `com.unity.services.authentication`)는 설치되어 있다.
+1. Project Settings > Services에서 팀의 프로젝트에 연결되어 있는지 본다.
+2. 메뉴의 Services > Deployment를 열고, 아래 네 개를 골라 **Deploy**를 누른다. 설정은 `Ranking/Ugs`의 `.lb` 파일에 있고 파일 이름이 ID다. 대시보드에서 직접 만들어도 된다(Descending, Keep Best).
+
+| ID | 값 |
+|---|---|
+| `survival_time` | 생존 시간(초) |
+| `gold_earned` | 한 판에 번 골드. 상점에서 써도 줄지 않는다 |
+| `damage_dealt` | 한 판에 실제로 깎은 적의 체력과 쉴드 |
+| `kill_count` | 한 판에 처치한 적. 물러난 적은 세지 않는다 |
+
+화면 아래 글자가 "온라인 순위"로 바뀌면 연결된 것이다. 연결이 끊기면 이 PC의 기록을 보여 주고, 못 보낸 기록은 게임을 끄기 전까지 다시 보낸다.
+
+- **다른 화면에 버튼 달기**: `Integration/Prefabs/RankingButton`을 캔버스 아래에 놓고 Host 칸에 그 화면(`TitleScreen`, `GameOverScreen`)을 넣는다. 랭킹이 열린 동안 뒤의 메뉴가 키에 반응하지 않는다. 랭킹 화면은 버튼이 만든다.
+- **생존 시간**은 HUD와 결과 화면에 나오는 시간이다. 보스가 살아 있는 동안에는 멈추므로 보스를 두고 버텨도 오르지 않는다.
+- **판이 끝나야** 보낸다. 도중에 타이틀로 나가면 남지 않는다.
+- **이름과 색**은 랭킹 화면 오른쪽에서 고른다. UGS에는 이름 뒤에 색 번호를 붙여(`냥이_3`) 플레이어 이름으로 보낸다. 색을 더하려면 `RankingScreen` 프리팹의 Player Colors 끝에 더하고 Swatches에 칸을 하나 늘린다. 앞의 순서를 바꾸면 이미 올린 사람들의 색이 달라진다.
+- **다른 서버를 쓰려면** `IRankingService`를 구현해 `Rankings.Use`에 넣는다.
 
 ## 연결이 끊겼는지 확인하기
 Test Runner(EditMode)에서 `SceneLinkTests`를 돌리면 비어 있는 칸을 "오브젝트의 컴포넌트: 칸" 형태로 알려준다. 1초면 끝난다.

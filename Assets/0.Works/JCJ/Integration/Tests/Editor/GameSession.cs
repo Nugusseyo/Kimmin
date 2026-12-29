@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using JJM.Shop;
+using JCJ.Ranking;
 using JYG.Weapons;
 using Kimmin.UI;
 using NUnit.Framework;
@@ -19,6 +20,8 @@ namespace JCJ.Integration.Tests
     {
         internal const string ScenePath = "Assets/0.Works/JCJ/Scenes/Game.unity";
 
+        private const string RankingKey = "ranking.test";
+
         private readonly List<string> problems = new List<string>();
         private Camera view;
 
@@ -34,6 +37,9 @@ namespace JCJ.Integration.Tests
         public IEnumerator EnterGame()
         {
             yield return new EnterPlayMode();
+            // 시험으로 끝낸 판이 실제 랭킹이나 서버에 남지 않게 한다.
+            PlayerPrefs.DeleteKey(RankingKey);
+            Rankings.Reset(new LocalRanking(RankingKey));
             problems.Clear();
             Application.logMessageReceived += OnLog;
             EditorSceneManager.LoadSceneInPlayMode(ScenePath, new LoadSceneParameters(LoadSceneMode.Single));
@@ -50,6 +56,8 @@ namespace JCJ.Integration.Tests
         {
             Application.logMessageReceived -= OnLog;
             yield return new ExitPlayMode();
+            Rankings.Reset(null);
+            PlayerPrefs.DeleteKey(RankingKey);
             Assert.IsEmpty(problems, "플레이 중에 경고나 오류가 나왔다");
         }
 
