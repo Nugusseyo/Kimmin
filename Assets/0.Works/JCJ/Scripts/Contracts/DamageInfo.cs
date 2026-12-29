@@ -15,17 +15,21 @@ namespace JCJ
         public readonly float Knockback;
         /// <summary>거쳐 온 부위. 무기가 정하지 않고 약점과 방패가 본체에 전달할 때 채운다.</summary>
         public readonly HitPart Part;
+        /// <summary>이 공격으로 쓰러진 적이 주는 골드의 배수.</summary>
+        public readonly float GoldMultiplier;
 
         /// <param name="point">맞은 위치. 모르면 비워둔다</param>
-        public DamageInfo(float amount, Vector3? point = null, Vector3 direction = default, float knockback = 0f)
-            : this(amount, point, direction, knockback, HitPart.Body) { }
+        public DamageInfo(float amount, Vector3? point = null, Vector3 direction = default, float knockback = 0f,
+            float goldMultiplier = 1f)
+            : this(amount, point, direction, knockback, goldMultiplier, HitPart.Body) { }
 
-        private DamageInfo(float amount, Vector3? point, Vector3 direction, float knockback, HitPart part)
+        private DamageInfo(float amount, Vector3? point, Vector3 direction, float knockback, float goldMultiplier, HitPart part)
         {
             Amount = amount;
             this.point = point;
             Direction = direction.normalized;
             Knockback = knockback;
+            GoldMultiplier = goldMultiplier;
             Part = part;
         }
 
@@ -33,6 +37,6 @@ namespace JCJ
         public Vector3 PointOr(Vector3 fallback) => point ?? fallback;
 
         internal DamageInfo Through(HitPart part, float multiplier) =>
-            new DamageInfo(Amount * multiplier, point, Direction, Knockback * Mathf.Min(1f, multiplier), part);
+            new DamageInfo(Amount * multiplier, point, Direction, Knockback * Mathf.Min(1f, multiplier), GoldMultiplier, part);
     }
 }

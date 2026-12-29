@@ -40,11 +40,13 @@ namespace JCJ
         private EnemyPower power = EnemyPower.Normal;
         private Vector3 hitPush;
         private int hitFrame;
+        private float hitGold = 1f;
         private float headHeight = 1.5f;
         private float bodyBottom;
         private float bodyWidth = 1f;
         private float lastDamageTime;
         private float timer;
+        private float rallyDamageScale = 1f;
         private bool cached;
 
         /// <summary>처치된 순간 발생. 풀에 반납되면 구독이 자동으로 비워진다.</summary>
@@ -73,6 +75,11 @@ namespace JCJ
         public Transform AttachPoint => attachPoint ? attachPoint : transform;
         public bool IsAlive => State is EnemyState.Spawning or EnemyState.Approaching
             or EnemyState.Attacking or EnemyState.Celebrating;
+        /// <summary>보스가 줄을 세우는 동안처럼, 살아 있어도 걷거나 치지 않는다.</summary>
+        public bool IsHeld { get; private set; }
+        /// <summary>보스 연설로 잠시 빨라지고 세진 상태.</summary>
+        public bool IsRallied => rallyDamageScale > 1f;
+        internal float RallyDamageScale => rallyDamageScale;
 
         public void Spawn(in EnemyContext enemyContext) => Spawn(enemyContext, EnemyPower.Normal);
 
@@ -86,6 +93,8 @@ namespace JCJ
             transform.localScale = Vector3.one * power.Scale;
             health.Died += OnHealthDied;
             health.Damaged += OnDamaged;
+            IsHeld = false;
+            ClearRally();
             health.ResetTo(data.MaxHealth * power.Health, data.MaxShield * power.Health);
             foreach (var weakPoint in weakPoints) weakPoint.ResetState(this, power.Health);
             // 보스가 떨어지는 동안 빈 땅이 맞지 않도록 등장이 끝나면 켠다.
@@ -97,6 +106,9 @@ namespace JCJ
             timer = data.SpawnDuration;
             State = EnemyState.Spawning;
         }
+
+        /// <summary>seconds초 동안 이동 속도를 ratio(0~1)만큼 늦춘다. 다시 부르면 시간이 처음부터 흐른다.</summary>
+        public void Slow(float ratio, float seconds) => mover.Slow(ratio, seconds);
 
         private void Start()
         {
@@ -118,11 +130,21 @@ namespace JCJ
                     break;
 
                 case EnemyState.Approaching:
+                    if (IsHeld)
+                    {
+                        if (view) view.SetMoving(false, 0f);
+                        break;
+                    }
                     if (!Move(deltaTime)) break;
                     if (mover.InAttackPosition) BeginAttack();
                     break;
 
                 case EnemyState.Attacking:
+                    if (IsHeld)
+                    {
+                        if (view) view.SetMoving(false, 0f);
+                        break;
+                    }
                     if (Move(deltaTime) && attack) attack.Tick(deltaTime);
                     break;
 
@@ -138,6 +160,31 @@ namespace JCJ
         }
 
         private void OnDisable() => Release();
+
+        /// <summary>보스 연설 동안 공격력과 이동 속도를 올린다. 다음 공격부터 피해가 커진다.</summary>
+        internal void Rally(float damageScale, float speedScale)
+        {
+            if (!IsAlive || data.IsBoss) return;
+            rallyDamageScale = Mathf.Max(1f, damageScale);
+            mover.SetRallyScale(Mathf.Max(1f, speedScale));
+            if (view) view.SetRallied(true);
+        }
+
+        /// <summary>연설이 끝나거나 끊기면 원래 힘으로 돌린다.</summary>
+        internal void ClearRally()
+        {
+            rallyDamageScale = 1f;
+            if (mover) mover.SetRallyScale(1f);
+            if (view) view.SetRallied(false);
+        }
+
+        /// <summary>살아 있는 동안 이동과 공격을 멈춘다. 보스가 방패줄을 세울 때 쓴다.</summary>
+        internal void Hold(bool value)
+        {
+            if (!IsAlive) return;
+            IsHeld = value;
+            if (value && view) view.SetMoving(false, 0f);
+        }
 
         /// <summary>골드 없이 물러나게 한다. 생존 시간이 끝났을 때 스포너가 부른다.</summary>
         internal void Retreat()
@@ -171,12 +218,13 @@ namespace JCJ
         private void BeginAttack()
         {
             State = EnemyState.Attacking;
-            if (attack) attack.Begin(new AttackContext(data, data.Damage * power.Damage, context, health, view));
+            if (attack) attack.Begin(new AttackContext(data, data.Damage * power.Damage * rallyDamageScale, context, health, view));
         }
 
         private void OnDamaged(DamageInfo info)
         {
             lastDamageTime = Time.time;
+            hitGold = info.GoldMultiplier;
             AddPush(info);
             // 등장 중에는 움직이지 않으므로 넉백이 쌓였다가 한꺼번에 튀지 않게 한다.
             if (State != EnemyState.Spawning) mover.AddKnockback(info.Direction, info.Knockback);
@@ -210,7 +258,7 @@ namespace JCJ
                 view.PlayDeath(data.DeathDuration, height + bodyBottom * power.Scale, transform.position.y - height, push);
             }
 
-            var info = new EnemyKilledInfo(Gold, transform.position, HeadPosition, data, IsElite);
+            var info = new EnemyKilledInfo(Mathf.RoundToInt(Gold * hitGold), transform.position, HeadPosition, data, IsElite);
             Died?.Invoke(this);
             EnemyEvents.RaiseKilled(info);
         }
@@ -233,6 +281,8 @@ namespace JCJ
             if (State == EnemyState.Inactive) return;
 
             State = EnemyState.Inactive;
+            IsHeld = false;
+            ClearRally();
             StopActing();
             health.Died -= OnHealthDied;
             health.Damaged -= OnDamaged;

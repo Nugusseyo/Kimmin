@@ -10,7 +10,16 @@ namespace JYG.Weapons
         SpreadAngle,
         ReloadCount,
         GaugePerHit,
-        FireRate
+        FireInterval,
+        PeckCount,
+        PeckRate,
+        ChargeTime,
+        MinChargePower,
+        MaxChargePower,
+        PoisonDamage,
+        PoisonDuration,
+        SprayRange,
+        ChainCount
     }
 
     /// <summary>최종 값 = (기본값 + 고정 증가량) * 배율</summary>

@@ -11,7 +11,7 @@ namespace JCJ
         public readonly IDamageable Target;
         private readonly IDamageable cover;
         public readonly ProjectileLauncher Projectiles;
-        public readonly Action<Enemy, Vector3> Summon;
+        public readonly Func<Enemy, Vector3, Enemy> Summon;
         public readonly EnemyHealth Health;
         public readonly EnemyView View;
 

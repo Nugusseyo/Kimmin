@@ -12,6 +12,9 @@
   <component name="ChangeListManager">
     <list default="true" id="1ff9fc23-9750-4dd7-b9cc-9a9deb3ce7a0" name="변경" comment="">
       <change beforePath="$PROJECT_DIR$/.idea/.idea.Kimmin/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/.idea.Kimmin/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/0.Works/MIN/M_OutLine.mat" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/0.Works/MIN/M_OutLine.mat" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/0.Works/MIN/SG_LitCustom.shadergraph" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/0.Works/MIN/SG_LitCustom.shadergraph" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/0.Works/MIN/SG_OutLine.shadergraph" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/0.Works/MIN/SG_OutLine.shadergraph" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -46,7 +49,7 @@
     &quot;cidr.known.project.marker&quot;: &quot;true&quot;,
     &quot;codeWithMe.voiceChat.enabledByDefault&quot;: &quot;false&quot;,
     &quot;com.intellij.ml.llm.matterhorn.ej.ui.settings.DefaultModelSelectionForGA.v1&quot;: &quot;true&quot;,
-    &quot;git-widget-placeholder&quot;: &quot;NKT&quot;,
+    &quot;git-widget-placeholder&quot;: &quot;JYG&quot;,
     &quot;junie.onboarding.icon.badge.shown&quot;: &quot;true&quot;,
     &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
     &quot;node.js.detected.package.tslint&quot;: &quot;true&quot;,

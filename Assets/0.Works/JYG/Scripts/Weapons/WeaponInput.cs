@@ -4,13 +4,13 @@ using UnityEngine.InputSystem;
 namespace JYG.Weapons
 {
     /// <summary>Controls의 Player 액션(Aim, Swap, Attack, Skill)을 무기에 전달한다.</summary>
-    [RequireComponent(typeof(WeaponController), typeof(WeaponAim), typeof(LaserSkill))]
+    [RequireComponent(typeof(WeaponController), typeof(WeaponAim), typeof(UltimateSkill))]
     public class WeaponInput : MonoBehaviour
     {
         private Controls _controls;
         private WeaponController _controller;
         private WeaponAim _aim;
-        private LaserSkill _laserSkill;
+        private UltimateSkill _ultimateSkill;
         private Vector2 _aimPosition;
 
         private void Awake()
@@ -18,7 +18,7 @@ namespace JYG.Weapons
             _controls = new Controls();
             _controller = GetComponent<WeaponController>();
             _aim = GetComponent<WeaponAim>();
-            _laserSkill = GetComponent<LaserSkill>();
+            _ultimateSkill = GetComponent<UltimateSkill>();
             _aimPosition = new Vector2(Screen.width, Screen.height) * 0.5f;
         }
 
@@ -32,6 +32,7 @@ namespace JYG.Weapons
         private void OnDisable()
         {
             _controls.Player.Disable();
+            _controller.CancelAttack();
             Cursor.lockState = CursorLockMode.None;
         }
 
@@ -44,20 +45,33 @@ namespace JYG.Weapons
         {
             // 발사 전에 조준을 먼저 갱신해야 현재 조준 방향으로 나간다.
             UpdateAim();
+            UpdateAttackButton();
 
             if (_controls.Player.Swap.WasPressedThisFrame()) _controller.SwapStored();
             if (IsAttacking()) _controller.Execute();
-            if (_controls.Player.Skill.WasPressedThisFrame()) _laserSkill.Execute();
+            if (_controls.Player.Attack.WasReleasedThisFrame()) _controller.Release();
+            if (_controls.Player.Skill.WasPressedThisFrame()) _ultimateSkill.Execute();
         }
 
-        // 연발 무기는 누르고 있는 동안, 나머지는 누른 순간에만 쏜다.
+        // 무기를 내려놓은 동안의 공격 버튼은 아이템을 던지는 데 쓴다.
+        // 다시 켠 버튼은 새로 눌러야 눌린 것으로 치므로, 던진 버튼을 아직 떼지 않았어도 무기가 나가지 않는다.
+        private void UpdateAttackButton()
+        {
+            InputAction attack = _controls.Player.Attack;
+            if (attack.enabled != _controller.IsHolstered) return;
+
+            if (_controller.IsHolstered) attack.Disable();
+            else attack.Enable();
+        }
+
+        // 연발 무기와 모아 쏘는 무기는 누르고 있는 동안, 나머지는 누른 순간에만 쏜다. 캣닢을 쓰면 모두 연발이 된다.
         private bool IsAttacking()
         {
             InputAction attack = _controls.Player.Attack;
             if (attack.WasPressedThisFrame()) return true;
 
             Weapon weapon = _controller.CurrentWeapon;
-            return weapon != null && weapon.Data.IsAutomatic && attack.IsPressed();
+            return weapon != null && (weapon.Data.IsAutomatic || weapon.IsBoosted) && attack.IsPressed();
         }
 
         /// <summary>이동량을 누적해 화면 안의 조준 좌표를 만든다.</summary>

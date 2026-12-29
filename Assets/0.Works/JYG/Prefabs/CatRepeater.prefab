@@ -64,6 +64,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::JYG.Weapons.RaycastGun
   rightGrip: {fileID: 1707477128782160378}
   leftGrip: {fileID: 8665366828863609403}
+  standOffset: {x: 0, y: -0.05}
   firePoint: {fileID: 8485681705598831649}
   range: 60
   hitLayers:
@@ -94,8 +95,8 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 5492767476500286096}
   serializedVersion: 2
-  m_LocalRotation: {x: -0.4999999, y: -0.50000024, z: -0.49999994, w: 0.5}
-  m_LocalPosition: {x: -0.0015350247, y: 0.0031537781, z: -0.00030000092}
+  m_LocalRotation: {x: 0.00017368793, y: 0.070186764, z: -0.7036147, w: 0.7071069}
+  m_LocalPosition: {x: -0.0026350236, y: 0.0009537769, z: -4.6566134e-10}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -125,8 +126,8 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 5745767684523355906}
   serializedVersion: 2
-  m_LocalRotation: {x: -0.4999999, y: -0.50000024, z: -0.49999994, w: 0.5}
-  m_LocalPosition: {x: -0.0016350229, y: -0.000546223, z: 0.0005000005}
+  m_LocalRotation: {x: -0.035507143, y: -0.13683546, z: -0.6937405, w: 0.70621485}
+  m_LocalPosition: {x: -0.002035022, y: -0.0030462241, z: -0.0007999989}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []

@@ -50,5 +50,15 @@ namespace JYG.Weapons
 
             if (!IsAlive) Died?.Invoke();
         }
+
+        /// <summary>최대 체력을 줄인다. 지금 체력이 그보다 많으면 함께 줄고, 이것으로 죽지는 않는다.</summary>
+        public void DecreaseMax(float amount)
+        {
+            if (!IsAlive || amount <= 0f) return;
+
+            maxHealth = Mathf.Max(1f, maxHealth - amount);
+            Current = Mathf.Min(Current, maxHealth);
+            Changed?.Invoke();
+        }
     }
 }

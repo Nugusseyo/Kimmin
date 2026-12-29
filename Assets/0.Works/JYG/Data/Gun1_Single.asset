@@ -23,4 +23,14 @@ MonoBehaviour:
   <ProjectileSpeed>k__BackingField: 20
   <SpreadAngle>k__BackingField: 1
   <GaugePerHit>k__BackingField: 5
+  <FireInterval>k__BackingField: 0.4
+  <IsAutomatic>k__BackingField: 0
+  <PeckCount>k__BackingField: 1
+  <PeckRate>k__BackingField: 8
+  <ChargeTime>k__BackingField: 1.5
+  <MinChargePower>k__BackingField: 0.5
+  <MaxChargePower>k__BackingField: 2
+  <PoisonDamage>k__BackingField: 0
+  <PoisonDuration>k__BackingField: 3
+  <SprayRange>k__BackingField: 7
   <Recoil>k__BackingField: 1

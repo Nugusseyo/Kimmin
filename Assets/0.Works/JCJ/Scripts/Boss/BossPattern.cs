@@ -16,7 +16,7 @@ namespace JCJ
         /// <summary>시간을 재는 큰 공격이 끝날 때까지 남은 비율(1에서 0으로). 그 밖에는 0.</summary>
         public float CastRatio { get; protected set; }
         /// <summary>예고하는 동안에만 채워지는 문구.</summary>
-        public string Warning { get; private set; } = "";
+        public string Warning { get; protected set; } = "";
 
         /// <returns>끝까지 실행하면 true, 플레이어가 저지하면 false(보스 기절)</returns>
         public abstract UniTask<bool> ExecuteAsync(AttackContext context, float speed, CancellationToken token);

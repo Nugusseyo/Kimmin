@@ -88,6 +88,10 @@ MonoBehaviour:
     volume: 0.56
     pitchVariation: 0.03
     minInterval: 0.05
+  - clips: []
+    volume: 0.4
+    pitchVariation: 0.05
+    minInterval: 0.25
   blast:
     clips:
     - {fileID: 8300000, guid: 57c8b661ff4648ac907a350082381df5, type: 3}

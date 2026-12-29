@@ -23,13 +23,19 @@ namespace JCJ
         [Tooltip("등장할 때 체력바가 0에서 차오르는 시간. 실제 체력과는 무관하다")]
         [SerializeField, Min(0.01f)] private float fillTime = 1.2f;
 
+        private static readonly string[] DazedLines = { "#$#@", "@#$%", "#@!$", "%$#@", "!#*$", "@!$#" };
         private HealthBarGraphic graphic;
         private CanvasGroup group;
         private Enemy boss;
         private BossController controller;
         private float ratio;
         private float fill;
+        private float dazedTime;
         private int shownPercent = -1;
+        private int dazedIndex;
+        private int baseFontSize;
+        private FontStyle baseFontStyle;
+        private Quaternion baseStatusRotation;
 
         internal bool HasBoss => boss;
 
@@ -87,10 +93,29 @@ namespace JCJ
             var cast = controller ? controller.CastRatio : 0f;
             castBar.enabled = cast > 0f;
             if (cast > 0f) castBar.Tick(cast, castSize, deltaTime);
-            if (cast > 0f) statusText.text = "약점을 모두 부숴라!";
-            else if (controller && controller.IsStunned) statusText.text = "저지 성공! 기절했다";
-            else if (controller && controller.Warning.Length > 0) statusText.text = controller.Warning;
-            else if (controller && controller.IsEnraged) statusText.text = "분노! 공격이 빨라졌다";
+
+            var loud = controller && controller.CurrentPattern is BarragePattern barrage && barrage.loud
+                       && controller.Warning.Length > 0;
+            statusText.fontStyle = loud ? FontStyle.Bold : baseFontStyle;
+            statusText.fontSize = loud ? baseFontSize + 28 : baseFontSize;
+
+            if (controller && controller.IsStunned)
+            {
+                dazedTime += deltaTime;
+                if (dazedTime >= 0.16f)
+                {
+                    dazedTime = 0f;
+                    dazedIndex = (dazedIndex + 1) % DazedLines.Length;
+                }
+                statusText.text = DazedLines[dazedIndex];
+                statusText.rectTransform.localRotation =
+                    Quaternion.Euler(0f, 0f, 10f * Mathf.Sin(Time.unscaledTime * 11f));
+                return;
+            }
+
+            dazedTime = 0f;
+            statusText.rectTransform.localRotation = baseStatusRotation;
+            if (controller && controller.Warning.Length > 0) statusText.text = controller.Warning;
             else statusText.text = "";
         }
 
@@ -99,6 +124,9 @@ namespace JCJ
             graphic = GetComponent<HealthBarGraphic>();
             group = GetComponent<CanvasGroup>();
             group.alpha = 0f;
+            baseFontSize = statusText.fontSize;
+            baseFontStyle = statusText.fontStyle;
+            baseStatusRotation = statusText.rectTransform.localRotation;
         }
     }
 }

@@ -28,6 +28,8 @@ namespace JYG.Weapons
         public IReadOnlyCollection<Weapon> WaitingWeapons => _waitingWeapons;
         public Weapon CurrentWeapon { get; private set; }
         public Weapon StoredWeapon { get; private set; }
+        /// <summary>무기를 내려놓은 상태. 그동안 무기는 보이지 않고 쏠 수도 없다.</summary>
+        public bool IsHolstered { get; private set; }
 
         private void Awake()
         {
@@ -46,6 +48,7 @@ namespace JYG.Weapons
                 weapon.Changed += () => Changed?.Invoke();
                 weapon.Hit += hitWeapon => WeaponHit?.Invoke(hitWeapon);
                 weapon.Fired += firedWeapon => WeaponFired?.Invoke(firedWeapon);
+                weapon.Depleted += Replace;
                 _weapons.Add(weapon);
             }
 
@@ -70,14 +73,41 @@ namespace JYG.Weapons
             StoredWeapon.Reload();
         }
 
+        /// <summary>들고 있는 무기를 내려놓거나 다시 든다. 아이템을 손에 들 때 쓴다.</summary>
+        public void SetHolstered(bool isHolstered)
+        {
+            if (IsHolstered == isHolstered) return;
+
+            IsHolstered = isHolstered;
+            if (CurrentWeapon != null) CurrentWeapon.gameObject.SetActive(!isHolstered);
+        }
+
+        /// <summary>duration초 동안 보유한 모든 무기의 발사 간격을 interval초로 줄인다.</summary>
+        public void BoostFireRate(float interval, float duration)
+        {
+            foreach (Weapon weapon in _weapons) weapon.BoostFireRate(interval, duration);
+        }
+
         public void Execute()
         {
-            if (CurrentWeapon == null) return;
+            if (CurrentWeapon == null || IsHolstered) return;
 
             CurrentWeapon.Execute();
+            if (CurrentWeapon.IsDepleted) ReplaceDepletedWeapon();
+        }
 
-            if (CurrentWeapon.IsDepleted)
-                ReplaceDepletedWeapon();
+        /// <summary>공격 버튼을 뗐을 때 부른다. 모아 쏘는 무기는 이때 나간다.</summary>
+        public void Release()
+        {
+            if (CurrentWeapon == null || IsHolstered) return;
+
+            CurrentWeapon.Release();
+            if (CurrentWeapon.IsDepleted) ReplaceDepletedWeapon();
+        }
+
+        public void CancelAttack()
+        {
+            if (CurrentWeapon != null) CurrentWeapon.CancelAttack();
         }
 
         public void Reload()
@@ -85,12 +115,19 @@ namespace JYG.Weapons
             if (CurrentWeapon != null) CurrentWeapon.Reload();
         }
 
-        // 다 쓴 무기는 가득 채워 대기열 맨 뒤로 보내고, 대기열의 다음 무기를 든다. 보관한 무기는 그대로 둔다.
-        private void ReplaceDepletedWeapon()
+        // JCJ의 테스트가 이 이름으로 불러 다음 무기로 넘긴다.
+        private void ReplaceDepletedWeapon() => Replace(CurrentWeapon);
+
+        // 다 쓴 무기는 가득 채워 대기열 맨 뒤로 보내고, 그 자리를 대기열의 다음 무기로 채운다.
+        private void Replace(Weapon depleted)
         {
-            Weapon depleted = CurrentWeapon;
             _waitingWeapons.Enqueue(depleted);
-            Equip(_waitingWeapons.Dequeue());
+            Weapon next = _waitingWeapons.Dequeue();
+
+            // 폭주하는 스컹크는 보관된 채로도 소모된다. 이때 들고 있는 무기는 그대로 둔다.
+            if (depleted == StoredWeapon) StoredWeapon = next;
+            else Equip(next);
+
             depleted.Refill();
         }
 
@@ -100,7 +137,7 @@ namespace JYG.Weapons
                 CurrentWeapon.gameObject.SetActive(false);
 
             CurrentWeapon = weapon;
-            CurrentWeapon.gameObject.SetActive(true);
+            CurrentWeapon.gameObject.SetActive(!IsHolstered);
             Changed?.Invoke();
         }
     }

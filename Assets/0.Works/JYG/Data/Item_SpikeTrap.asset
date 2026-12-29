@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6c4e9d19c4438594ebe1d7151f52fa1a, type: 3}
+  m_Name: Item_SpikeTrap
+  m_EditorClassIdentifier: Assembly-CSharp::JYG.Items.SpikeTrapDataSO
+  <DisplayName>k__BackingField: "\uCE68 \uD30C\uD3B8"
+  <Icon>k__BackingField: {fileID: 21300000, guid: 5e48d7673956655438643a937ae66182, type: 3}
+  <ModelPrefab>k__BackingField: {fileID: 3314005851960416627, guid: eb5d1ff587cc83544a90cdc0ec173e88, type: 3}
+  <Speed>k__BackingField: 16
+  trapPrefab: {fileID: 6824175376758408582, guid: fc36e4cd6bf02fb418c4daca23da001d, type: 3}
+  maxDistance: 25
+  <Damage>k__BackingField: 60
+  <Radius>k__BackingField: 3
+  <TriggerDistance>k__BackingField: 0.35
+  <Knockback>k__BackingField: 3

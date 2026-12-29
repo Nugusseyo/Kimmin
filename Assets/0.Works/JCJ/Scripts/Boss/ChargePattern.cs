@@ -55,6 +55,8 @@ namespace JCJ
             foreach (var weakPoint in weakPoints)
                 if (weakPoint) weakPoint.Open();
             context.View.BeginTelegraph(seconds, telegraphColor);
+            context.View.BeginCharge();
+            Warning = "";
             try
             {
                 for (var remaining = seconds; remaining > 0f; remaining -= Time.deltaTime)
@@ -70,6 +72,7 @@ namespace JCJ
             {
                 CastRatio = 0f;
                 HideWave();
+                context.View.EndCharge();
                 context.View.EndTelegraph();
                 foreach (var weakPoint in weakPoints)
                     if (weakPoint) weakPoint.SetExposed(false);

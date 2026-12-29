@@ -90,18 +90,55 @@ namespace JCJ.Integration.Tests
         [UnityTest]
         public IEnumerator Sniper_PiercesOnlyAfterUpgrade()
         {
+            Listen();
+            var sniper = Weapons.Weapons[(int)WeaponType.BeeSniper];
             var front = SpawnStill("Shooter", Front, 10f);
             var back = SpawnStill("Shooter", Front + Vector3.forward * 2f, 10f);
             yield return Ready(front, back);
             yield return Shoot((int)WeaponType.BeeSniper, front.AttachPoint.position);
-            Assert.AreEqual(420f, front.Health.Current);
+            Assert.AreEqual(sniper.HitDamage, FirstHitOn(front), 0.01f);
             Assert.AreEqual(500f, back.Health.Current);
 
             Shop.AddGold(5000);
             Buy(WeaponType.BeeSniper, UpgradeStat.PierceCount);
             yield return Shoot((int)WeaponType.BeeSniper, front.AttachPoint.position);
-            Assert.AreEqual(340f, front.Health.Current);
-            Assert.AreEqual(420f, back.Health.Current);
+            Assert.AreEqual(sniper.HitDamage, FirstHitOn(back), 0.01f);
+            var left = back.Health.Current;
+            yield return Until(() => back.Health.Current < left, 2f);
+            Assert.Less(back.Health.Current, left, "뚫고 지나간 적에게도 독이 쌓인다");
+        }
+
+        private float FirstHitOn(Enemy enemy) => bodyHits.Find(info => info.Enemy == enemy).Damage;
+
+        [UnityTest]
+        public IEnumerator Skunk_PoisonStaysAfterSpraying()
+        {
+            var enemy = SpawnStill("Shooter", new Vector3(0f, 0f, 5f), 10f);
+            yield return Ready(enemy);
+            yield return Shoot((int)WeaponType.SkunkSprayer, enemy.AttachPoint.position);
+            var sprayed = enemy.Health.Current;
+            Assert.Less(sprayed, 500f);
+            yield return Until(() => enemy.Health.Current < sprayed, 2f);
+            Assert.Less(enemy.Health.Current, sprayed, "분사를 멈춰도 독이 남아 있다");
+        }
+
+        [UnityTest]
+        public IEnumerator Woodpecker_ChainsOnlyAfterUpgrade()
+        {
+            // 씬이 켜질 때 나온 첫 웨이브의 적이 더 가까우면 새가 그쪽으로 간다.
+            Spawner.DespawnAll();
+            var hit = SpawnStill("Shooter", Front, 10f);
+            var near = SpawnStill("Shooter", Front + Vector3.right * 3f, 10f);
+            yield return Ready(hit, near);
+            yield return Shoot((int)WeaponType.Woodpecker, hit.AttachPoint.position);
+            Assert.Less(hit.Health.Current, 500f);
+            Assert.AreEqual(500f, near.Health.Current);
+
+            Shop.AddGold(5000);
+            Buy(WeaponType.Woodpecker, UpgradeStat.ChainTargets);
+            yield return Shoot((int)WeaponType.Woodpecker, hit.AttachPoint.position);
+            yield return Until(() => near.Health.Current < 500f, 3f);
+            Assert.Less(near.Health.Current, 500f, "강화하면 둘레의 적에게도 새가 날아간다");
         }
 
         [UnityTest]
@@ -109,16 +146,12 @@ namespace JCJ.Integration.Tests
         {
             var enemy = SpawnStill("Shooter", Front, 10f);
             yield return Ready(enemy);
-            yield return Shoot((int)WeaponType.Woodpecker, enemy.AttachPoint.position);
             var weapon = Weapons.Weapons[(int)WeaponType.Woodpecker];
-            yield return Until(() => false, 1.1f);
-            var pecked = 500f - enemy.Health.Current;
-            Assert.GreaterOrEqual(pecked, weapon.Damage * 4f);
-
-            yield return Until(() => false, 3f);
+            // Shoot는 새가 다 쪼고 떠날 때까지 기다린다.
+            yield return Shoot((int)WeaponType.Woodpecker, enemy.AttachPoint.position);
             var total = 500f - enemy.Health.Current;
+            Assert.GreaterOrEqual(total, weapon.Damage * weapon.PeckCount, "붙어 있는 동안 계속 쫀다");
             yield return Until(() => false, 1f);
-            Assert.Greater(total, pecked);
             Assert.AreEqual(total, 500f - enemy.Health.Current, "시간이 지나면 새가 떠난다");
         }
 

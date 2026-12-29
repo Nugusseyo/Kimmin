@@ -29,20 +29,48 @@ namespace JCJ.Integration
 
         private BarricadeHealth health;
 
+        /// <summary>찌그러지거나 부서진 상자가 있는지.</summary>
+        public bool IsDamaged => FullStacks < stacks.Length;
+        private float Amount => health.Current / health.Max * stacks.Length;
+        private int FullStacks => Mathf.FloorToInt(Amount + 0.0001f);
+
         private void Awake() => health = GetComponent<BarricadeHealth>();
-        private void OnEnable() => health.Damaged += OnDamaged;
-        private void OnDisable() => health.Damaged -= OnDamaged;
+
+        private void OnEnable()
+        {
+            health.Damaged += OnDamaged;
+            health.Repaired += OnRepaired;
+        }
+
+        private void OnDisable()
+        {
+            health.Damaged -= OnDamaged;
+            health.Repaired -= OnRepaired;
+        }
+
+        /// <summary>찌그러지거나 부서진 상자를 왼쪽부터 count묶음 다시 쌓는다.</summary>
+        public void Rebuild(int count)
+        {
+            var target = Mathf.Min(stacks.Length, FullStacks + count);
+            health.Repair((target - Amount) / stacks.Length * health.Max);
+        }
 
         private void OnDamaged()
         {
             Shake();
-            var amount = health.Current / health.Max * stacks.Length;
-            var full = Mathf.FloorToInt(amount + 0.0001f);
-            var partial = amount - full > 0.0001f;
+            UpdateStacks(Crush);
+        }
+
+        private void OnRepaired() => UpdateStacks(Restack);
+
+        private void UpdateStacks(Action<MeshFilter, Mesh> change)
+        {
+            var full = FullStacks;
+            var partial = Amount - full > 0.0001f;
             for (var i = 0; i < stacks.Length; i++)
             {
                 var next = i < full ? stacks[i].full : i == full && partial ? stacks[i].partial : stacks[i].broken;
-                if (stacks[i].filter.sharedMesh != next) Crush(stacks[i].filter, next);
+                if (stacks[i].filter.sharedMesh != next) change(stacks[i].filter, next);
             }
         }
 
@@ -60,6 +88,14 @@ namespace JCJ.Integration
             stack.transform.DOKill(true);
             stack.transform.DOPunchScale(new Vector3(0.14f, -0.32f, 0.14f), 0.4f, 7, 0.6f).SetLink(gameObject);
             Burst(scraps, stack.transform.position + Vector3.up * 0.55f, 16);
+            Burst(dust, stack.transform.position + Vector3.up * 0.3f, 7);
+        }
+
+        private void Restack(MeshFilter stack, Mesh next)
+        {
+            stack.sharedMesh = next;
+            stack.transform.DOKill(true);
+            stack.transform.DOScale(stack.transform.localScale, 0.4f).From(0f).SetEase(Ease.OutBack).SetLink(gameObject);
             Burst(dust, stack.transform.position + Vector3.up * 0.3f, 7);
         }
 

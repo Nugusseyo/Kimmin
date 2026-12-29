@@ -148,11 +148,11 @@ namespace JCJ.Tests
         public void Warning_ShowsOnlyWhileTelegraphing()
         {
             var boss = CreateBarrageBoss(out var barrage, waves: 1, shotsPerWave: 1);
-            barrage.warning = "고함 탄막!";
+            barrage.warning = "야!";
             boss.Data.TelegraphTime = Never;
             Assert.AreEqual("", Controller(boss).Warning);
             Fight(boss);
-            Assert.AreEqual("고함 탄막!", Controller(boss).Warning);
+            Assert.AreEqual("야!", Controller(boss).Warning);
 
             boss.Health.TakeDamage(new DamageInfo(99999f));
             Assert.AreEqual("", barrage.Warning, "풀에서 다시 나온 보스에 지난 문구가 남으면 안 된다");
@@ -176,7 +176,7 @@ namespace JCJ.Tests
         }
 
         [Test]
-        public void Enrage_AddsItsPatternsToTheCycle()
+        public void Enrage_ReplacesTheCycle()
         {
             var boss = CreateScriptedBoss(out var usual);
             var enraged = AddEnragedPattern(boss);
@@ -195,10 +195,7 @@ namespace JCJ.Tests
             Assert.AreSame(enraged, Controller(boss).CurrentPattern, "분노하면 바로 다음 차례에 나온다");
             enraged.Finish(true);
             AdvanceTasks();
-            Assert.AreSame(usual, Controller(boss).CurrentPattern);
-            usual.Finish(true);
-            AdvanceTasks();
-            Assert.AreSame(enraged, Controller(boss).CurrentPattern, "그 뒤로는 순서에 끼어 되풀이된다");
+            Assert.AreSame(enraged, Controller(boss).CurrentPattern, "2페이즈는 그 목록만 되풀이한다");
         }
 
         [Test]
@@ -325,6 +322,134 @@ namespace JCJ.Tests
         }
 
         [Test]
+        public void Incite_BrokenWeakPoint_StunsAndClearsShields()
+        {
+            var boss = CreateInciteBoss(Never);
+            var minion = CreateEnemy(data =>
+            {
+                data.MaxHealth = 40f;
+                data.MaxShield = 80f;
+            });
+            Spawn(minion, 8f);
+            Fight(boss);
+            Controller(boss).NoteSummon(minion);
+            AdvanceTasks();
+            Assert.AreEqual("진격!", Controller(boss).Warning);
+            Assert.Greater(Controller(boss).CastRatio, 0f);
+            Assert.IsTrue(minion.IsHeld, "명령하는 동안 방패줄은 멈춰 선다");
+
+            Break(boss.WeakPoints[0]);
+            AdvanceTasks();
+            Assert.IsTrue(Controller(boss).IsStunned);
+            Assert.IsFalse(minion.IsHeld, "명령이 끊기면 다시 움직인다");
+            Assert.AreEqual(0f, minion.Health.ShieldCurrent, "명령을 끊으면 방패줄의 쉴드가 깨진다");
+            Assert.AreEqual(40f, minion.Health.Current, "몸 체력은 그대로다");
+            Assert.IsEmpty(Player.Hits, "명령을 끊으면 방패줄이 밀지 않는다");
+        }
+
+        [Test]
+        public void Incite_Finished_LeavesShieldsAndSlams()
+        {
+            var boss = CreateInciteBoss(0f);
+            var minion = CreateEnemy(data =>
+            {
+                data.MaxShield = 80f;
+                data.Damage = 10f;
+            });
+            Spawn(minion, 8f);
+            Fight(boss);
+            Controller(boss).NoteSummon(minion);
+            AdvanceTasks(10);
+
+            Assert.IsFalse(Controller(boss).IsStunned);
+            Assert.AreEqual(80f, minion.Health.ShieldCurrent, "명령을 끝내면 쉴드가 남는다");
+            Assert.IsFalse(minion.IsHeld, "민 뒤에는 다시 움직인다");
+            Assert.AreEqual(1, Player.Hits.Count, "명령을 막지 못하면 방패줄이 민다");
+            Assert.AreEqual(6f, Player.Hits[0].Amount, 0.01f);
+        }
+
+        [Test]
+        public void Rally_BuffsNearbyEnemiesWhileSpeaking()
+        {
+            var boss = CreateRallyBoss(Never, Never);
+            var minion = CreateMelee(data => data.MoveSpeed = 4f);
+            Spawn(minion, 8f);
+            Fight(boss);
+            AdvanceTasks();
+
+            CollectionAssert.Contains(boss.GetComponent<RallyPattern>().lines, Controller(boss).Warning);
+            Assert.IsTrue(boss.WeakPoints[0].IsAlive, "연설하는 동안 확성기가 열린다");
+            Assert.IsTrue(minion.IsRallied, "연설을 들은 적은 강화된다");
+            Assert.AreEqual(1.5f, minion.RallyDamageScale, 0.01f);
+            Assert.AreEqual(4f * 1.3f, minion.GetComponent<EnemyMover>().MoveSpeed, 0.01f);
+            Assert.IsFalse(boss.IsRallied, "보스 자신은 강화되지 않는다");
+        }
+
+        [Test]
+        public void Rally_BrokenMegaphone_ClearsBuffAndStuns()
+        {
+            var boss = CreateRallyBoss(Never, Never);
+            var minion = CreateMelee();
+            Spawn(minion, 8f);
+            Fight(boss);
+            AdvanceTasks();
+            Assert.IsTrue(minion.IsRallied);
+
+            Break(boss.WeakPoints[0]);
+            AdvanceTasks();
+            Assert.IsTrue(Controller(boss).IsStunned);
+            Assert.IsFalse(minion.IsRallied, "확성기를 부수면 강화가 풀린다");
+            Assert.AreEqual(1f, minion.RallyDamageScale, 0.01f);
+        }
+
+        [Test]
+        public void Rally_Finished_KeepsBuffThenClears()
+        {
+            var boss = CreateRallyBoss(0f, Never);
+            var minion = CreateMelee();
+            Spawn(minion, 8f);
+            Fight(boss);
+            AdvanceTasks(10);
+
+            Assert.IsFalse(Controller(boss).IsStunned);
+            Assert.IsTrue(minion.IsRallied, "연설을 막지 못하면 강화가 잠시 남는다");
+
+            Set(boss.GetComponent<RallyPattern>(), "lingerTime", 0f);
+            var cleared = CreateRallyBoss(0f, 0f);
+            var other = CreateMelee();
+            Spawn(other, 8f);
+            Fight(cleared);
+            AdvanceTasks(10);
+            Assert.IsFalse(other.IsRallied, "남은 시간이 끝나면 강화가 풀린다");
+            Assert.IsFalse(Controller(cleared).IsStunned);
+        }
+
+        [Test]
+        public void Summon_NotesMinionsSoTheOrderCanReachThem()
+        {
+            var boss = CreateBoss();
+            var summon = boss.gameObject.AddComponent<SummonPattern>();
+            summon.minionPrefab = CreateEnemy(data => data.MaxShield = 30f);
+            Set(summon, "count", 1);
+            Controller(boss).patterns = new BossPattern[] { summon };
+            Set(Controller(boss), "restTime", Never);
+            Enemy noted = null;
+            EnableLifecycle(boss);
+            boss.Spawn(CreateContext(summon: (_, _) =>
+            {
+                noted = CreateEnemy(data => data.MaxShield = 30f);
+                Spawn(noted, 6f);
+                return noted;
+            }));
+            Fight(boss);
+            AdvanceTasks(10);
+
+            Assert.AreEqual(30f, noted.Health.ShieldCurrent);
+            Controller(boss).BreakSummonShields();
+            Assert.AreEqual(0f, noted.Health.ShieldCurrent);
+        }
+
+        [Test]
         public void Summon_CallsMinionsSideBySide()
         {
             var called = new List<Vector3>();
@@ -341,6 +466,7 @@ namespace JCJ.Tests
             {
                 Assert.AreSame(summon.minionPrefab, prefab);
                 called.Add(position);
+                return null;
             }));
             Fight(boss);
             AdvanceTasks(10);
@@ -348,6 +474,34 @@ namespace JCJ.Tests
             Assert.AreEqual(3, called.Count, "한 번 외칠 때 정한 수만큼 나온다");
             Assert.AreEqual(2.5f, Vector3.Distance(called[0], called[1]), 0.01f);
             Assert.AreEqual(2.5f, Vector3.Distance(called[1], called[2]), 0.01f);
+        }
+
+        [Test]
+        public void Summon_LeavesTheMiddleOpenWhenAsked()
+        {
+            var called = new List<Vector3>();
+            var boss = CreateBoss();
+            var summon = boss.gameObject.AddComponent<SummonPattern>();
+            summon.minionPrefab = CreateMelee();
+            Set(summon, "count", 3);
+            Set(summon, "spacing", 2.4f);
+            Set(summon, "centerGap", 3.6f);
+            Set(summon, "forward", 2f);
+            Controller(boss).patterns = new BossPattern[] { summon };
+            Set(Controller(boss), "restTime", Never);
+            boss.transform.SetPositionAndRotation(Vector3.forward * 5f, Quaternion.LookRotation(Vector3.back));
+            EnableLifecycle(boss);
+            boss.Spawn(CreateContext(summon: (_, position) =>
+            {
+                called.Add(position);
+                return null;
+            }));
+            Fight(boss);
+            AdvanceTasks(10);
+
+            Assert.AreEqual(3, called.Count);
+            foreach (var position in called)
+                Assert.Greater(Mathf.Abs(position.x - boss.transform.position.x), 3f, "보스 앞 가운데는 비워 둔다");
         }
 
         [Test]
@@ -433,6 +587,38 @@ namespace JCJ.Tests
             var controller = enemy.gameObject.AddComponent<BossController>();
             Set(controller, "restTime", 0f);
             Set(controller, "stunTime", 0f);
+            return enemy;
+        }
+
+        private Enemy CreateRallyBoss(float rallyTime, float lingerTime)
+        {
+            var enemy = CreateBoss();
+            var rally = enemy.gameObject.AddComponent<RallyPattern>();
+            rally.lines = new[] { "퍼리는 절대 안 돼!", "전부 아웃이다!" };
+            rally.weakPoints = new[] { AddWeakPoint(enemy, false, 10f) };
+            Set(rally, "rallyTime", rallyTime);
+            Set(rally, "lingerTime", lingerTime);
+            Set(rally, "damageScale", 1.5f);
+            Set(rally, "speedScale", 1.3f);
+            var controller = Controller(enemy);
+            controller.patterns = new BossPattern[] { rally };
+            Set(controller, "restTime", Never);
+            Set(controller, "stunTime", Never);
+            return enemy;
+        }
+
+        private Enemy CreateInciteBoss(float orderTime)
+        {
+            var enemy = CreateBoss();
+            var incite = enemy.gameObject.AddComponent<IncitePattern>();
+            incite.warning = "진격!";
+            Set(incite, "slamDamageScale", 0.6f);
+            incite.weakPoints = new[] { AddWeakPoint(enemy, false, 10f) };
+            Set(incite, "orderTime", orderTime);
+            var controller = Controller(enemy);
+            controller.patterns = new BossPattern[] { incite };
+            Set(controller, "restTime", Never);
+            Set(controller, "stunTime", Never);
             return enemy;
         }
 

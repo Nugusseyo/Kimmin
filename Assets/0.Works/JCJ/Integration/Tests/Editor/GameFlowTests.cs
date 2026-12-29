@@ -25,7 +25,7 @@ namespace JCJ.Integration.Tests
         [UnityTest]
         public IEnumerator Weapons_FollowShopOrderAndValues()
         {
-            Assert.AreEqual(5, Weapons.Weapons.Count);
+            Assert.AreEqual(6, Weapons.Weapons.Count);
             Assert.GreaterOrEqual(Object.FindAnyObjectByType<CombatHud>().WeaponCount, Weapons.Weapons.Count, "HUD에 모든 무기의 모습이 있다");
             for (var i = 0; i < Weapons.Weapons.Count; i++)
             {
@@ -142,7 +142,7 @@ namespace JCJ.Integration.Tests
             Assert.AreEqual(1, Shop.Shop.Level(0));
             Assert.Less(Shop.Shop.Balance, before);
 
-            var next = ((int)Shop.view.Weapon + 1) % 5;
+            var next = ((int)Shop.view.Weapon + 1) % 6;
             Shop.transform.Find("Shop").GetComponentsInChildren<Button>()
                 .Single(button => button.name.StartsWith($"Tab{next}_")).onClick.Invoke();
             Assert.AreEqual(next, (int)Shop.view.Weapon);
@@ -310,7 +310,7 @@ namespace JCJ.Integration.Tests
         public IEnumerator Sniper_ChargesWhileHeld_AndFiresOnRelease()
         {
             yield return Hold((int)WeaponType.BeeSniper);
-            var sniper = (ChargeGun)Weapons.CurrentWeapon;
+            var sniper = (SniperGun)Weapons.CurrentWeapon;
             var scope = Object.FindAnyObjectByType<CombatHud>().transform.Find("Aim/Scope").gameObject;
             var ammo = sniper.CurrentAmmo;
             RouteInput();
@@ -326,7 +326,7 @@ namespace JCJ.Integration.Tests
             InputSystem.QueueStateEvent(mouse, new MouseState());
             yield return Until(() => sniper.CurrentAmmo < ammo, 1f);
             Assert.AreEqual(ammo - 1, sniper.CurrentAmmo, "떼면 한 발 나간다");
-            Assert.That(sniper.Damage, Is.InRange(20f, 79f), "덜 모으면 약하다");
+            Assert.That(sniper.HitDamage, Is.InRange(40f, 159f), "덜 모으면 약하다");
             yield return null;
             Assert.IsFalse(scope.activeSelf);
 
@@ -334,7 +334,7 @@ namespace JCJ.Integration.Tests
             yield return Until(() => sniper.ChargeRatio >= 1f, 5f);
             InputSystem.QueueStateEvent(mouse, new MouseState());
             yield return Until(() => sniper.CurrentAmmo < ammo - 1, 1f);
-            Assert.AreEqual(80f, sniper.Damage, 0.01f, "다 모으면 상점에 적힌 피해가 나간다");
+            Assert.AreEqual(sniper.Damage * 2f, sniper.HitDamage, 0.01f, "다 모으면 상점에 적힌 피해의 두 배가 나간다");
 
             // 모으는 중에 상점을 열면 버린다.
             InputSystem.QueueStateEvent(mouse, press);
@@ -344,6 +344,44 @@ namespace JCJ.Integration.Tests
             yield return null;
             Assert.AreEqual(0f, sniper.ChargeRatio);
             Assert.AreEqual(ammo - 2, sniper.CurrentAmmo);
+        }
+
+        [UnityTest]
+        public IEnumerator RightClick_UsesUltimateOfHeldWeapon()
+        {
+            Spawner.DespawnAll();
+            var enemy = SpawnStill("Shooter", new Vector3(0f, 0f, 9f), 10f);
+            yield return Ready(enemy);
+            RouteInput();
+            mouse = InputSystem.AddDevice<Mouse>();
+            Weapons.GetComponent<PlayerControls>().enabled = true;
+            var gauge = Weapons.GetComponent<SkillGauge>();
+            for (var i = 0; i < Weapons.Weapons.Count; i++)
+            {
+                yield return Hold(i);
+                var before = enemy.Health.Current;
+                gauge.Add(100f);
+                Vector2 point = Camera.main.WorldToScreenPoint(enemy.AttachPoint.position);
+                yield return MoveMouse(point);
+                InputSystem.QueueStateEvent(mouse, new MouseState { position = point }.WithButton(MouseButton.Right));
+                yield return Until(() => gauge.Current < 100f, 1f);
+                Assert.Less(gauge.Current, 100f, $"{i}번 무기의 궁극기가 나가지 않았다");
+                yield return MoveMouse(point);
+                // 스컹크의 폭주는 스스로 때리지 않는다.
+                if (i == (int)WeaponType.SkunkSprayer)
+                {
+                    Assert.IsTrue(((Flamethrower)Weapons.Weapons[i]).IsRampaging);
+                    continue;
+                }
+                yield return Until(() => enemy.Health.Current < before || !enemy.IsAlive, 4f);
+                Assert.Less(enemy.Health.Current, before, $"{i}번 무기의 궁극기가 적을 맞히지 못했다");
+                if (!enemy.IsAlive || enemy.Health.Current < 300f)
+                {
+                    Spawner.DespawnAll();
+                    enemy = SpawnStill("Shooter", new Vector3(0f, 0f, 9f), 10f);
+                    yield return Ready(enemy);
+                }
+            }
         }
 
         // 든 무기를 다 쓴 것으로 하고 다음 무기로 넘긴다.

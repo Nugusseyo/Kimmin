@@ -21,6 +21,8 @@ namespace JCJ
         [SerializeField, Min(0.1f)] private float waveInterval = 0.8f;
         [SerializeField, Min(0.1f)] private float projectileSpeed = 8f;
         [SerializeField, Min(0)] private float damageScale = 0.5f;
+        [Tooltip("큰 고함처럼 경고 문구를 더 굵고 크게 보여준다")]
+        [SerializeField] internal bool loud;
         [Header("함께 쏘는 큰 투사체. 비우면 쏘지 않는다")]
         [SerializeField] internal EnemyProjectile heavyPrefab;
         [SerializeField, Min(0.1f)] private float heavySpeed = 5f;
