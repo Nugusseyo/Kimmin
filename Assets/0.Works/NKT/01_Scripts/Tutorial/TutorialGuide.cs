@@ -145,7 +145,11 @@ namespace Kimmin.Tutorial
             if (IsCardOpen && ClickedSettings()) return;
             if (ending) ReadMenu();
             else if (asked != null && asked.WasPressed) Resume();
-            else if (waitsContinue && ContinuePressed()) Resume();
+            else if (waitsContinue && ContinuePressed())
+            {
+                JJM.UI.UiClickSound.Click();
+                Resume();
+            }
         }
 
         // 배우는 동안에는 쓰러지지 않는다

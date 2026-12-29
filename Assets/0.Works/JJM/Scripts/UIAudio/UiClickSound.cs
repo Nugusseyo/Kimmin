@@ -1,0 +1,82 @@
+using JCJ.Integration;
+using Kimmin.UI;
+using UnityEngine;
+using UnityEngine.Audio;
+using UnityEngine.SceneManagement;
+using UnityEngine.UI;
+
+namespace JJM.UI
+{
+    // One shared player survives a menu closing or changing scene during a click.
+    public sealed class UiClickSound : ScriptableObject
+    {
+        public AudioMixerGroup output;
+        public AudioClip click, confirm;
+        [Range(0f,1f)] public float volume = .58f;
+        static UiClickSound bank;
+        static AudioSource source;
+        static int lastFrame;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+        static void Install()
+        {
+            lastFrame = -1;
+            SceneManager.sceneLoaded -= ConnectScene;
+            SceneManager.sceneLoaded += ConnectScene;
+        }
+
+        static void ConnectScene(Scene scene, LoadSceneMode mode)
+        {
+            foreach (var root in scene.GetRootGameObjects()) Connect(root);
+        }
+
+        public static void Connect(GameObject root)
+        {
+            foreach (var b in root.GetComponentsInChildren<Button>(true))
+            {
+                b.onClick.RemoveListener(Click);
+                b.onClick.RemoveListener(Confirm);
+                if (b.name is "Buy" or "Reroll") b.onClick.AddListener(Confirm);
+                else b.onClick.AddListener(Click);
+            }
+            // Existing custom controls use either release or press, never both.
+            foreach (var control in root.GetComponentsInChildren<MonoBehaviour>(true))
+            {
+                if (!control || control is Button) continue;
+                if (control is MenuButton or SettingsExitButton or SettingsOpenButton
+                    or SettingsListItem or RankingButton)
+                {
+                    if (!control.TryGetComponent<UiClickRelay>(out _))
+                        control.gameObject.AddComponent<UiClickRelay>();
+                }
+                else if (control is SettingsKeyCell or SettingsRow or SettingsTab or RankingTab or RankingSwatch)
+                {
+                    if (!control.TryGetComponent<UiPressRelay>(out _))
+                        control.gameObject.AddComponent<UiPressRelay>();
+                }
+            }
+        }
+
+        public static void Click() => Play(false);
+        static void Confirm() => Play(true);
+
+        static void Play(bool confirm)
+        {
+            if (!Application.isPlaying || lastFrame == Time.frameCount) return;
+            if (!bank) bank = Resources.Load<UiClickSound>("JJMUiClicks");
+            if (!bank) return;
+            if (!source)
+            {
+                source = new GameObject("UI Clicks").AddComponent<AudioSource>();
+                DontDestroyOnLoad(source.gameObject);
+                source.playOnAwake = false;
+                source.spatialBlend = 0;
+                source.ignoreListenerPause = true;
+                source.outputAudioMixerGroup = bank.output;
+                source.priority = 48;
+            }
+            lastFrame = Time.frameCount;
+            source.PlayOneShot(confirm ? bank.confirm : bank.click, bank.volume);
+        }
+    }
+}
