@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::JYG.Weapons.GroundSpikesDataSO
   <DisplayName>k__BackingField: "\uC811\uADFC \uAE08\uC9C0"
   <Portrait>k__BackingField: {fileID: 21300000, guid: d4e59988eb96f5648a0d1fdcdf8fd1b8, type: 3}
-  <Icon>k__BackingField: {fileID: 21300000, guid: d78d70154b93511479a4cc2a23d8ff73, type: 3}
+  <Icon>k__BackingField: {fileID: 21300000, guid: 2ae4a03726b66a74db82a6d5fedfbf94, type: 3}
   <Color>k__BackingField: {r: 1, g: 0.82, b: 0.2, a: 1}
   <Sound>k__BackingField: {fileID: 0}
   <GaugeStep>k__BackingField: 0.5

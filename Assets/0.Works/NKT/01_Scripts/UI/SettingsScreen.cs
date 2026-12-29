@@ -280,7 +280,6 @@ namespace Kimmin.UI
             new SettingsOption[]
             {
                 new("마우스 감도", GameSettings.MouseSensitivity),
-                new("조준 감도", GameSettings.AimSensitivity),
                 new("상하 반전", GameSettings.InvertY),
             },
         };

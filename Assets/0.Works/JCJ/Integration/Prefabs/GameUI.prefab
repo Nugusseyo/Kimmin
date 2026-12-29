@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 7509397151259495383}
   - component: {fileID: 5024744340098575311}
   - component: {fileID: 4266872749594060586}
+  - component: {fileID: 3235435801428244562}
   m_Layer: 5
   m_Name: Text
   m_TagString: Untagged
@@ -69,16 +70,29 @@ MonoBehaviour:
     m_Font: {fileID: 12800000, guid: a6c47af7c38bfab4aa05e52654a92b9a, type: 3}
     m_FontSize: 54
     m_FontStyle: 0
-    m_BestFit: 0
-    m_MinSize: 10
+    m_BestFit: 1
+    m_MinSize: 20
     m_MaxSize: 54
     m_Alignment: 4
     m_AlignByGeometry: 0
     m_RichText: 0
-    m_HorizontalOverflow: 1
-    m_VerticalOverflow: 1
+    m_HorizontalOverflow: 0
+    m_VerticalOverflow: 0
     m_LineSpacing: 1
   m_Text: Tab
+--- !u!114 &3235435801428244562
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 138858744371929993}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1c49e628a2a4d10449b56562c74b46ab, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Kimmin.UI.KeyLabel
+  control: 2
 --- !u!1 &163834241984944420
 GameObject:
   m_ObjectHideFlags: 0
@@ -1055,17 +1069,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::JCJ.Integration.ResultScreen
   director: {fileID: 0}
   settings: {fileID: 0}
+  gameOver: {fileID: 0}
   window: {fileID: 2693289633073206311}
-  plate: {fileID: 6435434132021808034}
-  portrait: {fileID: 4823000145845622094}
-  burst: {fileID: 7388364804707394107}
-  title: {fileID: 8894869596177351339}
   timeText: {fileID: 756325085511539021}
   killText: {fileID: 888451051984239402}
   goldText: {fileID: 2065252173965826961}
   retry: {fileID: 359959544050097886}
-  clearedColor: {r: 0.13, g: 0.62, b: 0.92, a: 1}
-  failedColor: {r: 0.86, g: 0.14, b: 0.24, a: 1}
   delay: 2
 --- !u!1 &2038873231407344410
 GameObject:

@@ -19,7 +19,7 @@ namespace JCJ.Integration
 
         private void OnDisable() => GameKeys.Changed -= Refresh;
 
-        // PlayerControls가 설정 화면의 조준 키로 스킬을 쓴다.
+        // PlayerControls가 설정 화면의 궁극기 키로 스킬을 쓴다.
         private void Refresh()
         {
             var key = GameKeys.Aim;

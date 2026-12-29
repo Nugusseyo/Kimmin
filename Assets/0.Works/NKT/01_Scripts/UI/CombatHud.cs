@@ -42,6 +42,12 @@ namespace Kimmin.UI
         [SerializeField, Min(0f), Tooltip("튀어 오른 상자끼리의 간격")] private float burstSpacing = 96f;
         [SerializeField, Min(1f)] private float burstScale = 2.5f;
 
+        [Header("엄폐")]
+        [SerializeField] private CanvasGroup coverHint;
+        [SerializeField] private Image coverKey;
+        [SerializeField, Tooltip("숨어 있는 동안의 키 색")] private Color coverOn = Color.yellow;
+        [SerializeField, Range(0f, 1f), Tooltip("숨을 수 없을 때의 진하기")] private float coverBlocked = 0.35f;
+
         [Header("웨이브")]
         [SerializeField] private TMP_Text waveText;
         [SerializeField] private TMP_Text waveLabel;
@@ -170,6 +176,13 @@ namespace Kimmin.UI
                 boxes[i].sprite = next;
                 if (next != boxFull) Punch(boxRow, 0.1f);
             }
+        }
+
+        /// <summary>엄폐 키 안내. 숨어 있으면 키가 켜지고, 숨을 바리케이드가 없으면 흐려진다.</summary>
+        public void SetCover(bool canHide, bool hiding)
+        {
+            coverHint.alpha = canHide ? 1f : coverBlocked;
+            coverKey.color = hiding ? coverOn : Color.white;
         }
 
         private void BurstBoxes()

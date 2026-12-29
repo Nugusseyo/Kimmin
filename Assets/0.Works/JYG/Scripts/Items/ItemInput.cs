@@ -5,7 +5,7 @@ using UnityEngine.InputSystem;
 namespace JYG.Items
 {
     /// <summary>
-    /// 숫자키로 칸의 아이템을 고르고, 발사 키로 손에 든 아이템을 던진다.
+    /// 설정(NKT)의 아이템 키로 칸의 아이템을 고르고, 발사 키로 손에 든 아이템을 던진다.
     /// 무기를 내려놓은 동안에는 설정(NKT)의 발사 키를 꺼서, 그 키로 쏘는 PlayerControls(JCJ)가 함께 쏘지 않게 한다.
     /// </summary>
     // 던지는 클릭으로 무기까지 나가지 않도록 무기 입력보다 먼저 실행한다.
@@ -14,34 +14,23 @@ namespace JYG.Items
     public class ItemInput : MonoBehaviour
     {
         private ItemUser _user;
-        private Controls _controls;
-        private InputAction[] _slotActions;
         private InputAction _throwAction;
         private bool _isFireKeyTaken;
 
         private void Awake()
         {
             _user = GetComponent<ItemUser>();
-            _controls = new Controls();
-            _slotActions = new[] { _controls.Player.Item1, _controls.Player.Item2, _controls.Player.Item3, _controls.Player.Item4 };
             _throwAction = new InputAction("Throw", InputActionType.Button, GameKeys.Fire.Path);
-        }
-
-        private void OnEnable()
-        {
-            foreach (InputAction action in _slotActions) action.Enable();
         }
 
         private void OnDisable()
         {
-            foreach (InputAction action in _slotActions) action.Disable();
             _user.PutAway();
             ReturnFireKey();
         }
 
         private void OnDestroy()
         {
-            _controls.Dispose();
             _throwAction.Dispose();
         }
 
@@ -59,8 +48,8 @@ namespace JYG.Items
 
         private void ReadKeys()
         {
-            for (int i = 0; i < _slotActions.Length; i++)
-                if (_slotActions[i].WasPressedThisFrame()) _user.Select(i);
+            for (int i = 0; i < GameKeys.Items.Count; i++)
+                if (GameKeys.Items[i].WasPressed) _user.Select(i);
 
             if (_throwAction.WasPressedThisFrame()) _user.Throw();
         }
@@ -69,10 +58,12 @@ namespace JYG.Items
         {
             // 설정 화면은 닫힐 때 모든 키를 다시 켜므로 매 프레임 끈다.
             GameKeys.Fire.SetEnabled(false);
+            // 아이템을 든 채 설정에서 발사 키를 바꿀 수 있다.
+            if (_throwAction.bindings[0].effectivePath != GameKeys.Fire.Path)
+                _throwAction.ApplyBindingOverride(0, GameKeys.Fire.Path);
             if (_isFireKeyTaken) return;
 
             _isFireKeyTaken = true;
-            _throwAction.ApplyBindingOverride(0, GameKeys.Fire.Path);
             _throwAction.Enable();
         }
 

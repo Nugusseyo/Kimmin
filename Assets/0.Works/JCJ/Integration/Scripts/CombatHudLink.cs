@@ -26,9 +26,12 @@ namespace JCJ.Integration
         [SerializeField] private WeaponUpgrades upgrades;
         [SerializeField] private PlayerControls controls;
 
+        private PlayerCover cover;
         private readonly List<int> order = new List<int>();
         private bool weaponsChanged = true;
         private int shownAmmo = -1, shownOffhand = -1;
+
+        private void Awake() => cover = controls.GetComponent<PlayerCover>();
 
         private void OnEnable()
         {
@@ -66,6 +69,7 @@ namespace JCJ.Integration
         {
             hud.SetTimeLeft(director.Remaining);
             hud.SetBossProgress(director.BossProgress);
+            hud.SetCover(cover.CanHide, cover.IsHiding);
             aimGroup.position = aim.ScreenPosition;
             enemyHud.AimScreenPoint = aim.ScreenPosition;
             TurnCrosshair();
