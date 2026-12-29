@@ -7,7 +7,7 @@ namespace JJM.Shop
     {
         public ShopView view;
         public int index;
-        public void OnPointerEnter(PointerEventData data) => view.Hover(index,true);
-        public void OnPointerExit(PointerEventData data) => view.Hover(index,false);
+        public void OnPointerEnter(PointerEventData data) => view.Hover(index, true);
+        public void OnPointerExit(PointerEventData data) => view.Hover(index, false);
     }
 }

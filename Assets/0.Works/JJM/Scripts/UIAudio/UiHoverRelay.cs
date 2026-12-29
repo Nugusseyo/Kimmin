@@ -5,27 +5,49 @@ using UnityEngine.UI;
 namespace JJM.UI
 {
     [DisallowMultipleComponent]
-    public sealed class UiHoverRelay : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IPointerMoveHandler
+    public sealed class UiHoverRelay : MonoBehaviour, IPointerEnterHandler
     {
-        bool played;
+        [SerializeField, HideInInspector] Behaviour control;
 
-        public static void Attach(Component control)
+        public static void Attach(Behaviour control)
         {
-            if (!control.TryGetComponent<UiHoverRelay>(out _))
-                control.gameObject.AddComponent<UiHoverRelay>();
+            if (control.GetComponentInParent<JJM.Shop.ShopView>(true)) return;
+            if (!control.TryGetComponent<UiHoverRelay>(out var relay))
+                relay = control.gameObject.AddComponent<UiHoverRelay>();
+            relay.control = control;
         }
 
-        public void OnPointerEnter(PointerEventData e) => OnPointerMove(e);
-        public void OnPointerMove(PointerEventData e)
+        public void OnPointerEnter(PointerEventData e)
         {
-            if (played || !e.IsPointerMoving() || e.dragging) return;
-            played = true;
-            if (TryGetComponent<Selectable>(out var button) &&
-                (!button.isActiveAndEnabled || !button.IsInteractable())) return;
+            if (!control || !control.isActiveAndEnabled || !e.IsPointerMoving() || e.dragging) return;
+            // The gear, exit and ranking controls animate on every pointer entry.
+            if (control is Button button && !ChangesAppearance(button, e)) return;
             UiClickSound.Hover();
         }
 
-        public void OnPointerExit(PointerEventData e) => played = false;
-        void OnDisable() => played = false;
+        static bool ChangesAppearance(Button button, PointerEventData e)
+        {
+            if (!button.IsInteractable() || e.selectedObject == button.gameObject ||
+                e.pointerPress == button.gameObject) return false;
+
+            var graphic = button.targetGraphic;
+            if (!graphic || !graphic.isActiveAndEnabled || graphic.color.a <= 0 ||
+                graphic.canvasRenderer.GetInheritedAlpha() <= 0) return false;
+
+            if (button.transition == Selectable.Transition.ColorTint)
+            {
+                var colors = button.colors;
+                Color normal = graphic.color * colors.normalColor * colors.colorMultiplier;
+                Color highlighted = graphic.color * colors.highlightedColor * colors.colorMultiplier;
+                return normal != highlighted && (normal.a > 0 || highlighted.a > 0);
+            }
+
+            if (button.transition == Selectable.Transition.SpriteSwap && graphic is Image image)
+            {
+                var sprite = button.spriteState.highlightedSprite;
+                return sprite && sprite != image.sprite;
+            }
+            return false;
+        }
     }
 }

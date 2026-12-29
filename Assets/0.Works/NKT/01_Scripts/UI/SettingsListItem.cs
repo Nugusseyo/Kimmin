@@ -32,7 +32,14 @@ namespace Kimmin.UI
             label.color = focused || current ? ink : paper;
         }
 
-        public void OnPointerMove(PointerEventData e) => list.Focus(index);
+        public void OnPointerMove(PointerEventData e)
+        {
+            var before = card.color;
+            var textBefore = label.color;
+            list.Focus(index);
+            if (!e.dragging && e.IsPointerMoving() && (card.color != before || label.color != textBefore))
+                JJM.UI.UiClickSound.Hover();
+        }
 
         public void OnPointerClick(PointerEventData e)
         {
