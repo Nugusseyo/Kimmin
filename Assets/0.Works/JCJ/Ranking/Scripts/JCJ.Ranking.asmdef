@@ -1,0 +1,6 @@
+{
+    "name": "JCJ.Ranking",
+    "rootNamespace": "JCJ.Ranking",
+    "references": ["UniTask"],
+    "autoReferenced": true
+}

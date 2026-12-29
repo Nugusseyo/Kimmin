@@ -1,7 +1,7 @@
 {
     "name": "JCJ.Enemy.Tests",
     "rootNamespace": "JCJ.Tests",
-    "references": ["JCJ.Enemy", "JCJ.Enemy.Editor", "JCJ.Enemy.TestDoubles", "UniTask", "UnityEngine.UI", "UnityEngine.TestRunner", "UnityEditor.TestRunner"],
+    "references": ["JCJ.Enemy", "JCJ.Enemy.Editor", "JCJ.Enemy.TestDoubles", "JCJ.Ranking", "UniTask", "UnityEngine.UI", "UnityEngine.TestRunner", "UnityEditor.TestRunner"],
     "includePlatforms": ["Editor"],
     "overrideReferences": true,
     "precompiledReferences": ["nunit.framework.dll"],
