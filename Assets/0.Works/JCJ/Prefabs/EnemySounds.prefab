@@ -120,7 +120,7 @@ MonoBehaviour:
     focusVolume: 0.5
   chargeBlast:
     clips:
-    - {fileID: 8300000, guid: 07750986b7af6134f9656307ea95ac44, type: 3}
+    - {fileID: 8300000, guid: 535799d55b4d0ae47a5cec0b1e524cf9, type: 3}
     weights: []
     kind: 1
     trim: 0
@@ -179,8 +179,9 @@ MonoBehaviour:
     focusVolume: 0.5
   slam:
     clips:
-    - {fileID: 8300000, guid: 555bd6b29a6b16944a56fa56d96181c9, type: 3}
-    - {fileID: 8300000, guid: 089e02cd552538149ba165864eaa0a4b, type: 3}
+    - {fileID: 8300000, guid: 03fc41289af8fc146a98870bbe4003ac, type: 3}
+    - {fileID: 8300000, guid: ef6e45af3265913448c2ce28bd985181, type: 3}
+    - {fileID: 8300000, guid: db513fa936295ef4f9cbfffbdeb77c55, type: 3}
     weights: []
     kind: 5
     trim: 0

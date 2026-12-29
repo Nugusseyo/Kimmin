@@ -87,10 +87,13 @@ namespace JJM.Shop
             return true;
         }
 
+        public bool CanBuyStat(int i) =>
+            (uint)i < rules.Length && levels[i] < rules[i].maxLevel && Usable((RunEffect)i)
+            && wallet.Balance >= rules[i].Price(levels[i]);
+
         public bool BuyStat(int i)
         {
-            if ((uint)i >= rules.Length || levels[i] >= rules[i].maxLevel || !Usable((RunEffect)i)
-                || !wallet.TrySpend(rules[i].Price(levels[i]))) return false;
+            if (!CanBuyStat(i) || !wallet.TrySpend(rules[i].Price(levels[i]))) return false;
             levels[i]++;
             Apply((RunEffect)i,rules[i].increment);
             return true;

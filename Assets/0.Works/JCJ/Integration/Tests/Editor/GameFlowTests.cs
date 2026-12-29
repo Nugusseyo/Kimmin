@@ -197,6 +197,28 @@ namespace JCJ.Integration.Tests
         }
 
         [UnityTest]
+        public IEnumerator Shop_DisablesButton_WhenUpgradeIsMaxed()
+        {
+            Object.FindAnyObjectByType<ShopLink>().Open();
+            Shop.AddGold(100000);
+            foreach (var page in new[] { ShopPage.Weapon, ShopPage.Stats })
+            {
+                Shop.view.Show(page);
+                var buy = Shop.view.rows[0].buy;
+                var maxLevel = page == ShopPage.Weapon
+                    ? Shop.Profile(Shop.view.Weapon).rules[0].maxLevel
+                    : Shop.Run.rules[0].maxLevel;
+                for (var i = 0; i < maxLevel; i++)
+                {
+                    Assert.IsTrue(buy.interactable, $"{page}: {i}단계에서는 살 수 있다");
+                    buy.onClick.Invoke();
+                }
+                Assert.IsFalse(buy.interactable, $"{page}: 끝까지 올리면 골드가 남아도 눌리지 않는다");
+            }
+            yield return null;
+        }
+
+        [UnityTest]
         public IEnumerator Shop_StopsTime_UntilItsCloseButtonIsUsed()
         {
             var link = Object.FindAnyObjectByType<ShopLink>();

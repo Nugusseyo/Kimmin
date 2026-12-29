@@ -93,7 +93,7 @@ namespace JJM.Shop
             }
             for (int i = 0; i < rows.Length; i++)
             {
-                if (Page == ShopPage.Stats) rows[i].RenderStat(run,i,shop.Balance);
+                if (Page == ShopPage.Stats) rows[i].RenderStat(run,i);
                 else if (Page == ShopPage.Items)
                 {
                     var item = run.Offer(i);

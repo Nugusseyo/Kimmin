@@ -30,13 +30,13 @@ namespace JJM.Shop
             if (itemIcon) itemIcon.gameObject.SetActive(show);
         }
 
-        public void RenderStat(RunShop run, int index, int balance)
+        public void RenderStat(RunShop run, int index)
         {
             var effect = (RunEffect)index;
             var rule = run.rules[index];
             int level = run.Level(index);
             bool capped = !run.Usable(effect);
-            Render(rule,level,!capped && balance >= rule.Price(level));
+            Render(rule,level,run.CanBuyStat(index));
             float value = run.Total(effect);
             float after = value + rule.increment;
             if (effect == RunEffect.Defense) after = Mathf.Min(80,after);
