@@ -24,13 +24,17 @@ namespace JCJ
         private Enemy currentBoss;
         private bool bossWarned;
         private bool clearAfterRest;
+        private bool holdingWave;
+        private bool bossRest;
 
         /// <summary>웨이브가 바뀔 때 발생. 1부터 시작한다.</summary>
         public event Action<int> WaveChanged;
         /// <summary>보스가 떨어지기 시작할 때 발생. 경고는 EnemyEvents.BossMoment로 먼저 온다.</summary>
         public event Action<Enemy> BossSpawned;
-        /// <summary>웨이브가 바뀌거나 보스를 잡아 남은 적이 물러날 때 발생.</summary>
+        /// <summary>보스를 잡아 남은 적이 물러날 때, 또는 웨이브를 비우고 쉴 때 발생.</summary>
         public event Action RestStarted;
+        /// <summary>웨이브 시각이 지났는데 남은 적이 있어 정리를 시작할 때 발생.</summary>
+        public event Action WaveHoldStarted;
         public event Action Cleared;
         public event Action Failed;
 
@@ -39,6 +43,10 @@ namespace JCJ
         public float Remaining => State == SurvivalState.Cleared ? 0f : Mathf.Max(0f, config.Duration - Elapsed);
         public int Wave { get; private set; }
         public bool IsResting => restLeft > 0f;
+        /// <summary>보스 처치 뒤의 휴식인지. 웨이브 정리 뒤 휴식과 띠 문구를 가른다.</summary>
+        public bool IsBossRest => bossRest;
+        /// <summary>웨이브 시각이 지났지만 남은 적을 아직 쓰러뜨리지 못한 동안.</summary>
+        public bool IsHoldingWave => holdingWave;
         internal Enemy CurrentBoss => currentBoss;
         /// <summary>다음 보스 등장까지 얼마나 왔는지(0~1). 마지막이 나온 뒤에는 1.</summary>
         public float BossProgress
@@ -79,6 +87,8 @@ namespace JCJ
             bossWarned = false;
             restLeft = 0f;
             clearAfterRest = false;
+            holdingWave = false;
+            bossRest = false;
             State = SurvivalState.Running;
         }
 
@@ -111,8 +121,17 @@ namespace JCJ
             {
                 var lastBoss = nextBoss >= config.bosses.Length;
                 currentBoss = null;
-                StartRest(lastBoss);
+                StartRest(lastBoss, config.RestTime, true);
                 if (restLeft > 0f || State != SurvivalState.Running) return;
+            }
+
+            // 웨이브 시각이 지나도 남은 적은 계속 싸우고, 다 쓰러질 때까지 시계를 멈춘다.
+            if (holdingWave)
+            {
+                if (HasLivingEnemies()) return;
+                holdingWave = false;
+                StartRest(false, config.WaveRestTime, false);
+                if (restLeft > 0f) return;
             }
 
             // 살아 있는 보스가 있으면 시계를 멈춘다. 경고 3초는 보스가 나오기 전에만 흐른다.
@@ -139,15 +158,37 @@ namespace JCJ
             }
 
             pendingWave = wave;
-            StartRest(false);
+            if (HasLivingEnemies())
+            {
+                holdingWave = true;
+                WaveHoldStarted?.Invoke();
+                return false;
+            }
+            StartRest(false, config.WaveRestTime, false);
             return restLeft <= 0f && State == SurvivalState.Running;
         }
 
-        private void StartRest(bool clear)
+        private void EnterPendingWave()
+        {
+            if (pendingWave <= 0) return;
+            var phase = config.PhaseAt(Elapsed);
+            if (phase != null) EnterWave(pendingWave, phase);
+            pendingWave = 0;
+        }
+
+        private bool HasLivingEnemies()
+        {
+            foreach (var enemy in spawner.ActiveEnemies)
+                if (enemy.IsAlive) return true;
+            return false;
+        }
+
+        private void StartRest(bool clear, float duration, bool retreat)
         {
             clearAfterRest |= clear;
-            restLeft = Mathf.Max(0f, config.RestTime);
-            spawner.RetreatAll();
+            bossRest = retreat;
+            restLeft = Mathf.Max(0f, duration);
+            if (retreat) spawner.RetreatAll();
             RestStarted?.Invoke();
             if (restLeft > 0f) return;
             FinishRest();
@@ -156,12 +197,8 @@ namespace JCJ
         private void FinishRest()
         {
             restLeft = 0f;
-            if (pendingWave > 0)
-            {
-                var phase = config.PhaseAt(Elapsed);
-                if (phase != null) EnterWave(pendingWave, phase);
-                pendingWave = 0;
-            }
+            bossRest = false;
+            EnterPendingWave();
             if (!clearAfterRest) return;
             clearAfterRest = false;
             State = SurvivalState.Cleared;

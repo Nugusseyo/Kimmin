@@ -158,6 +158,7 @@ namespace JCJ.Tests
             }
             Assert.AreEqual(6f, config.RestTime);
             Assert.Greater(config.RestTime, 2.5f, "후퇴가 끝난 뒤에 다음이 시작된다");
+            Assert.AreEqual(5f, config.WaveRestTime);
             Assert.Greater(config.HealthScale, 0f);
             Assert.Greater(config.DamageScale, 0f);
         }

@@ -45,6 +45,8 @@ namespace JCJ
         private float life;
         private float age;
         private bool isBoss;
+        private bool lastWords;
+        private bool dismissing;
 
         /// <summary>말하는 적. 쓰러지며 남긴 말이면 비어 있다.</summary>
         internal Enemy Speaker { get; private set; }
@@ -53,6 +55,7 @@ namespace JCJ
         internal void Shout(Enemy speaker, string text)
         {
             Speaker = speaker;
+            lastWords = false;
             var above = speaker.WeakPoints.Count > 0 ? weakPointLift : lift;
             if (speaker.IsElite) above += eliteLift;
             Begin(speaker.Data, speaker.HeadPosition, text, new Vector2(0f, above));
@@ -61,6 +64,7 @@ namespace JCJ
         internal void SayLastWords(in EnemyKilledInfo info, string text)
         {
             Speaker = null;
+            lastWords = true;
             Begin(info.Data, info.HeadPosition, text, new Vector2(side, 0f));
         }
 
@@ -98,13 +102,26 @@ namespace JCJ
 
             var aim = aimPoint - center;
             var isAimed = Mathf.Abs(aim.x) < half.x && Mathf.Abs(aim.y) < half.y;
+            // 쓰러지며 남긴 말은 조준점을 가리면 바로 흐려져 사라진다.
+            if (lastWords && isAimed) dismissing = true;
+            if (dismissing)
+            {
+                group.alpha = Mathf.MoveTowards(group.alpha, 0f, deltaTime / fadeTime);
+                return group.alpha > 0f;
+            }
+
             var alpha = !isAimed ? 1f : isBoss ? bossAimedAlpha : aimedAlpha;
             group.alpha = Mathf.Min((life - age) / fadeTime,
                 Mathf.MoveTowards(group.alpha, alpha, deltaTime * 8f));
             return true;
         }
 
-        private void OnDisable() => Speaker = null;
+        private void OnDisable()
+        {
+            Speaker = null;
+            lastWords = false;
+            dismissing = false;
+        }
 
         private void Begin(EnemyData data, Vector3 head, string text, Vector2 fromHead)
         {
@@ -113,6 +130,7 @@ namespace JCJ
             offset = isBoss ? new Vector2(bossSide, 0f) : fromHead;
             life = isBoss ? bossDuration : duration;
             age = 0f;
+            dismissing = false;
             group.alpha = 1f;
             transform.localScale = Vector3.zero;
             line.text = text;
