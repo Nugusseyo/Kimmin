@@ -23,8 +23,14 @@ MonoBehaviour:
   m_OverrideGlobalSceneList: 1
   m_Scenes:
   - m_enabled: 1
+    m_path: Assets/0.Works/NKT/00_Scenes/Title.unity
+    m_guid: 34b642d3d173fbe46825fffe7e93aa2d
+  - m_enabled: 1
     m_path: Assets/0.Works/JCJ/Scenes/Game.unity
     m_guid: 0193c449644d7774b8d5a93e1ec023ba
+  - m_enabled: 1
+    m_path: Assets/0.Works/NKT/00_Scenes/Tutorial.unity
+    m_guid: c18778f85a7a0d64687884227d3088ff
   m_HasScriptingDefines: 0
   m_ScriptingDefines: []
   m_PlayerSettingsYaml:

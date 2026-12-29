@@ -923,11 +923,11 @@ PlayerSettings:
   activeInputHandler: 1
   windowsGamepadBackendHint: 0
   enableDirectStorage: 0
-  cloudProjectId: 07f6980f-37a2-44f9-a3fd-9eaea0f46da6
+  cloudProjectId: 44ae1202-0de1-4d43-b2b3-ca410e1c5cac
   framebufferDepthMemorylessMode: 0
   qualitySettingsNames: []
-  projectName: Kimmin
-  organizationId: nugusaeyo0110
+  projectName: kimmin
+  organizationId: changjun1201
   cloudEnabled: 0
   legacyClampBlendShapeWeights: 0
   hmiLoadingImage: {fileID: 0}

@@ -384,7 +384,6 @@ GameObject:
   - component: {fileID: 9039367562039163824}
   - component: {fileID: 6572493674630528939}
   - component: {fileID: 4864151098923375004}
-  - component: {fileID: 6591784159283536871}
   - component: {fileID: 7358140528858039093}
   - component: {fileID: 7155985435334100483}
   - component: {fileID: 5097584238961228916}
@@ -508,19 +507,6 @@ MonoBehaviour:
   hitLayers:
     serializedVersion: 2
     m_Bits: 4294967291
---- !u!114 &6591784159283536871
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3952980378026713516}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 7f22348c00973a541b9e31b3e92d4908, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::JYG.Weapons.SkillGaugeTestInput
-  amountPerPress: 25
 --- !u!114 &7358140528858039093
 MonoBehaviour:
   m_ObjectHideFlags: 0
