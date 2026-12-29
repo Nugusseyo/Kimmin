@@ -7,8 +7,9 @@ namespace JCJ
     /// <summary>
     /// 부채꼴로 퍼졌다가 플레이어에게 모이는 투사체를 여러 번 발사한다. 모두 격추할 수 있다.
     /// 큰 투사체를 넣으면 첫 물결과 함께 하나를 쏜다.
+    /// 약점을 넣으면 쏘기 전에 숨을 모으고, 그동안 약점을 모두 부수면 쏘지 못한다.
     /// </summary>
-    public sealed class BarragePattern : BossPattern
+    public sealed class BarragePattern : WeakPointPattern
     {
         private const int Shapes = 4;
 
@@ -28,11 +29,17 @@ namespace JCJ
         [SerializeField, Min(0.1f)] private float heavySpeed = 5f;
         [SerializeField, Min(0)] private float heavyDamageScale = 2.5f;
 
+        [Header("Weak Points를 넣었을 때만 쓴다")]
+        [Tooltip("약점을 열고 모으는 시간. 예고 시간도 여기에 들어간다")]
+        [SerializeField, Min(0.5f)] private float chargeTime = 5f;
+
         private int shape;
 
         public override async UniTask<bool> ExecuteAsync(AttackContext context, float speed, CancellationToken token)
         {
-            await Telegraph(context, context.Data.TelegraphTime / speed, token);
+            if (weakPoints.Length == 0) await Telegraph(context, context.Data.TelegraphTime / speed, token);
+            else if (!await ChargeAsync(context, speed, token)) return false;
+
             for (var wave = 0; wave < waves; wave++)
             {
                 context.View.PlayAttack();
@@ -42,6 +49,39 @@ namespace JCJ
                 await Wait(waveInterval / speed, token);
             }
             return true;
+        }
+
+        /// <returns>끝까지 모았으면 true, 약점이 모두 부서졌으면 false</returns>
+        private async UniTask<bool> ChargeAsync(AttackContext context, float speed, CancellationToken token)
+        {
+            var seconds = chargeTime / speed;
+            var warningTime = context.Data.TelegraphTime / speed;
+            EnemyEvents.RaiseBossMoment(new BossMomentInfo(BossMoment.ChargeStarted, transform.position, context.Data));
+            OpenWeakPoints();
+            context.View.BeginTelegraph(seconds, telegraphColor);
+            context.View.BeginCharge();
+            try
+            {
+                for (var remaining = seconds; remaining > 0f && !AllBroken(); remaining -= Time.deltaTime)
+                {
+                    CastRatio = remaining / seconds;
+                    // 문구는 쏘기 직전에만 띄워, 모으는 중인지 곧 날아오는지 구분되게 한다.
+                    if (remaining <= warningTime) Warning = warning;
+                    await UniTask.Yield(PlayerLoopTiming.Update, token, true);
+                }
+            }
+            finally
+            {
+                CastRatio = 0f;
+                Warning = "";
+                context.View.EndCharge();
+                context.View.EndTelegraph();
+                CloseWeakPoints();
+            }
+
+            if (!AllBroken()) return true;
+            EnemyEvents.RaiseBossMoment(new BossMomentInfo(BossMoment.ChargeStopped, transform.position, context.Data));
+            return false;
         }
 
         private void FireRow(in AttackContext context)

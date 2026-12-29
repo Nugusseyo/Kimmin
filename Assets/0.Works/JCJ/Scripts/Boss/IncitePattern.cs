@@ -1,4 +1,3 @@
-using System;
 using System.Threading;
 using Cysharp.Threading.Tasks;
 using UnityEngine;
@@ -9,9 +8,8 @@ namespace JCJ
     /// 확성기로 방패줄을 지휘한다. 명령 중에는 줄이 멈춰 서고, 약점을 부수면 쉴드가 깨진다.
     /// 시간이 다 되면 방패줄이 한꺼번에 바리케이드를 민다.
     /// </summary>
-    public sealed class IncitePattern : BossPattern
+    public sealed class IncitePattern : WeakPointPattern
     {
-        [SerializeField] internal EnemyWeakPoint[] weakPoints = Array.Empty<EnemyWeakPoint>();
         [SerializeField, Min(0.5f)] private float orderTime = 5f;
         [Tooltip("명령을 막지 못했을 때 방패줄 한 명이 미는 피해 배율")]
         [SerializeField, Min(0)] private float slamDamageScale = 0.6f;
@@ -42,8 +40,7 @@ namespace JCJ
         /// <returns>끝까지 명령했으면 true, 약점이 모두 부서졌으면 false</returns>
         private async UniTask<bool> OrderAsync(AttackContext context, float seconds, CancellationToken token)
         {
-            foreach (var weakPoint in weakPoints)
-                if (weakPoint) weakPoint.Open();
+            OpenWeakPoints();
             context.View.BeginTelegraph(seconds, telegraphColor);
             Warning = warning;
             try
@@ -61,22 +58,8 @@ namespace JCJ
                 CastRatio = 0f;
                 Warning = "";
                 context.View.EndTelegraph();
-                foreach (var weakPoint in weakPoints)
-                    if (weakPoint) weakPoint.SetExposed(false);
+                CloseWeakPoints();
             }
-        }
-
-        // 에디터에서 지운 약점이 목록에 빈 칸으로 남아도 명령이 멈추지 않게 건너뛴다.
-        private bool AllBroken()
-        {
-            var broken = false;
-            foreach (var weakPoint in weakPoints)
-            {
-                if (!weakPoint) continue;
-                if (!weakPoint.IsBroken) return false;
-                broken = true;
-            }
-            return broken;
         }
     }
 }

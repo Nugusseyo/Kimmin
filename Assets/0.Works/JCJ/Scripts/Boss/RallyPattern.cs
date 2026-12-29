@@ -10,9 +10,8 @@ namespace JCJ
     /// 확성기로 주변 적을 북돋운다. 연설 중에는 일반 적이 빨라지고 세지며,
     /// 확성기를 부수면 강화가 풀리고 보스가 기절한다.
     /// </summary>
-    public sealed class RallyPattern : BossPattern
+    public sealed class RallyPattern : WeakPointPattern
     {
-        [SerializeField] internal EnemyWeakPoint[] weakPoints = Array.Empty<EnemyWeakPoint>();
         [Tooltip("연설하는 동안 돌아가며 보여줄 말. 비우면 Warning을 그대로 쓴다")]
         [SerializeField] internal string[] lines = Array.Empty<string>();
         [SerializeField, Min(0.5f)] private float rallyTime = 5f;
@@ -42,8 +41,7 @@ namespace JCJ
         /// <returns>끝까지 연설했으면 true, 약점이 모두 부서졌으면 false</returns>
         private async UniTask<bool> SpeakAsync(AttackContext context, float seconds, CancellationToken token)
         {
-            foreach (var weakPoint in weakPoints)
-                if (weakPoint) weakPoint.Open();
+            OpenWeakPoints();
             context.View.BeginTelegraph(seconds, telegraphColor);
             PickLine();
             RallyNearby();
@@ -70,8 +68,7 @@ namespace JCJ
                 CastRatio = 0f;
                 Warning = "";
                 context.View.EndTelegraph();
-                foreach (var weakPoint in weakPoints)
-                    if (weakPoint) weakPoint.SetExposed(false);
+                CloseWeakPoints();
             }
         }
 
@@ -105,19 +102,6 @@ namespace JCJ
             foreach (var enemy in rallied)
                 if (enemy) enemy.ClearRally();
             rallied.Clear();
-        }
-
-        // 에디터에서 지운 약점이 목록에 빈 칸으로 남아도 연설이 멈추지 않게 건너뛴다.
-        private bool AllBroken()
-        {
-            var broken = false;
-            foreach (var weakPoint in weakPoints)
-            {
-                if (!weakPoint) continue;
-                if (!weakPoint.IsBroken) return false;
-                broken = true;
-            }
-            return broken;
         }
     }
 }

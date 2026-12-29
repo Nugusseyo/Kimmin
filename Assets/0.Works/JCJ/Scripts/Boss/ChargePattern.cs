@@ -1,4 +1,3 @@
-using System;
 using System.Threading;
 using Cysharp.Threading.Tasks;
 using UnityEngine;
@@ -6,12 +5,11 @@ using UnityEngine;
 namespace JCJ
 {
     /// <summary>모으는 동안 약점을 연다. 모두 부수면 공격이 취소되고, 실패하면 거대한 소리 파동이 날아간다.</summary>
-    public sealed class ChargePattern : BossPattern
+    public sealed class ChargePattern : WeakPointPattern
     {
         private const float WaveTime = 0.4f;
         private const float ChargedScale = 0.3f;
 
-        [SerializeField] internal EnemyWeakPoint[] weakPoints = Array.Empty<EnemyWeakPoint>();
         [SerializeField] internal Transform muzzle;
         [Tooltip("총구에서 부풀다가 플레이어에게 날아가는 파동. 평소에는 꺼 둔다. 비우면 바로 피해를 준다")]
         [SerializeField] internal Transform shockwave;
@@ -52,8 +50,7 @@ namespace JCJ
         /// <returns>끝까지 모았으면 true, 약점이 모두 부서졌으면 false</returns>
         private async UniTask<bool> ChargeAsync(AttackContext context, float seconds, CancellationToken token)
         {
-            foreach (var weakPoint in weakPoints)
-                if (weakPoint) weakPoint.Open();
+            OpenWeakPoints();
             context.View.BeginTelegraph(seconds, telegraphColor);
             context.View.BeginCharge();
             Warning = "";
@@ -74,8 +71,7 @@ namespace JCJ
                 HideWave();
                 context.View.EndCharge();
                 context.View.EndTelegraph();
-                foreach (var weakPoint in weakPoints)
-                    if (weakPoint) weakPoint.SetExposed(false);
+                CloseWeakPoints();
             }
         }
 
@@ -112,19 +108,6 @@ namespace JCJ
         private void HideWave()
         {
             if (shockwave) shockwave.gameObject.SetActive(false);
-        }
-
-        // 에디터에서 지운 약점이 목록에 빈 칸으로 남아도 패턴이 멈추지 않게 건너뛴다.
-        private bool AllBroken()
-        {
-            var broken = false;
-            foreach (var weakPoint in weakPoints)
-            {
-                if (!weakPoint) continue;
-                if (!weakPoint.IsBroken) return false;
-                broken = true;
-            }
-            return broken;
         }
     }
 }

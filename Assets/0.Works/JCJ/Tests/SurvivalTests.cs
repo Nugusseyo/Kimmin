@@ -31,12 +31,18 @@ namespace JCJ.Tests
             minion = CreateMelee();
             config = Track(ScriptableObject.CreateInstance<SurvivalConfig>());
             config.Duration = 60f;
-            config.BossTime = 30f;
-            config.BossPrefab = CreateMelee(data =>
+            config.bosses = new[]
             {
-                data.MaxHealth = 1000f;
-                data.IsBoss = true;
-            });
+                new SurvivalConfig.BossSpawn
+                {
+                    time = 30f,
+                    prefab = CreateMelee(data =>
+                    {
+                        data.MaxHealth = 1000f;
+                        data.IsBoss = true;
+                    }),
+                },
+            };
             // 순서를 섞어 두어도 시작 시각대로 진행해야 한다.
             config.phases = new[] { Wave(20f), Wave(0f), Wave(10f) };
             director = CreateObject("Director").AddComponent<SurvivalDirector>();
@@ -117,6 +123,60 @@ namespace JCJ.Tests
             Assert.IsEmpty(bosses, "시간을 건너뛰어도 경고 없이 나오지 않는다");
             Run(0.5f);
             Assert.AreEqual(1, bosses.Count);
+        }
+
+        [Test]
+        public void NextBoss_WaitsUntilThePreviousFalls()
+        {
+            var second = CreateMelee(data =>
+            {
+                data.MaxHealth = 800f;
+                data.IsBoss = true;
+            });
+            config.bosses = new[]
+            {
+                config.bosses[0],
+                new SurvivalConfig.BossSpawn { time = 40f, prefab = second },
+            };
+            director.Begin();
+            Run(33.5f);
+            Assert.AreEqual(1, bosses.Count);
+            Run(10f);
+            Assert.AreEqual(1, bosses.Count, "앞 보스가 살아 있으면 다음이 나오지 않는다");
+            Assert.AreEqual(1, Events.Moments.Count, "앞 보스가 살아 있으면 다음을 경고하지 않는다");
+
+            bosses[0].Health.TakeDamage(new DamageInfo(99999f));
+            Run(Frame);
+            CollectionAssert.AreEqual(new[] { BossMoment.Incoming, BossMoment.Incoming }, Events.Moments);
+            Run(2.8f);
+            Assert.AreEqual(1, bosses.Count, "경고하고 3초 뒤에 다음이 나온다");
+            Run(0.4f);
+            Assert.AreEqual(2, bosses.Count);
+            Assert.AreSame(second.Data, bosses[1].Data);
+        }
+
+        [Test]
+        public void BossProgress_FollowsTheNextBossTime()
+        {
+            config.bosses = new[]
+            {
+                config.bosses[0],
+                new SurvivalConfig.BossSpawn
+                {
+                    time = 40f,
+                    prefab = CreateMelee(data => data.IsBoss = true),
+                },
+            };
+            director.Begin();
+            Run(20f);
+            Assert.AreEqual(20f / 30f, director.BossProgress, 0.02f);
+            Run(13.5f);
+            Assert.AreEqual(1, bosses.Count);
+            Assert.AreEqual(33.5f / 40f, director.BossProgress, 0.02f, "첫 보스가 나온 뒤에는 다음 보스 시각을 본다");
+            bosses[0].Health.TakeDamage(new DamageInfo(99999f));
+            Run(10f);
+            Assert.AreEqual(2, bosses.Count);
+            Assert.AreEqual(1f, director.BossProgress, "마지막이 나온 뒤에는 1이다");
         }
 
         [Test]

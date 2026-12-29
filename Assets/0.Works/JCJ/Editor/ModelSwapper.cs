@@ -71,7 +71,11 @@ namespace JCJ.Editor
 
         private void Run(GameObject model, RuntimeAnimatorController controller, string controllerPath)
         {
+            var group = Undo.GetCurrentGroup();
             CreateModel(model);
+            // 만들기와 소품 옮기기가 한 묶음이면, 취소할 때 새 모델로 옮긴 소품까지 함께 지워진다. 나눴다가 끝에서 합친다.
+            Undo.IncrementCurrentGroup();
+            Undo.SetCurrentGroupName(UndoName);
             // 동작은 옛 모델이 온전할 때 옮긴다.
             var motion = controller ? controller : CarryMotion(controllerPath);
             FindProps();
@@ -96,11 +100,25 @@ namespace JCJ.Editor
                 problems.Add("EnemyView의 Outfits: 새 모델이 쓰는 머티리얼이 목록에 없어 옷 색이 무작위로 바뀌지 않는다. " +
                              "색을 바꾸려면 새 모델의 머티리얼로 목록을 다시 채운다");
 
-            newAnimator.runtimeAnimatorController = motion;
+            SetController(motion);
             newAnimator.applyRootMotion = false;
             newAnimator.cullingMode = oldAnimator.cullingMode;
             RecordChanges();
             Undo.DestroyObjectImmediate(oldModel.gameObject);
+            Undo.CollapseUndoOperations(group);
+        }
+
+        // 컨트롤러를 넣으면 본이 모델 파일에 저장된 자세로 돌아간다. 바로 세운 자세와 체형을 되살린다.
+        private void SetController(RuntimeAnimatorController controller)
+        {
+            var pose = newModel.GetComponentsInChildren<Transform>(true).Where(item => !IsInProp(item))
+                .Select(item => (item, item.localPosition, item.localRotation, item.localScale)).ToArray();
+            newAnimator.runtimeAnimatorController = controller;
+            foreach (var (item, position, rotation, scale) in pose)
+            {
+                item.SetLocalPositionAndRotation(position, rotation);
+                item.localScale = scale;
+            }
         }
 
         // 새 모델은 프리팹 안의 프리팹이라, 바꾼 값을 알려 주지 않으면 저장할 때 모델 파일의 값으로 돌아간다.

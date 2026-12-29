@@ -50,7 +50,7 @@ namespace JCJ
         public override void Tick(float deltaTime)
         {
             // 기절한 동안 분노하면 파란 몸과 '기절했다' 문구에 분노 신호가 겹치므로 깨어난 뒤로 미룬다.
-            if (IsEnraged || IsStunned || context.Health.Ratio > enrageHealthRatio) return;
+            if (!HasEnragedPatterns || IsEnraged || IsStunned || context.Health.Ratio > enrageHealthRatio) return;
             IsEnraged = true;
             // 하던 공격이 끝난 뒤 2페이즈의 첫 패턴부터 시작한다.
             if (HasEnragedPatterns) next = 0;
