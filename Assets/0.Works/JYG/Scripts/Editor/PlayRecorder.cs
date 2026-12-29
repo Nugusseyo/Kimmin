@@ -105,6 +105,7 @@ namespace JYG.EditorTools
             _lastUpgrades = CountUpgrades();
 
             _director.BossSpawned += OnBossSpawned;
+            _director.WaveRewarded += OnWaveRewarded;
             EnemyEvents.Killed += OnKilled;
             if (_ultimate != null) _ultimate.Used += OnUltimateUsed;
             if (_items != null) _items.Used += OnItemUsed;
@@ -127,7 +128,11 @@ namespace JYG.EditorTools
             }
             finally
             {
-                if (_director != null) _director.BossSpawned -= OnBossSpawned;
+                if (_director != null)
+                {
+                    _director.BossSpawned -= OnBossSpawned;
+                    _director.WaveRewarded -= OnWaveRewarded;
+                }
                 EnemyEvents.Killed -= OnKilled;
                 if (_ultimate != null) _ultimate.Used -= OnUltimateUsed;
                 if (_items != null) _items.Used -= OnItemUsed;
@@ -251,6 +256,11 @@ namespace JYG.EditorTools
             if (_segment == null) return;
             _segment.kills++;
             _segment.gold += info.Gold;
+        }
+
+        private void OnWaveRewarded(int gold)
+        {
+            if (_segment != null) _segment.gold += gold;
         }
 
         private void OnItemUsed(InstantItemDataSO item)

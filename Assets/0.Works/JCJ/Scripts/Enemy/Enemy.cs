@@ -220,7 +220,7 @@ namespace JCJ
         private void BeginAttack()
         {
             State = EnemyState.Attacking;
-            if (attack) attack.Begin(new AttackContext(data, AttackDamage, context, health, view));
+            if (attack) attack.Begin(new AttackContext(this, AttackDamage, context, view));
         }
 
         private void OnDamaged(DamageInfo info)

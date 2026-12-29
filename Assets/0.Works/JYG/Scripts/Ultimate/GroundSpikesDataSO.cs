@@ -2,19 +2,32 @@ using UnityEngine;
 
 namespace JYG.Weapons
 {
-    /// <summary>고슴도치의 궁극기. 탄창을 다 쏠 때까지 총알 대신, 조준한 적이 있는 거리까지 부채꼴로 바닥에서 가시가 솟는다.</summary>
+    /// <summary>
+    /// 고슴도치의 궁극기. 정해진 시간 동안 총알 대신, 조준한 적이 있는 거리까지 부채꼴로 바닥에서 가시가 솟는다.
+    /// 그동안 플레이어는 몸에 가시를 둘러 다치지 않고, 때린 적이 되찔린다.
+    /// </summary>
     [CreateAssetMenu(fileName = "GroundSpikes", menuName = "JYG/Ultimate/Ground Spikes")]
     public class GroundSpikesDataSO : UltimateDataSO
     {
+        [field: Header("시간")]
+        [field: Tooltip("이어지는 시간(초). 게이지를 절반만 썼어도 같다")]
+        [field: SerializeField, Min(0f)] public float Duration { get; private set; } = 5f;
+
         [field: Header("총")]
         [field: Tooltip("게이지를 가득 채워 썼을 때 늘어나는 공격력의 비율. 0.5면 1.5배가 된다. 게이지를 절반만 썼으면 절반만 늘어난다")]
         [field: SerializeField, Min(0f)] public float DamageBonus { get; private set; } = 0.5f;
         [field: Tooltip("바닥 가시 하나의 피해. 산탄 한 발이 모두 맞았을 때의 피해에 이만큼 곱한다")]
-        [field: SerializeField, Min(0f)] public float DamageRatio { get; private set; } = 0.5f;
+        [field: SerializeField, Min(0f)] public float DamageRatio { get; private set; } = 0.2f;
         [field: Tooltip("다음 발을 쏠 수 있을 때까지의 시간(초)")]
         [field: SerializeField, Min(0f)] public float FireInterval { get; private set; } = 0.25f;
 
-        [field: Header("가시")]
+        [field: Header("몸에 두른 가시")]
+        [field: Tooltip("플레이어를 때린 적이 되찔리는 피해. 산탄 한 발이 모두 맞았을 때의 피해에 이만큼 곱한다")]
+        [field: SerializeField, Min(0f)] public float CounterRatio { get; private set; } = 0.5f;
+        [field: Tooltip("같은 적은 이 시간(초)에 한 번만 되찔린다. 보스가 한꺼번에 쏜 여러 발이 모두 보스에게 돌아가지 않게 한다")]
+        [field: SerializeField, Min(0f)] public float CounterInterval { get; private set; } = 0.5f;
+
+        [field: Header("바닥 가시")]
         [field: SerializeField] public GroundSpikes SpikesPrefab { get; private set; }
         [field: Tooltip("부채꼴로 퍼지는 줄의 수")]
         [field: SerializeField, Min(1)] public int Rows { get; private set; } = 5;
@@ -32,6 +45,8 @@ namespace JYG.Weapons
         [field: SerializeField, Min(1f)] public float Speed { get; private set; } = 45f;
 
         [field: Header("강화")]
+        [field: Tooltip("강화 한 단계마다 더 이어지는 시간(초). 한 무기를 다섯 번 강화할 때마다 한 단계다")]
+        [field: SerializeField, Min(0f)] public float TimePerStage { get; private set; } = 1f;
         [field: Tooltip("강화 한 단계마다 늘어나는 줄의 수")]
         [field: SerializeField, Min(0)] public int RowsPerStage { get; private set; } = 1;
         [field: Tooltip("늘어난 줄 하나마다 피해가 늘어나는 비율")]

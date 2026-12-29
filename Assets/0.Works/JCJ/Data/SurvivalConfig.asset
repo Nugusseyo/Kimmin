@@ -15,6 +15,8 @@ MonoBehaviour:
   <Duration>k__BackingField: 0
   <RestTime>k__BackingField: 6
   <WaveRestTime>k__BackingField: 5
+  waveGold: 0
+  waveGoldStep: 2.5
   bosses:
   - time: 120
     prefab: {fileID: 7604553672625277621, guid: 9cacb255bf0a23042b881ed8b3af865e, type: 3}
@@ -30,9 +32,9 @@ MonoBehaviour:
   maxShieldEnemies: 3
   endless:
     waveLength: 40
-    health: 1.07
+    health: 1.1
     shield: 1.1
-    damage: 1.045
+    damage: 1.05
     gold: 1.03
     spawnInterval: 0.985
     minSpawnInterval: 1.1
@@ -41,10 +43,10 @@ MonoBehaviour:
     eliteChance: 0.01
     maxEliteChance: 0.25
     bossInterval: 120
-    bossHealth: 1.6
-    bossDamage: 1.25
+    bossHealth: 2
+    bossDamage: 1.35
     bossGold: 1.4
-  <HealthScale>k__BackingField: 1
+  <HealthScale>k__BackingField: 3
   <DamageScale>k__BackingField: 0.18
   phases:
   - startTime: 0
@@ -98,9 +100,9 @@ MonoBehaviour:
   - startTime: 120
     openingCount: 3
     spawnInterval: 2
-    healthMultiplier: 1.15
+    healthMultiplier: 1.2
     shieldMultiplier: 1
-    damageMultiplier: 1.05
+    damageMultiplier: 1.1
     goldMultiplier: 0.85
     eliteChance: 0.06
     shieldEnemyInterval: 45
@@ -116,9 +118,9 @@ MonoBehaviour:
   - startTime: 160
     openingCount: 4
     spawnInterval: 1.85
-    healthMultiplier: 1.2
+    healthMultiplier: 1.3
     shieldMultiplier: 1.05
-    damageMultiplier: 1.1
+    damageMultiplier: 1.15
     goldMultiplier: 0.9
     eliteChance: 0.07
     shieldEnemyInterval: 36
@@ -134,9 +136,9 @@ MonoBehaviour:
   - startTime: 200
     openingCount: 4
     spawnInterval: 1.7
-    healthMultiplier: 1.3
+    healthMultiplier: 1.45
     shieldMultiplier: 1.15
-    damageMultiplier: 1.15
+    damageMultiplier: 1.2
     goldMultiplier: 1
     eliteChance: 0.08
     shieldEnemyInterval: 30

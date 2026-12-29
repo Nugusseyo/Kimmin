@@ -656,6 +656,17 @@ namespace JCJ.Tests
             Assert.AreNotEqual(open, Marker().GetComponent<ReticleGraphic>().color, "쏴도 앞의 적에게 맞는다");
         }
 
+        [TestCase(true)]
+        [TestCase(false)]
+        public void WeakPointMarker_IsEmphasizedOnlyOnBosses(bool isBoss)
+        {
+            var prefab = CreateEnemy(data => data.IsBoss = isBoss);
+            AddWeakPoint(prefab);
+            Spawn(prefab);
+            for (var i = 0; i < 10; i++) hud.Tick(Frame);
+            Assert.AreEqual(isBoss, Marker().GetComponentInChildren<WeakPointFlare>(true).enabled);
+        }
+
         [Test]
         public void WeakPointMarker_FollowsWhetherTheWeakPointIsOpen()
         {

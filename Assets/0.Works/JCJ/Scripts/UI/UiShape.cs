@@ -108,6 +108,67 @@ namespace JCJ
             }
         }
 
+        /// <summary>+ 모양으로 뻗는 빛. 축이 가장 밝고 옆과 끝으로 갈수록 사라져 테두리가 없다.</summary>
+        /// <param name="waist">빛줄기 사이가 파인 곳까지의 거리. 작을수록 가늘다</param>
+        public static void AddLightCross(VertexHelper vh, float length, float waist, Color tint)
+        {
+            var clear = tint;
+            clear.a = 0f;
+            var first = vh.currentVertCount;
+            AddVertex(vh, Vector2.zero, tint);
+            for (var i = 0; i < 8; i++) AddVertex(vh, Direction(i * 45f) * (i % 2 == 0 ? length : waist), clear);
+            for (var i = 0; i < 8; i++) vh.AddTriangle(first, first + 1 + i, first + 1 + (i + 1) % 8);
+        }
+
+        /// <summary>가운데 선이 가장 밝고 양옆으로 사라지는 호.</summary>
+        public static void AddLightArc(VertexHelper vh, float distance, float half, float start, float sweep, Color tint)
+        {
+            var clear = tint;
+            clear.a = 0f;
+            var steps = Mathf.Max(1, Mathf.CeilToInt(sweep / DegreesPerStep));
+            var first = vh.currentVertCount;
+            for (var i = 0; i <= steps; i++)
+            {
+                var direction = Direction(start + sweep * i / steps);
+                AddVertex(vh, direction * (distance - half), clear);
+                AddVertex(vh, direction * distance, tint);
+                AddVertex(vh, direction * (distance + half), clear);
+            }
+            for (var i = 0; i < steps; i++)
+                for (var band = 0; band < 2; band++)
+                {
+                    var a = first + i * 3 + band;
+                    vh.AddTriangle(a, a + 1, a + 4);
+                    vh.AddTriangle(a, a + 4, a + 3);
+                }
+        }
+
+        /// <summary>가운데가 밝고 바깥으로 사라지는 둥근 빛.</summary>
+        public static void AddGlow(VertexHelper vh, float size, Color tint)
+        {
+            const int steps = 32;
+            var middle = tint;
+            var clear = tint;
+            middle.a *= 0.4f;
+            clear.a = 0f;
+            var first = vh.currentVertCount;
+            AddVertex(vh, Vector2.zero, tint);
+            for (var i = 0; i < steps; i++)
+            {
+                var direction = Direction(360f * i / steps);
+                AddVertex(vh, direction * (size * 0.45f), middle);
+                AddVertex(vh, direction * size, clear);
+            }
+            for (var i = 0; i < steps; i++)
+            {
+                var a = first + 1 + i * 2;
+                var b = first + 1 + (i + 1) % steps * 2;
+                vh.AddTriangle(first, a, b);
+                vh.AddTriangle(a, a + 1, b + 1);
+                vh.AddTriangle(a, b + 1, b);
+            }
+        }
+
         private static void AddVertex(VertexHelper vh, Vector2 position, Color tint) =>
             vh.AddVert(position, tint, Vector4.zero);
     }

@@ -16,7 +16,7 @@ namespace JCJ
             if (offset.magnitude > Context.Data.AttackRange + extraReach) return;
             var target = Context.MeleeTarget;
             var damage = target == Context.Target ? Context.Damage : Context.Damage * coverDamageScale;
-            target.TakeDamage(new DamageInfo(damage, Context.TargetPoint.position, offset.normalized));
+            target.TakeDamage(new DamageInfo(damage, Context.TargetPoint.position, offset.normalized, attacker: Context.Attacker));
         }
     }
 }

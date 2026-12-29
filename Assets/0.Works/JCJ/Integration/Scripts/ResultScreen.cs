@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace JCJ.Integration
 {
-    /// <summary>처치 수와 골드를 세다가, 버텨 내거나 쓰러지면 결과 화면에 넘긴다.</summary>
+    /// <summary>처치 수와 번 골드를 세다가, 버텨 내거나 쓰러지면 결과 화면에 넘긴다.</summary>
     public sealed class ResultScreen : MonoBehaviour
     {
         [SerializeField] private SurvivalDirector director;
@@ -19,6 +19,7 @@ namespace JCJ.Integration
         private void OnEnable()
         {
             EnemyEvents.Killed += OnKilled;
+            director.WaveRewarded += OnWaveRewarded;
             director.Cleared += OnCleared;
             director.Failed += OnFailed;
         }
@@ -26,6 +27,7 @@ namespace JCJ.Integration
         private void OnDisable()
         {
             EnemyEvents.Killed -= OnKilled;
+            director.WaveRewarded -= OnWaveRewarded;
             director.Cleared -= OnCleared;
             director.Failed -= OnFailed;
         }
@@ -36,6 +38,7 @@ namespace JCJ.Integration
             gold += info.Gold;
         }
 
+        private void OnWaveRewarded(int reward) => gold += reward;
         private void OnCleared() => StartCoroutine(ShowResult(true));
         private void OnFailed() => StartCoroutine(ShowResult(false));
 

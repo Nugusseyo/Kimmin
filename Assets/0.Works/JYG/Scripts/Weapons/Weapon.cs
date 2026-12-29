@@ -95,6 +95,8 @@ namespace JYG.Weapons
         public float ChargeTime => GetStat(WeaponStatType.ChargeTime);
         public float MinChargePower => GetStat(WeaponStatType.MinChargePower);
         public float MaxChargePower => GetStat(WeaponStatType.MaxChargePower);
+        /// <summary>더 모을 수 없는 정도. 1이면 100%다.</summary>
+        public float MaxChargeRatio => Mathf.Max(1f, GetStat(WeaponStatType.MaxChargeRatio));
         public float PoisonDamage => GetStat(WeaponStatType.PoisonDamage);
         public float PoisonDuration => GetStat(WeaponStatType.PoisonDuration);
         public virtual float SprayRange => GetStat(WeaponStatType.SprayRange);
@@ -121,6 +123,7 @@ namespace JYG.Weapons
             _stats[WeaponStatType.ChargeTime] = new WeaponStat(data.ChargeTime);
             _stats[WeaponStatType.MinChargePower] = new WeaponStat(data.MinChargePower);
             _stats[WeaponStatType.MaxChargePower] = new WeaponStat(data.MaxChargePower);
+            _stats[WeaponStatType.MaxChargeRatio] = new WeaponStat(data.MaxChargeRatio);
             _stats[WeaponStatType.PoisonDamage] = new WeaponStat(data.PoisonDamage);
             _stats[WeaponStatType.PoisonDuration] = new WeaponStat(data.PoisonDuration);
             _stats[WeaponStatType.SprayRange] = new WeaponStat(data.SprayRange);
@@ -174,15 +177,6 @@ namespace JYG.Weapons
         public virtual void ExecuteUltimate(float power)
         {
             Deplete();
-        }
-
-        /// <summary>탄창을 가득 채우는 대신 장전 횟수를 모두 없앤다. 이 탄창을 다 쏠 때까지 장전할 수 없다.</summary>
-        protected void LoadLastMagazine()
-        {
-            CancelReload();
-            CurrentAmmo = MagazineSize;
-            RemainingReloads = 0;
-            Changed?.Invoke();
         }
 
         /// <summary>남은 총알과 장전 횟수를 모두 없앤다. 다 쓴 무기처럼 다음 무기로 교체된다.</summary>

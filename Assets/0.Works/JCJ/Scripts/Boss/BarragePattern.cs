@@ -109,6 +109,6 @@ namespace JCJ
 
         private void Fire(in AttackContext context, EnemyProjectile prefab, float speed, float scale, Vector3 bend) =>
             context.Projectiles.Fire(prefab, muzzle.position, context.TargetPoint, context.Target, speed,
-                context.Damage * scale, bend);
+                context.Damage * scale, bend, context.Attacker);
     }
 }

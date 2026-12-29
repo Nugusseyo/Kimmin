@@ -14,7 +14,7 @@ namespace JCJ
         {
             var origin = muzzle ? muzzle.position : transform.position;
             Context.Projectiles.Fire(projectilePrefab, origin, Context.TargetPoint, Context.Target,
-                projectileSpeed, Context.Damage, Vector3.up * arcHeight);
+                projectileSpeed, Context.Damage, Vector3.up * arcHeight, Context.Attacker);
         }
     }
 }

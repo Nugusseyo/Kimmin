@@ -15,7 +15,7 @@ MonoBehaviour:
   <DisplayName>k__BackingField: "\uBC8C \uC2A4\uB098\uC774\uD37C"
   <WeaponPrefab>k__BackingField: {fileID: 23551176184492205, guid: 8f7f3475a73e1c144a1cdd100706dcb1, type: 3}
   <ProjectilePrefab>k__BackingField: {fileID: 0}
-  <Damage>k__BackingField: 35
+  <Damage>k__BackingField: 105
   <ProjectileCount>k__BackingField: 1
   <MagazineSize>k__BackingField: 3
   <ReloadCount>k__BackingField: 1
@@ -32,7 +32,8 @@ MonoBehaviour:
   <ChargeTime>k__BackingField: 1.5
   <MinChargePower>k__BackingField: 0.5
   <MaxChargePower>k__BackingField: 2
-  <PoisonDamage>k__BackingField: 10
+  <MaxChargeRatio>k__BackingField: 1.5
+  <PoisonDamage>k__BackingField: 30
   <PoisonDuration>k__BackingField: 4
   <SprayRange>k__BackingField: 7
   <BulletDamageRate>k__BackingField: 1

@@ -14,16 +14,26 @@ namespace JJM.Shop
         [Tooltip("새로고침할 때마다 다음 가격에 더하는 골드")]
         [SerializeField, Min(0)] int rerollPriceStep = 25;
         public UpgradeRule[] commonRules = {
-            new UpgradeRule("전체 공격력","%",0,10,150),
-            new UpgradeRule("최대 체력"," HP",0,20,100),
-            new UpgradeRule("스킬 충전량","%",0,15,100),
-            new UpgradeRule("피해 감소","%",0,5,150)
+            new UpgradeRule("전체 공격력","%",0,6,300) { priceStep = 150 },
+            new UpgradeRule("최대 체력"," HP",0,15,150) { priceStep = 75 },
+            new UpgradeRule("스킬 충전량","%",0,10,180) { priceStep = 90 },
+            new UpgradeRule("피해 감소","%",0,4,220) { priceStep = 90 }
         };
         public RunShop Run { get; private set; }
         public event Action BalanceChanged;
         GoldWallet wallet;
         public UpgradeShop Shop => shops[view.Weapon];
         public event Action<WeaponType, UpgradeStat, float> Upgraded;
+        /// <summary>지금 가진 골드로 살 수 있는 강화나 아이템이 하나라도 있는지.</summary>
+        public bool HasAffordable
+        {
+            get
+            {
+                foreach (var shop in shops.Values)
+                    if (shop.CanBuyAny) return true;
+                return Run.CanBuyAny;
+            }
+        }
 
         void Awake()
         {

@@ -27,6 +27,7 @@ namespace JCJ
         private Transform targetPoint;
         private IDamageable target;
         private Action<EnemyProjectile> finished;
+        private Enemy attacker;
         private Vector3 origin;
         private Vector3 bend;
         private float speed;
@@ -42,7 +43,7 @@ namespace JCJ
 
         /// <param name="curve">날아가는 도중 바깥으로 가장 멀리 벌어지는 정도</param>
         internal void Launch(Transform aimPoint, IDamageable damageTarget, float flySpeed, float amount, Vector3 curve,
-            Action<EnemyProjectile> onFinished)
+            Action<EnemyProjectile> onFinished, Enemy shooter = null)
         {
             targetPoint = aimPoint;
             target = damageTarget;
@@ -50,6 +51,7 @@ namespace JCJ
             damage = amount;
             bend = curve;
             finished = onFinished;
+            attacker = shooter;
             origin = transform.position;
             health = maxHealth;
             if (tint == null)
@@ -103,13 +105,14 @@ namespace JCJ
             UpdateShotRadius();
             if (progress < 1f) return;
 
-            if (target.IsAlive) target.TakeDamage(new DamageInfo(damage, to, (to - origin).normalized));
+            if (target.IsAlive) target.TakeDamage(new DamageInfo(damage, to, (to - origin).normalized, attacker: attacker));
             Finish();
         }
 
         private void OnDisable()
         {
             finished = null;
+            attacker = null;
             target = null;
             targetPoint = null;
         }

@@ -580,7 +580,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: d48755de7147d4741bb07f37879dfec6, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 981700ff7ca440e28054545eccf162d6, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -2429,11 +2429,11 @@ MonoBehaviour:
   plate: {fileID: 9164086956950018896}
   blockOn: {fileID: 21300000, guid: 3a579ae2cd52f7640b1257ce13846129, type: 3}
   blockOff: {fileID: 21300000, guid: 3e7d6e7570b97e849a598157d5b1c109, type: 3}
-  plateOn: {fileID: 21300000, guid: d48755de7147d4741bb07f37879dfec6, type: 3}
-  plateOff: {fileID: 21300000, guid: 4d52be3735f8e9f428be46f5deee945c, type: 3}
+  plateOn: {fileID: 21300000, guid: 981700ff7ca440e28054545eccf162d6, type: 3}
+  plateOff: {fileID: 21300000, guid: a9af818655db42aa9ce48a5438eb3045, type: 3}
   priceColor: {r: 0.07058824, g: 0.06666667, b: 0.078431375, a: 1}
-  shortColor: {r: 1, g: 0.41568628, b: 0.41568628, a: 1}
-  maxColor: {r: 0.7882353, g: 0.7764706, b: 0.83137256, a: 1}
+  shortColor: {r: 0.972549, g: 0.96862745, b: 0.95686275, a: 1}
+  maxColor: {r: 0.972549, g: 0.96862745, b: 0.95686275, a: 1}
   itemSummary: {fileID: 5310255462680151671}
   itemDetail: {fileID: 3271305111163977341}
   itemIcon: {fileID: 3015040836014171061}
@@ -2822,7 +2822,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: d48755de7147d4741bb07f37879dfec6, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 981700ff7ca440e28054545eccf162d6, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -3020,11 +3020,11 @@ MonoBehaviour:
   plate: {fileID: 4922496408564612144}
   blockOn: {fileID: 21300000, guid: 3a579ae2cd52f7640b1257ce13846129, type: 3}
   blockOff: {fileID: 21300000, guid: 3e7d6e7570b97e849a598157d5b1c109, type: 3}
-  plateOn: {fileID: 21300000, guid: d48755de7147d4741bb07f37879dfec6, type: 3}
-  plateOff: {fileID: 21300000, guid: 4d52be3735f8e9f428be46f5deee945c, type: 3}
+  plateOn: {fileID: 21300000, guid: 981700ff7ca440e28054545eccf162d6, type: 3}
+  plateOff: {fileID: 21300000, guid: a9af818655db42aa9ce48a5438eb3045, type: 3}
   priceColor: {r: 0.07058824, g: 0.06666667, b: 0.078431375, a: 1}
-  shortColor: {r: 1, g: 0.41568628, b: 0.41568628, a: 1}
-  maxColor: {r: 0.7882353, g: 0.7764706, b: 0.83137256, a: 1}
+  shortColor: {r: 0.972549, g: 0.96862745, b: 0.95686275, a: 1}
+  maxColor: {r: 0.972549, g: 0.96862745, b: 0.95686275, a: 1}
   itemSummary: {fileID: 6081099758931137485}
   itemDetail: {fileID: 5187557946682515135}
   itemIcon: {fileID: 8371998390067391989}
@@ -3398,7 +3398,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: d48755de7147d4741bb07f37879dfec6, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 981700ff7ca440e28054545eccf162d6, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -3733,11 +3733,11 @@ MonoBehaviour:
   plate: {fileID: 3098316087455726008}
   blockOn: {fileID: 21300000, guid: 3a579ae2cd52f7640b1257ce13846129, type: 3}
   blockOff: {fileID: 21300000, guid: 3e7d6e7570b97e849a598157d5b1c109, type: 3}
-  plateOn: {fileID: 21300000, guid: d48755de7147d4741bb07f37879dfec6, type: 3}
-  plateOff: {fileID: 21300000, guid: 4d52be3735f8e9f428be46f5deee945c, type: 3}
+  plateOn: {fileID: 21300000, guid: 981700ff7ca440e28054545eccf162d6, type: 3}
+  plateOff: {fileID: 21300000, guid: a9af818655db42aa9ce48a5438eb3045, type: 3}
   priceColor: {r: 0.07058824, g: 0.06666667, b: 0.078431375, a: 1}
-  shortColor: {r: 1, g: 0.41568628, b: 0.41568628, a: 1}
-  maxColor: {r: 0.7882353, g: 0.7764706, b: 0.83137256, a: 1}
+  shortColor: {r: 0.972549, g: 0.96862745, b: 0.95686275, a: 1}
+  maxColor: {r: 0.972549, g: 0.96862745, b: 0.95686275, a: 1}
   itemSummary: {fileID: 2281557463313651128}
   itemDetail: {fileID: 7963036914238650504}
   itemIcon: {fileID: 6611437528278962380}
@@ -4097,7 +4097,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: d48755de7147d4741bb07f37879dfec6, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 981700ff7ca440e28054545eccf162d6, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -6498,8 +6498,8 @@ MonoBehaviour:
     - stat: 0
       title: "\uD3ED\uBC1C \uD53C\uD574"
       unit: 
-      initial: 85
-      increment: 12
+      initial: 255
+      increment: 58
       maxLevel: 5
       basePrice: 140
       priceStep: 60
@@ -6507,7 +6507,7 @@ MonoBehaviour:
       title: "\uD3ED\uBC1C \uBC18\uACBD"
       unit: m
       initial: 2.5
-      increment: 0.2
+      increment: 0.25
       maxLevel: 5
       basePrice: 100
       priceStep: 40
@@ -6515,7 +6515,7 @@ MonoBehaviour:
       title: "\uC7AC\uC7A5\uC804 \uC2DC\uAC04"
       unit: "\uCD08"
       initial: 2.8
-      increment: -0.2
+      increment: -0.26
       maxLevel: 5
       basePrice: 100
       priceStep: 40
@@ -6533,8 +6533,8 @@ MonoBehaviour:
     - stat: 0
       title: "\uBC1C\uB2F9 \uD53C\uD574"
       unit: 
-      initial: 10
-      increment: 1.6
+      initial: 30
+      increment: 7
       maxLevel: 5
       basePrice: 140
       priceStep: 60
@@ -6568,8 +6568,8 @@ MonoBehaviour:
     - stat: 7
       title: "\uCABC\uAE30 \uD53C\uD574"
       unit: 
-      initial: 3
-      increment: 0.4
+      initial: 9
+      increment: 2
       maxLevel: 5
       basePrice: 140
       priceStep: 60
@@ -6577,7 +6577,7 @@ MonoBehaviour:
       title: "\uBD80\uCC29 \uC2DC\uAC04"
       unit: "\uCD08"
       initial: 3
-      increment: 0.15
+      increment: 0.2
       maxLevel: 5
       basePrice: 100
       priceStep: 40
@@ -6585,7 +6585,7 @@ MonoBehaviour:
       title: "\uCD08\uB2F9 \uCABC\uAE30"
       unit: "\uD68C"
       initial: 4
-      increment: 0.25
+      increment: 0.3
       maxLevel: 5
       basePrice: 100
       priceStep: 40
@@ -6603,8 +6603,8 @@ MonoBehaviour:
     - stat: 0
       title: "\uAC00\uC2DC\uB2F9 \uD53C\uD574"
       unit: 
-      initial: 8
-      increment: 0.7
+      initial: 24
+      increment: 3.5
       maxLevel: 5
       basePrice: 140
       priceStep: 60
@@ -6620,14 +6620,14 @@ MonoBehaviour:
       title: "\uC7AC\uC7A5\uC804 \uC2DC\uAC04"
       unit: "\uCD08"
       initial: 2
-      increment: -0.12
+      increment: -0.16
       maxLevel: 5
       basePrice: 100
       priceStep: 40
     - stat: 6
       title: "\uD0C4 \uD37C\uC9D0 \uAC01\uB3C4"
       unit: "\uB3C4"
-      initial: 64
+      initial: 52
       increment: -3
       maxLevel: 5
       basePrice: 100
@@ -6638,8 +6638,8 @@ MonoBehaviour:
     - stat: 0
       title: "\uCE68 \uD53C\uD574"
       unit: 
-      initial: 35
-      increment: 6
+      initial: 105
+      increment: 32
       maxLevel: 5
       basePrice: 140
       priceStep: 60
@@ -6655,7 +6655,7 @@ MonoBehaviour:
       title: "\uCDA9\uC804 \uC2DC\uAC04"
       unit: "\uCD08"
       initial: 1.5
-      increment: -0.12
+      increment: -0.15
       maxLevel: 5
       basePrice: 100
       priceStep: 40
@@ -6663,7 +6663,7 @@ MonoBehaviour:
       title: "\uC57D\uC810 \uD53C\uD574\uC728"
       unit: '%'
       initial: 150
-      increment: 20
+      increment: 30
       maxLevel: 5
       basePrice: 100
       priceStep: 40
@@ -6673,8 +6673,8 @@ MonoBehaviour:
     - stat: 15
       title: "\uCD08\uB2F9 \uB3C5 \uD53C\uD574"
       unit: 
-      initial: 8
-      increment: 9
+      initial: 24
+      increment: 45
       maxLevel: 5
       basePrice: 140
       priceStep: 60
@@ -6690,7 +6690,7 @@ MonoBehaviour:
       title: "\uAC00\uC2A4 \uC9C0\uC18D \uC2DC\uAC04"
       unit: "\uCD08"
       initial: 2
-      increment: 0.4
+      increment: 0.5
       maxLevel: 5
       basePrice: 100
       priceStep: 40
@@ -6698,7 +6698,7 @@ MonoBehaviour:
       title: "\uB454\uD654\uC728"
       unit: '%'
       initial: 15
-      increment: 5
+      increment: 6
       maxLevel: 5
       basePrice: 100
       priceStep: 40
@@ -6709,34 +6709,34 @@ MonoBehaviour:
     title: "\uC804\uCCB4 \uACF5\uACA9\uB825"
     unit: '%'
     initial: 0
-    increment: 10
+    increment: 6
     maxLevel: 5
-    basePrice: 200
-    priceStep: 100
+    basePrice: 300
+    priceStep: 150
   - stat: 0
     title: "\uCD5C\uB300 \uCCB4\uB825"
     unit: ' HP'
     initial: 0
-    increment: 20
+    increment: 15
     maxLevel: 5
-    basePrice: 100
-    priceStep: 50
+    basePrice: 150
+    priceStep: 75
   - stat: 0
     title: "\uC2A4\uD0AC \uCDA9\uC804\uB7C9"
     unit: '%'
     initial: 0
-    increment: 15
+    increment: 10
     maxLevel: 5
-    basePrice: 120
-    priceStep: 60
+    basePrice: 180
+    priceStep: 90
   - stat: 0
     title: "\uD53C\uD574 \uAC10\uC18C"
     unit: '%'
     initial: 0
-    increment: 5
+    increment: 4
     maxLevel: 5
-    basePrice: 150
-    priceStep: 60
+    basePrice: 220
+    priceStep: 90
 --- !u!114 &3911527390169313024
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -7177,11 +7177,11 @@ MonoBehaviour:
   plate: {fileID: 7876393867447028141}
   blockOn: {fileID: 21300000, guid: 3a579ae2cd52f7640b1257ce13846129, type: 3}
   blockOff: {fileID: 21300000, guid: 3e7d6e7570b97e849a598157d5b1c109, type: 3}
-  plateOn: {fileID: 21300000, guid: d48755de7147d4741bb07f37879dfec6, type: 3}
-  plateOff: {fileID: 21300000, guid: 4d52be3735f8e9f428be46f5deee945c, type: 3}
+  plateOn: {fileID: 21300000, guid: 981700ff7ca440e28054545eccf162d6, type: 3}
+  plateOff: {fileID: 21300000, guid: a9af818655db42aa9ce48a5438eb3045, type: 3}
   priceColor: {r: 0.07058824, g: 0.06666667, b: 0.078431375, a: 1}
-  shortColor: {r: 1, g: 0.41568628, b: 0.41568628, a: 1}
-  maxColor: {r: 0.7882353, g: 0.7764706, b: 0.83137256, a: 1}
+  shortColor: {r: 0.972549, g: 0.96862745, b: 0.95686275, a: 1}
+  maxColor: {r: 0.972549, g: 0.96862745, b: 0.95686275, a: 1}
   itemSummary: {fileID: 5333160881105950033}
   itemDetail: {fileID: 6391757238745007646}
   itemIcon: {fileID: 4822215387508823208}

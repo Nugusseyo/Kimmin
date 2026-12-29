@@ -25,6 +25,15 @@ namespace JJM.Shop
         public bool CanBuy(int index) =>
             (uint)index < rules.Length && Level(index) < rules[index].maxLevel &&
             Balance >= rules[index].Price(Level(index));
+        public bool CanBuyAny
+        {
+            get
+            {
+                for (int i = 0; i < rules.Length; i++)
+                    if (CanBuy(i)) return true;
+                return false;
+            }
+        }
         public bool TryBuy(int index)
         {
             if (!CanBuy(index) || !payment.TrySpend(rules[index].Price(Level(index)))) return false;

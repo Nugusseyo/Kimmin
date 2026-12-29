@@ -19,6 +19,7 @@ namespace JCJ.Integration
             EnemyEvents.Killed += OnKilled;
             EnemyEvents.BodyHit += OnBodyHit;
             EnemyEvents.WeakPointHit += OnWeakPointHit;
+            director.WaveRewarded += OnWaveRewarded;
             director.Failed += Send;
             director.Cleared += Send;
         }
@@ -28,6 +29,7 @@ namespace JCJ.Integration
             EnemyEvents.Killed -= OnKilled;
             EnemyEvents.BodyHit -= OnBodyHit;
             EnemyEvents.WeakPointHit -= OnWeakPointHit;
+            director.WaveRewarded -= OnWaveRewarded;
             director.Failed -= Send;
             director.Cleared -= Send;
         }
@@ -40,6 +42,7 @@ namespace JCJ.Integration
             gold += info.Gold;
             kills++;
         }
+        private void OnWaveRewarded(int reward) => gold += reward;
         private void OnBodyHit(BodyHitInfo info) => damage += DealtTo(info.Enemy.Health);
         private void OnWeakPointHit(WeakPointHitInfo info) => damage += DealtTo(info.Enemy.Health);
 

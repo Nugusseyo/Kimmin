@@ -32,7 +32,9 @@ namespace Kimmin.UI
         [SerializeField, Tooltip("거의 없을 때 빈 막대에 입히는 색")] private Color gaugeTrackLow = new(1f, 0.42f, 0.46f);
         [SerializeField, Range(0f, 1f)] private float gaugeLowRatio = 0.2f;
 
-        private bool full, low;
+        // 100%를 넘기면 1, 더 모을 수 없으면 2
+        private int chargeStage;
+        private bool low;
         private int shownPercent = -1;
         private float chargeY;
         private Canvas canvas;
@@ -45,8 +47,10 @@ namespace Kimmin.UI
             HideGauge();
         }
 
-        /// <summary>매 프레임 불러도 된다. 0이면 조준경을 치운다.</summary>
-        public void SetCharge(float ratio)
+        /// <summary>매 프레임 불러도 된다. 100%가 되는 순간과 더 모을 수 없게 된 순간에 번쩍인다.</summary>
+        /// <param name="ratio">모은 정도. 1이면 100%, 0이면 조준경을 치운다</param>
+        /// <param name="max">더 모을 수 없는 정도</param>
+        public void SetCharge(float ratio, float max = 1f)
         {
             bool charging = ratio > 0f;
             crosshair.enabled = !charging;
@@ -56,15 +60,24 @@ namespace Kimmin.UI
             bool crowded = transform.position.y < chargeRoom * canvas.scaleFactor;
             charge.anchoredPosition = new Vector2(0f, crowded ? -chargeY : chargeY);
 
-            int percent = Mathf.FloorToInt(Mathf.Min(ratio, 1f) * 100f + 0.001f);
+            int maxPercent = Mathf.RoundToInt(max * 100f);
+            int percent = Mathf.Min(maxPercent, Mathf.FloorToInt(ratio * 100f + 0.001f));
             if (percent == shownPercent) return;
             shownPercent = percent;
             chargeText.SetText("{0}%", percent);
-            bool nowFull = percent >= 100;
             for (int i = 0; i < chargeArrows.Length; i++)
-                chargeArrows[i].color = nowFull ? chargeDone : percent > 100 * i / chargeArrows.Length ? chargeOn : chargeOff;
-            if (nowFull && !full) Flash();
-            else if (!nowFull && full) SetFull(false);
+                chargeArrows[i].color = ArrowColor(percent, maxPercent, (float)i / chargeArrows.Length);
+
+            int stage = percent >= maxPercent ? 2 : percent >= 100 ? 1 : 0;
+            if (stage > chargeStage) Flash(stage);
+            else if (stage < chargeStage) SetChargeStage(stage);
+        }
+
+        // 100%까지 아래부터 켜지고, 100%를 넘기면 다시 아래부터 다 모은 색으로 바뀐다.
+        private Color ArrowColor(int percent, int maxPercent, float along)
+        {
+            if (percent >= maxPercent || percent > Mathf.Lerp(100f, maxPercent, along)) return chargeDone;
+            return percent > 100f * along ? chargeOn : chargeOff;
         }
 
         private void ShowScope(bool visible)
@@ -72,25 +85,24 @@ namespace Kimmin.UI
             scope.DOKill();
             scope.gameObject.SetActive(visible);
             shownPercent = -1;
-            SetFull(false);
+            SetChargeStage(0);
             if (visible) scope.DOScale(1f, 0.12f).From(0.8f).SetEase(Ease.OutBack).SetLink(gameObject);
         }
 
-        private void SetFull(bool value)
+        private void SetChargeStage(int stage)
         {
-            full = value;
-            scopeRing.color = value ? chargeOn : Color.white;
-            chargeText.color = value ? chargeOn : Color.white;
+            chargeStage = stage;
+            scopeRing.color = chargeText.color = stage == 0 ? Color.white : stage == 1 ? chargeOn : chargeDone;
             scopeRing.rectTransform.DOKill(true);
             chargeText.rectTransform.DOKill(true);
             scopeBurst.rectTransform.DOKill();
             scopeBurst.DOKill();
-            scopeBurst.enabled = value;
+            scopeBurst.enabled = stage > 0;
         }
 
-        private void Flash()
+        private void Flash(int stage)
         {
-            SetFull(true);
+            SetChargeStage(stage);
             scopeRing.rectTransform.DOPunchScale(Vector3.one * 0.08f, 0.25f, 6, 0.6f).SetLink(gameObject);
             chargeText.rectTransform.DOPunchScale(Vector3.one * 0.3f, 0.25f, 6, 0.6f).SetLink(gameObject);
             scopeBurst.rectTransform.DOScale(1.1f, 0.35f).From(0.85f).SetEase(Ease.OutCubic).SetLink(gameObject);

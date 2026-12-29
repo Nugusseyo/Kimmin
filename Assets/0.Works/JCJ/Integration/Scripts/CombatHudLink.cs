@@ -83,7 +83,8 @@ namespace JCJ.Integration
         private void ShowMeters()
         {
             var weapon = weapons.CurrentWeapon;
-            hud.SetCharge(weapon is IChargeWeapon charge ? charge.ChargeRatio : 0f);
+            if (weapon is IChargeWeapon charge) hud.SetCharge(charge.ChargeRatio, charge.MaxChargeRatio);
+            else hud.SetCharge(0f);
             if (weapon is IGaugeWeapon gauge) hud.SetGauge(gauge.Gauge, gauge.GaugeMax, gauge.GaugeMin);
             else hud.HideGauge();
             if (AmmoOf(weapon) != shownAmmo || AmmoOf(weapons.StoredWeapon) != shownOffhand) ShowAmmo();
@@ -139,7 +140,7 @@ namespace JCJ.Integration
         private void OnRestStarted()
         {
             if (!director.IsBossRest)
-                hud.ShowCallout($"{director.Wave}웨이브 Clear");
+                hud.ShowCallout($"{director.Wave}웨이브 Clear", director.WaveGold > 0 ? $"골드 +{director.WaveGold}" : null);
         }
 
         private void OnFired(Weapon weapon) => hud.PlayFire();

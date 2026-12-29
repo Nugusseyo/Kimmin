@@ -120,7 +120,7 @@ namespace JCJ
             {
                 if (!enemy || !enemy.IsAlive) continue;
                 var direction = point - enemy.transform.position;
-                target.TakeDamage(new DamageInfo(enemy.AttackDamage * damageScale, point, direction));
+                target.TakeDamage(new DamageInfo(enemy.AttackDamage * damageScale, point, direction, attacker: enemy));
                 hit = true;
             }
             if (hit)

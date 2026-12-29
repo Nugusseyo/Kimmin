@@ -112,6 +112,11 @@ namespace JCJ
         [field: SerializeField, Min(0)] public float RestTime { get; internal set; } = 6f;
         [field: Tooltip("웨이브의 적을 모두 쓰러뜨린 뒤 쉬는 시간(초)")]
         [field: SerializeField, Min(0)] public float WaveRestTime { get; internal set; } = 5f;
+        [Header("웨이브를 끝낼 때마다 주는 골드")]
+        [Tooltip("첫 웨이브를 끝냈을 때 주는 양")]
+        [SerializeField, Min(0)] internal int waveGold;
+        [Tooltip("웨이브가 하나 지날 때마다 더 주는 양. 소수면 줄 때 버림한다")]
+        [SerializeField, Min(0)] internal float waveGoldStep = 2.5f;
         [SerializeField] internal BossSpawn[] bosses = Array.Empty<BossSpawn>();
         [Tooltip("보스가 살아 있는 동안 등장 간격에 곱하는 배율. 1보다 크면 졸개가 덜 나온다")]
         [SerializeField, Min(1)] internal float bossSpawnSlow = 1f;
@@ -124,6 +129,9 @@ namespace JCJ
 
         /// <summary>끝이 없는 판인지.</summary>
         public bool IsEndless => Duration <= 0f;
+
+        /// <summary>해당 웨이브(1부터)를 끝냈을 때 주는 골드.</summary>
+        public int WaveGoldAt(int wave) => waveGold + Mathf.FloorToInt(waveGoldStep * (wave - 1));
 
         /// <summary>첫 보스 등장 시각. 보스가 없으면 0.</summary>
         public float BossTime => bosses.Length > 0 ? bosses[0].time : 0f;

@@ -22,8 +22,9 @@ namespace JYG.Weapons
             content.SetActive(isCharging);
             if (!isCharging) return;
 
-            ring.fillAmount = sniper.ChargeRatio;
-            ring.color = color.Evaluate(sniper.ChargeRatio);
+            float ratio = sniper.ChargeRatio / sniper.MaxChargeRatio;
+            ring.fillAmount = ratio;
+            ring.color = color.Evaluate(ratio);
             label.text = $"{Mathf.RoundToInt(sniper.ChargePower * 100f)}%";
         }
     }

@@ -347,11 +347,13 @@ namespace Kimmin.Tutorial
             return Rect.MinMaxRect(min.x, min.y, max.x, max.y);
         }
 
+        // health는 첫 웨이브의 체력에 곱하는 배율이다. 전체 난이도를 바꿔도 배우는 데 걸리는 시간은 그대로다.
         private void Send(Enemy prefab, float health, float distance, params float[] sides)
         {
+            var power = new EnemyPower(health * spawner.Difficulty.Health, enemyDamage);
             foes.Clear();
             foreach (float side in sides)
-                foes.Add(spawner.SpawnAt(prefab, new Vector3(side, 0f, distance), new EnemyPower(health, enemyDamage)));
+                foes.Add(spawner.SpawnAt(prefab, new Vector3(side, 0f, distance), power));
         }
 
         private IEnumerator Defeat()
