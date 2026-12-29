@@ -43,7 +43,12 @@ namespace Kimmin.UI
 
         public void OnPointerMove(PointerEventData e)
         {
-            if (!e.dragging) screen.FocusKey(index);
+            if (e.dragging) return;
+            var before = cap.color;
+            var textBefore = capText.color;
+            screen.FocusKey(index);
+            if (e.IsPointerMoving() && (cap.color != before || capText.color != textBefore))
+                JJM.UI.UiClickSound.Hover();
         }
 
         public void OnPointerDown(PointerEventData e)

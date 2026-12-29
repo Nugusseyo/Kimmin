@@ -46,8 +46,7 @@ namespace JJM.UI
             foreach (var control in root.GetComponentsInChildren<MonoBehaviour>(true))
             {
                 if (!control || control is Button) continue;
-                if (control is SettingsExitButton or SettingsOpenButton or SettingsListItem
-                    or SettingsKeyCell or SettingsRow or RankingButton or Shop.ShopHighlight or Shop.ShopItemHover)
+                if (control is SettingsExitButton or SettingsOpenButton or RankingButton)
                     UiHoverRelay.Attach(control);
                 if (control is MenuButton or SettingsExitButton or SettingsOpenButton
                     or SettingsListItem or RankingButton)
