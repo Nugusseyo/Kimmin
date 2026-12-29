@@ -280,10 +280,18 @@ namespace JCJ.Integration.Tests
             yield return Hold((int)WeaponType.BeeSniper);
             var sniper = Weapons.CurrentWeapon;
             sniper.AddFlat(WeaponStatType.ReloadTime, 0.1f - sniper.ReloadTime);
+            sniper.AddFlat(WeaponStatType.ChargeTime, -sniper.ChargeTime);
+            sniper.AddFlat(WeaponStatType.FireInterval, 0.05f - sniper.FireInterval);
             var off = new System.Collections.Generic.List<int>();
             for (var left = sniper.ReloadCount; left >= 0; left--)
             {
-                while (Weapons.CurrentWeapon == sniper && sniper.CurrentAmmo > 0) Weapons.Execute();
+                yield return Until(() =>
+                {
+                    if (Weapons.CurrentWeapon != sniper || sniper.CurrentAmmo <= 0) return true;
+                    Weapons.Execute();
+                    Weapons.Release();
+                    return false;
+                }, 3f);
                 if (left == 0) break;
                 Weapons.Reload();
                 yield return Until(() => sniper.CurrentAmmo > 0, 2f);

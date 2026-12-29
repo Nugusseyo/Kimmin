@@ -90,6 +90,8 @@ namespace JCJ.Integration.Tests
         [UnityTest]
         public IEnumerator Sniper_PiercesOnlyAfterUpgrade()
         {
+            // 웨이브의 적이 둘 사이에 끼어들면 그 적이 대신 뚫린다.
+            Spawner.DespawnAll();
             Listen();
             var sniper = Weapons.Weapons[(int)WeaponType.BeeSniper];
             var front = SpawnStill("Shooter", Front, 10f);
