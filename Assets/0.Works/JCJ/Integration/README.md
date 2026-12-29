@@ -6,9 +6,9 @@
 ## 무엇이 무엇을 잇나
 | 컴포넌트 | 있는 곳 | 하는 일 |
 |---|---|---|
-| `PlayerControls` | Player | 설정 화면의 키와 감도로 조준, 발사, 교체, 스킬. JYG의 `WeaponInput` 대신 쓰므로 그쪽은 꺼 둔다 |
+| `PlayerControls` | Player | 설정 화면의 키와 감도로 조준, 발사, 교체, 궁극기(우클릭). 발사 간격은 무기가 잰다. JYG의 `WeaponInput` 대신 쓰므로 그쪽은 꺼 둔다 |
 | `WeaponUpgrades` | Player | 상점 수치를 무기에 적용 |
-| `WeaponHits`, `ShotEffects` | Player | 상점에는 있지만 무기에 없는 능력(폭발, 관통, 쪼기, 약점 추가 피해) |
+| `WeaponHits`, `ShotEffects` | Player | 상점에는 있지만 무기에 없는 능력(폭발, 관통, 약점 추가 피해, 둔화) |
 | `CombatHudLink` | GameLinks | 웨이브, 시간, 체력, 무기를 HUD에 표시. 장전 중에는 조준점이 돈다 |
 | `ShopLink` | GameLinks | Tab으로 상점(Esc로도 닫힘), 처치 골드를 지갑에 |
 | `SettingsLink` | GameLinks | 화면 흔들림과 데미지 숫자 설정 |
@@ -16,16 +16,18 @@
 | `HurtFlash`, `ResultScreen`, `SkillReadyCue` | GameUI | 피격 테두리, 결과 창, 스킬 준비 표시 |
 | `GameSounds` | GameSounds | 적을 뺀 모든 효과음 |
 
-무기 번호는 어디서나 같다: 0 강아지 대포, 1 고양이 연발, 2 딱따구리, 3 고슴도치 샷건, 4 벌 스나이퍼.
-Player의 `WeaponController` 목록, 상점의 `WeaponType`, HUD의 무기, `GameSounds`의 Shots가 모두 이 순서여야 한다.
+무기 번호는 어디서나 같다: 0 강아지 대포, 1 고양이 연발, 2 딱따구리, 3 고슴도치 샷건, 4 벌 스나이퍼, 5 스컹크 방사형.
+Player의 `WeaponController` 목록, 상점의 `WeaponType`과 `ShopView`의 단추, HUD의 무기, `GameSounds`의 Shots가 모두 이 순서여야 한다.
 
 ## 새로 들어오면 바꿀 곳
-- **벌 스나이퍼 차징**: `JYG/Scripts/Weapons/ChargeGun.cs`. 누르면 모으고 떼면 쏜다. 다 모으는 시간은 상점의 충전 시간이고, 덜 모았을 때의 피해와 쏜 뒤 쉬는 시간은 `Integration/Weapons/BeeSniper.prefab`에서 바꾼다. 총 모델이 나오면 이 프리팹의 모양만 바꾼다.
-- **스컹크 게이지**: 무기 스크립트에 `Kimmin.UI.IGaugeWeapon`(남은 양, 최대, 최소)을 붙이면 조준점에 저절로 나온다. 차징하는 동안에는 `ScopeView`가 조준점 둘레를 확대해 보여 주고(배율은 CombatHUD 프리팹의 `Aim/Scope/Lens/View`), `ScopeMarks`가 약점, 말풍선 같은 표시를 확대된 자리로 옮긴다. HUD에는 5번 스컹크의 모습까지 들어 있다. 스컹크는 무기 목록의 여섯 번째(번호 5)에 넣는다. 다른 무기와 바꿔 넣으면 HUD의 무기 모습과 회전판 말도 같은 순서로 바꾼다. 회전판에는 앞의 다섯 개만 보인다.
+- **벌 스나이퍼 차징**: `JYG/Scripts/Weapons/SniperGun.cs`. 누르면 모으고 떼면 쏜다. 다 모으는 시간은 상점의 충전 시간이고, 덜 모았을 때와 다 모았을 때의 위력(0.5~2배), 독, 쏜 뒤 쉬는 시간은 `Integration/Weapons/4_BeeSniper.asset`에서 바꾼다. `ChargeGun.cs`와 `Integration/Weapons/BeeSniper.prefab`은 이제 쓰지 않는다.
+- **게이지로 쏘는 무기**: 무기 스크립트에 `Kimmin.UI.IGaugeWeapon`(남은 양, 최대, 최소)을 붙이면 조준점에 저절로 나온다. 스컹크(`Flamethrower.cs`)가 이렇게 되어 있다. 차징하는 동안에는 `ScopeView`가 조준점 둘레를 확대해 보여 주고(배율은 CombatHUD 프리팹의 `Aim/Scope/Lens/View`), `ScopeMarks`가 약점, 말풍선 같은 표시를 확대된 자리로 옮긴다. 다른 무기와 바꿔 넣으면 HUD의 무기 모습과 회전판 말도 같은 순서로 바꾼다. 회전판에는 앞의 다섯 개만 보인다.
+- **궁극기**: 무기 프리팹의 Ultimate 자료(`JYG/Data/Ultimate_*.asset`)에 있다. 비어 있는 무기(강아지, 고양이, 고슴도치)는 레이저를 쏜다. 이름, 색, 게이지에 나오는 얼굴도 이 자료에서 바꾼다.
 - **무기 모델**: `Integration/Weapons`의 해당 에셋에서 Weapon Prefab과 Projectile Prefab을 바꾼다. 상점에 있는 수치는 상점 값이 덮어쓴다.
+- **몸이 흔들리는 정도**: 씬의 `Gunplay`에 있는 `JellyRecoil`(쏠 때 몸이 젖혀지는 각도와 멈추는 빠르기)과 `JellyMesh`(꼬리)에서 바꾼다. 무기마다의 세기는 `Integration/Weapons` 에셋의 Recoil이다.
 - **플레이어 모델**: JygSce의 캐릭터(`Gunplay`)를 Player 아래에 두었다. 무기를 따라 서는 `CharacterWeaponIK`, 반동 `JellyRecoil`, `JellyMesh`의 Weapon Controller 칸이 Player를 가리켜야 한다. 임시로 만든 `PlayerCat` 프리팹과 `PlayerView`는 씬에서 쓰지 않으니 지워도 된다.
 - **엄폐(숨기)**: 숨은 동안 피해를 막는 일은 `PlayerHealth.TakeDamage`에서 한다. 숨은 동안 쏘지 못하게 하려면 `PlayerControls.Update`의 첫 줄 조건에 더한다.
-- **폭발, 관통, 쪼기가 무기에 생기면**: `ShotEffects`와 `WeaponHits`를 뗀다. 둘 다 두면 피해가 두 번 들어간다.
+- **폭발, 관통이 무기에 생기면**: `ShotEffects`와 `WeaponHits`를 뗀다. 둘 다 두면 피해가 두 번 들어간다.
 
 ## 결과 화면
 쓰러지면 NKT의 `GameOverScreen`이, 버텨 내면 `ResultScreen`이 뜬다. 처치 수와 골드는 `ResultScreen`이 세어 넘긴다.

@@ -134,6 +134,27 @@ namespace JCJ.Tests
         }
 
         [Test]
+        public void SlowedEnemy_WalksSlower_UntilItEnds()
+        {
+            var enemy = CreateMelee(data =>
+            {
+                data.MoveSpeed = 5f;
+                data.SpeedVariation = 0f;
+                data.SpawnDuration = 0f;
+            });
+            Spawn(enemy, 30f);
+            enemy.Tick(0f);
+            var start = enemy.transform.position;
+            enemy.Slow(0.4f, 1f);
+            Advance(1f, enemy);
+            var slowed = Vector3.Distance(start, enemy.transform.position);
+            Assert.AreEqual(3f, slowed, 0.15f);
+            start = enemy.transform.position;
+            Advance(1f, enemy);
+            Assert.AreEqual(5f, Vector3.Distance(start, enemy.transform.position), 0.15f, "시간이 지나면 원래 속도로 걷는다");
+        }
+
+        [Test]
         public void SameKind_WalksAtSlightlyDifferentSpeeds()
         {
             var slowest = float.MaxValue;

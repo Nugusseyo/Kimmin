@@ -11,6 +11,8 @@ namespace JCJ.Integration
 
         /// <summary>맞을 때마다 발생.</summary>
         public event Action Damaged;
+        /// <summary>다시 쌓여 체력이 늘 때마다 발생.</summary>
+        public event Action Repaired;
 
         public float Max => max;
         public float Current { get; private set; }
@@ -23,6 +25,14 @@ namespace JCJ.Integration
             if (!IsAlive || !(info.Amount > 0f)) return;
             Current = Mathf.Max(0f, Current - info.Amount);
             Damaged?.Invoke();
+        }
+
+        /// <summary>체력을 되돌린다. 다 무너진 뒤에도 되돌릴 수 있다.</summary>
+        public void Repair(float amount)
+        {
+            if (Current >= max || !(amount > 0f)) return;
+            Current = Mathf.Min(max, Current + amount);
+            Repaired?.Invoke();
         }
     }
 }

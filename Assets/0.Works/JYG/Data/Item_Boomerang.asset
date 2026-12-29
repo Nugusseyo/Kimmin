@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 19b38d4ab8058904784e3703c0296109, type: 3}
+  m_Name: Item_Boomerang
+  m_EditorClassIdentifier: Assembly-CSharp::JYG.Items.BoomerangDataSO
+  <DisplayName>k__BackingField: "\uBD80\uBA54\uB791"
+  <Icon>k__BackingField: {fileID: 21300000, guid: 2b403e1c880986440ac0d1ec37d182d6, type: 3}
+  <ModelPrefab>k__BackingField: {fileID: 4643057777613693967, guid: 4ed72489e5bdc154f8ce8b5af69f94f6, type: 3}
+  <Speed>k__BackingField: 18
+  boomerangPrefab: {fileID: 2055008646449885459, guid: c01de445da3e12144bf6d48517abd2b1, type: 3}
+  <Damage>k__BackingField: 35
+  <MaxBounces>k__BackingField: 4
+  <BounceRange>k__BackingField: 12

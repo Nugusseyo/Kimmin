@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8e0912f9a2d06ad468791c8e935454a5, type: 3}
+  m_Name: Item_Drill
+  m_EditorClassIdentifier: Assembly-CSharp::JYG.Items.DrillDataSO
+  <DisplayName>k__BackingField: "\uB4DC\uB9B4"
+  <Icon>k__BackingField: {fileID: 21300000, guid: e95bf373957df7e488bd850b9b2289e6, type: 3}
+  <ModelPrefab>k__BackingField: {fileID: 261058892595820552, guid: c06348bf6cb6fbc4293d75518349ec6e, type: 3}
+  <Speed>k__BackingField: 14
+  drillPrefab: {fileID: 8848872814744857595, guid: f3a92afd01ff29149b2058d5e274bcc1, type: 3}
+  <Damage>k__BackingField: 15
+  <HitCount>k__BackingField: 12
+  <HitInterval>k__BackingField: 0.12
+  <GrindSpeed>k__BackingField: 0.6
+  <Reach>k__BackingField: 0.45
+  <MaxDistance>k__BackingField: 40

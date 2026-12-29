@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fac0955c2651fbe4da7eed3525c265f8, type: 3}
+  m_Name: Gun6_BeeSniper
+  m_EditorClassIdentifier: Assembly-CSharp::JYG.Weapons.WeaponDataSO
+  <DisplayName>k__BackingField: "\uBC8C \uC2A4\uB098\uC774\uD37C"
+  <WeaponPrefab>k__BackingField: {fileID: 23551176184492205, guid: 8f7f3475a73e1c144a1cdd100706dcb1, type: 3}
+  <ProjectilePrefab>k__BackingField: {fileID: 0}
+  <Damage>k__BackingField: 80
+  <ProjectileCount>k__BackingField: 1
+  <MagazineSize>k__BackingField: 4
+  <ReloadCount>k__BackingField: 2
+  <ReloadTime>k__BackingField: 2
+  <ProjectileSpeed>k__BackingField: 0
+  <SpreadAngle>k__BackingField: 0
+  <GaugePerHit>k__BackingField: 10
+  <FireInterval>k__BackingField: 0.5
+  <IsAutomatic>k__BackingField: 1
+  <PeckCount>k__BackingField: 1
+  <PeckRate>k__BackingField: 8
+  <ChargeTime>k__BackingField: 1.5
+  <MinChargePower>k__BackingField: 0.5
+  <MaxChargePower>k__BackingField: 2
+  <PoisonDamage>k__BackingField: 10
+  <PoisonDuration>k__BackingField: 3
+  <SprayRange>k__BackingField: 7
+  <Recoil>k__BackingField: 1.2

@@ -18,10 +18,13 @@ namespace JYG.Weapons
         [SerializeField] private Animator animator;
         [Tooltip("장전 시간에 맞춰 재생 속도를 정할 때 쓴다")]
         [SerializeField] private AnimationClip reloadClip;
-        [Tooltip("연사 속도에 맞춰 재생 속도를 정할 때 쓴다")]
+        [Tooltip("발사 간격에 맞춰 재생 속도를 정할 때 쓴다")]
         [SerializeField] private AnimationClip fireClip;
 
         private Weapon _weapon;
+
+        /// <summary>발사 동작의 재생 속도. 다음 발이 나가기 전에 동작이 끝나야 연사할 때도 한 발씩 쏘는 것처럼 보인다.</summary>
+        public float FireSpeed => Mathf.Max(1f, fireClip.length / _weapon.FireInterval);
 
         private void Awake()
         {
@@ -34,12 +37,14 @@ namespace JYG.Weapons
             animator.SetBool(LoadedParam, _weapon.CurrentAmmo > 0);
             animator.SetBool(ReloadingParam, _weapon.IsReloading);
             animator.SetFloat(ReloadSpeedParam, reloadClip.length / Mathf.Max(0.01f, _weapon.ReloadTime));
-            // 다음 발이 나가기 전에 동작이 끝나야 연사할 때도 한 발씩 쏘는 것처럼 보인다.
-            animator.SetFloat(FireSpeedParam, Mathf.Max(1f, fireClip.length * _weapon.FireRate));
+            animator.SetFloat(FireSpeedParam, FireSpeed);
         }
 
         public void PlayFire()
         {
+            // 들고 있지 않은 무기는 꺼져 있어서 재생할 수 없다.
+            if (!animator.isActiveAndEnabled) return;
+
             animator.CrossFadeInFixedTime(FireState, 0.03f, 0, 0f);
         }
     }

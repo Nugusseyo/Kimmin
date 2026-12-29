@@ -151,6 +151,88 @@ LineRenderer:
   m_UseWorldSpace: 1
   m_Loop: 0
   m_ApplyActiveColorSpace: 1
+--- !u!1 &1012458432856770077
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 604528041682869803}
+  m_Layer: 0
+  m_Name: RightGrip
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &604528041682869803
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1012458432856770077}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: -0.1, z: -0.1}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 5864198037056627258}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &3820427485534266539
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 5864198037056627258}
+  - component: {fileID: 7588335914854290225}
+  m_Layer: 0
+  m_Name: ItemHand
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 0
+--- !u!4 &5864198037056627258
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3820427485534266539}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0.3, y: 0.36, z: -0.1}
+  m_LocalScale: {x: 1.8181818, y: 1.8181818, z: 1.8181818}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 604528041682869803}
+  m_Father: {fileID: 8208004065672901973}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &7588335914854290225
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3820427485534266539}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d148655d7424ea441b984902ae1362d2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::JYG.Items.ItemHand
+  rightGrip: {fileID: 604528041682869803}
+  standOffset: {x: 0, y: 0}
+  readyPosition: {x: 0.3, y: 0.36, z: -0.1}
+  drawPosition: {x: 0.2, y: -0.35, z: -0.1}
+  swingPosition: {x: 0.12, y: 0.3, z: 0.85}
+  moveSpeed: 20
 --- !u!1 &3952980378026713516
 GameObject:
   m_ObjectHideFlags: 0
@@ -168,6 +250,10 @@ GameObject:
   - component: {fileID: 6591784159283536871}
   - component: {fileID: 7358140528858039093}
   - component: {fileID: 7155985435334100483}
+  - component: {fileID: 5097584238961228916}
+  - component: {fileID: 8852929868072881008}
+  - component: {fileID: 2535210941575032033}
+  - component: {fileID: 8564526881372209138}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -209,8 +295,10 @@ MonoBehaviour:
   weaponDatas:
   - {fileID: 11400000, guid: 627806612b4775642bad58fe363ce071, type: 2}
   - {fileID: 11400000, guid: 7fcf65926d014164aa16615784a73278, type: 2}
-  - {fileID: 11400000, guid: bd3c568ff661668488a53d29fc1028bc, type: 2}
+  - {fileID: 11400000, guid: eacd8599259ff1546b777c949ebd25e4, type: 2}
   - {fileID: 11400000, guid: e69f11f64b68de144a2c2daa8395f475, type: 2}
+  - {fileID: 11400000, guid: eb05e533dd7bef54cab3329b3f3ada93, type: 2}
+  - {fileID: 11400000, guid: 2c9f303c58ade5a439c211b177057056, type: 2}
 --- !u!114 &2529098454196580222
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -316,6 +404,60 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::JYG.Weapons.Player
   aimPoint: {fileID: 5863074195526896946}
+--- !u!114 &5097584238961228916
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3952980378026713516}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4ffa41b4ecc4abe48b132829b7becd29, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::JYG.Weapons.UltimateSkill
+  minGauge: 0.1
+--- !u!114 &8852929868072881008
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3952980378026713516}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5082c12ea2b81b64a9f217d7db728f68, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::JYG.Items.ItemInventory
+  slotCount: 4
+  startItems: []
+--- !u!114 &2535210941575032033
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3952980378026713516}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d0119d269d184f04abae8556a7b127f9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::JYG.Items.ItemUser
+  hand: {fileID: 7588335914854290225}
+  effectPoint: {fileID: 8208004065672901973}
+  recoverTime: 0.25
+--- !u!114 &8564526881372209138
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3952980378026713516}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2136bf00c5e4c9446924225349c8c672, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::JYG.Items.ItemInput
 --- !u!1 &5648983574007854055
 GameObject:
   m_ObjectHideFlags: 0
@@ -375,6 +517,7 @@ Transform:
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 0.55, y: 0.55, z: 0.55}
   m_ConstrainProportionsScale: 0
-  m_Children: []
+  m_Children:
+  - {fileID: 5864198037056627258}
   m_Father: {fileID: 2016205858224751701}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}

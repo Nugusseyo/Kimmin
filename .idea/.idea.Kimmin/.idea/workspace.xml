@@ -11,28 +11,10 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="1ff9fc23-9750-4dd7-b9cc-9a9deb3ce7a0" name="변경" comment="">
-      <change beforePath="$PROJECT_DIR$/Assets/0.Works/JCJ/Integration/README.md" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/0.Works/JCJ/Integration/README.md" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/0.Works/JCJ/Integration/Scripts/CombatHudLink.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/0.Works/JCJ/Integration/Scripts/CombatHudLink.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/0.Works/JCJ/Integration/Scripts/ResultScreen.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/0.Works/JCJ/Integration/Scripts/ResultScreen.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/0.Works/JCJ/Integration/Scripts/ShopLink.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/0.Works/JCJ/Integration/Scripts/ShopLink.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/0.Works/JCJ/Integration/Tests/Editor/GameFlowTests.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/0.Works/JCJ/Integration/Tests/Editor/GameFlowTests.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/0.Works/JCJ/Scenes/Game.unity" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/0.Works/JCJ/Scenes/Game.unity" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/0.Works/JJM/Prefabs/UpgradeShopPopup.prefab" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/0.Works/JJM/Prefabs/UpgradeShopPopup.prefab" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/0.Works/JJM/Scripts/Editor/ShopViewEditor.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/0.Works/JJM/Scripts/Editor/ShopViewEditor.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/0.Works/JJM/Scripts/ShopView.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/0.Works/JJM/Scripts/ShopView.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/0.Works/JJM/Scripts/UpgradeRow.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/0.Works/JJM/Scripts/UpgradeRow.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/0.Works/JJM/Scripts/WeaponCatalog.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/0.Works/JJM/Scripts/WeaponCatalog.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/0.Works/MIN/Cat/M_Cat.mat" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/0.Works/MIN/Cat/M_Cat.mat" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/.idea.Kimmin/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/.idea.Kimmin/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Assets/0.Works/MIN/M_OutLine.mat" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/0.Works/MIN/M_OutLine.mat" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/0.Works/NKT/00_Scenes/SFX Test Scene.unity" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/0.Works/NKT/00_Scenes/SFX Test Scene.unity" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/0.Works/NKT/00_Scenes/Title.unity" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/0.Works/NKT/00_Scenes/Title.unity" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/0.Works/NKT/01_Scripts/UI/CombatHud.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/0.Works/NKT/01_Scripts/UI/CombatHud.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/0.Works/NKT/01_Scripts/UI/SettingsScreen.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/0.Works/NKT/01_Scripts/UI/SettingsScreen.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/0.Works/NKT/02_GameModules/UI/CombatHUD.prefab" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/0.Works/NKT/02_GameModules/UI/CombatHUD.prefab" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/0.Works/NKT/02_GameModules/UI/SettingsScreen.prefab" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/0.Works/NKT/02_GameModules/UI/SettingsScreen.prefab" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/0.Works/NKT/03_Assets/UI/Fonts/BlackHanSans SDF.asset" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/0.Works/NKT/03_Assets/UI/Fonts/BlackHanSans SDF.asset" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/0.Works/NKT/03_Assets/UI/Fonts/DoHyeon SDF.asset" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/0.Works/NKT/03_Assets/UI/Fonts/DoHyeon SDF.asset" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/ProjectSettings/EditorBuildSettings.asset" beforeDir="false" afterPath="$PROJECT_DIR$/ProjectSettings/EditorBuildSettings.asset" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/0.Works/MIN/SG_LitCustom.shadergraph" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/0.Works/MIN/SG_LitCustom.shadergraph" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/0.Works/MIN/SG_OutLine.shadergraph" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/0.Works/MIN/SG_OutLine.shadergraph" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -67,7 +49,7 @@
     &quot;cidr.known.project.marker&quot;: &quot;true&quot;,
     &quot;codeWithMe.voiceChat.enabledByDefault&quot;: &quot;false&quot;,
     &quot;com.intellij.ml.llm.matterhorn.ej.ui.settings.DefaultModelSelectionForGA.v1&quot;: &quot;true&quot;,
-    &quot;git-widget-placeholder&quot;: &quot;NKT&quot;,
+    &quot;git-widget-placeholder&quot;: &quot;JYG&quot;,
     &quot;junie.onboarding.icon.badge.shown&quot;: &quot;true&quot;,
     &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
     &quot;node.js.detected.package.tslint&quot;: &quot;true&quot;,

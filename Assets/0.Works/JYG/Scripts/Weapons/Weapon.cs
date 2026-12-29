@@ -6,16 +6,21 @@ using UnityEngine;
 
 namespace JYG.Weapons
 {
-    public abstract class Weapon : MonoBehaviour, IWeapon
+    public abstract class Weapon : MonoBehaviour, IWeapon, IHandheld
     {
         [Header("손잡이")]
-        [Tooltip("캐릭터의 오른손과 왼손이 잡을 위치")]
+        [Tooltip("오른손이 잡을 곳. 손끝이 이 위치에 닿고, 손은 앞(파란 축)을 향한다")]
         [SerializeField] private Transform rightGrip;
+        [Tooltip("왼손이 잡을 곳. 손끝이 이 위치에 닿고, 손은 앞(파란 축)을 향한다")]
         [SerializeField] private Transform leftGrip;
+        [Tooltip("이 무기를 들 때 캐릭터가 서는 위치를 옮기는 양 (오른쪽, 앞)")]
+        [SerializeField] private Vector2 standOffset;
 
         private readonly Dictionary<WeaponStatType, WeaponStat> _stats = new();
         private CancellationTokenSource _reloadCts;
         private float _nextFireTime;
+        private float _boostedInterval;
+        private float _boostEndTime;
 
         /// <summary>탄약, 장전 상태, 스탯 등 표시할 값이 바뀌면 발생한다.</summary>
         public event Action Changed;
@@ -23,9 +28,12 @@ namespace JYG.Weapons
         public event Action<Weapon> Hit;
         /// <summary>투사체가 실제로 나가는 순간마다 발생한다.</summary>
         public event Action<Weapon> Fired;
+        /// <summary>총알이 남아 있어도 무기를 통째로 소모한 순간 발생한다. 쏴서 다 쓴 경우에는 발생하지 않는다.</summary>
+        public event Action<Weapon> Depleted;
 
         public Transform RightGrip => rightGrip;
         public Transform LeftGrip => leftGrip;
+        public Vector2 StandOffset => standOffset;
         public WeaponDataSO Data { get; private set; }
         public int CurrentAmmo { get; private set; }
         public int RemainingReloads { get; private set; }
@@ -33,19 +41,45 @@ namespace JYG.Weapons
         public bool CanExecute => !IsReloading && CurrentAmmo > 0 && !IsCoolingDown;
         /// <summary>방금 쏴서 다음 발을 기다리는 상태.</summary>
         public bool IsCoolingDown => Time.time < _nextFireTime;
+        /// <summary>캣닢처럼 잠깐 빨리 쏘게 하는 효과가 이어지는 중인지.</summary>
+        public bool IsBoosted => Time.time < _boostEndTime;
         /// <summary>총알과 장전 횟수를 모두 쓴 상태.</summary>
         public bool IsDepleted => CurrentAmmo <= 0 && RemainingReloads <= 0;
+        /// <summary>쏴도 총알이 줄지 않는 상태.</summary>
+        public virtual bool IsAmmoFree => false;
+        /// <summary>이 무기의 궁극기. 궁극기가 없는 무기는 null이다.</summary>
+        public virtual UltimateDataSO Ultimate => null;
+        /// <summary>이미 쓴 궁극기가 이어지는 중이면 false다.</summary>
+        public virtual bool CanUseUltimate => true;
 
         public virtual float Damage => GetStat(WeaponStatType.Damage);
+        /// <summary>방금 맞힌 공격 하나의 피해. Hit을 알리는 동안에 읽는다. 쏠 때마다 위력이 다른 무기만 override한다.</summary>
+        public virtual float HitDamage => Damage;
         public int ProjectileCount => Mathf.Max(1, Mathf.RoundToInt(GetStat(WeaponStatType.ProjectileCount)));
         public int MagazineSize => Mathf.Max(1, Mathf.RoundToInt(GetStat(WeaponStatType.MagazineSize)));
         public int ReloadCount => Mathf.RoundToInt(GetStat(WeaponStatType.ReloadCount));
         public float ReloadTime => GetStat(WeaponStatType.ReloadTime);
         public float ProjectileSpeed => GetStat(WeaponStatType.ProjectileSpeed);
         public float SpreadAngle => Mathf.Min(GetStat(WeaponStatType.SpreadAngle), WeaponDataSO.MaxSpreadAngle);
-        public float GaugePerHit => GetStat(WeaponStatType.GaugePerHit);
-        /// <summary>1초에 쏠 수 있는 최대 횟수. 0이면 제한이 없다.</summary>
-        public float FireRate => GetStat(WeaponStatType.FireRate);
+        public virtual float GaugePerHit => GetStat(WeaponStatType.GaugePerHit);
+        /// <summary>한 발 쏘고 다음 발을 쏠 수 있을 때까지의 시간(초).</summary>
+        public virtual float FireInterval
+        {
+            get
+            {
+                float interval = Mathf.Max(WeaponDataSO.MinFireInterval, GetStat(WeaponStatType.FireInterval));
+                return IsBoosted ? Mathf.Min(interval, _boostedInterval) : interval;
+            }
+        }
+        public int PeckCount => Mathf.Max(1, Mathf.RoundToInt(GetStat(WeaponStatType.PeckCount)));
+        public float PeckRate => Mathf.Max(0.1f, GetStat(WeaponStatType.PeckRate));
+        public int ChainCount => Mathf.RoundToInt(GetStat(WeaponStatType.ChainCount));
+        public float ChargeTime => GetStat(WeaponStatType.ChargeTime);
+        public float MinChargePower => GetStat(WeaponStatType.MinChargePower);
+        public float MaxChargePower => GetStat(WeaponStatType.MaxChargePower);
+        public float PoisonDamage => GetStat(WeaponStatType.PoisonDamage);
+        public float PoisonDuration => GetStat(WeaponStatType.PoisonDuration);
+        public virtual float SprayRange => GetStat(WeaponStatType.SprayRange);
 
         /// <summary>SO의 기본값을 복사해 온다. 이후의 스탯 변동은 SO에 영향을 주지 않는다.</summary>
         public virtual void Init(WeaponDataSO data)
@@ -60,7 +94,16 @@ namespace JYG.Weapons
             _stats[WeaponStatType.ProjectileSpeed] = new WeaponStat(data.ProjectileSpeed);
             _stats[WeaponStatType.SpreadAngle] = new WeaponStat(data.SpreadAngle);
             _stats[WeaponStatType.GaugePerHit] = new WeaponStat(data.GaugePerHit);
-            _stats[WeaponStatType.FireRate] = new WeaponStat(data.FireRate);
+            _stats[WeaponStatType.FireInterval] = new WeaponStat(data.FireInterval);
+            _stats[WeaponStatType.PeckCount] = new WeaponStat(data.PeckCount);
+            _stats[WeaponStatType.PeckRate] = new WeaponStat(data.PeckRate);
+            _stats[WeaponStatType.ChainCount] = new WeaponStat(data.ChainCount);
+            _stats[WeaponStatType.ChargeTime] = new WeaponStat(data.ChargeTime);
+            _stats[WeaponStatType.MinChargePower] = new WeaponStat(data.MinChargePower);
+            _stats[WeaponStatType.MaxChargePower] = new WeaponStat(data.MaxChargePower);
+            _stats[WeaponStatType.PoisonDamage] = new WeaponStat(data.PoisonDamage);
+            _stats[WeaponStatType.PoisonDuration] = new WeaponStat(data.PoisonDuration);
+            _stats[WeaponStatType.SprayRange] = new WeaponStat(data.SprayRange);
 
             Refill();
         }
@@ -84,9 +127,35 @@ namespace JYG.Weapons
                 return;
             }
 
-            CurrentAmmo--;
+            if (!IsAmmoFree) CurrentAmmo--;
             StartCooldown();
             Changed?.Invoke();
+        }
+
+        /// <summary>공격 버튼을 뗐을 때 부른다. 떼는 순간에 쏘는 무기만 override한다.</summary>
+        public virtual void Release()
+        {
+        }
+
+        /// <summary>쏘려던 동작을 쏘지 않고 그만둔다. 플레이어가 죽어 조작이 막힐 때 부른다.</summary>
+        public virtual void CancelAttack()
+        {
+        }
+
+        /// <summary>궁극기를 쓴다. 쓴 무기는 소모되므로, override하면 효과를 낸 다음 base를 부른다.</summary>
+        /// <param name="power">소모한 게이지의 비율(0~1). 클수록 세다</param>
+        public virtual void ExecuteUltimate(float power)
+        {
+            Deplete();
+        }
+
+        /// <summary>남은 총알과 장전 횟수를 모두 없앤다. 다 쓴 무기처럼 다음 무기로 교체된다.</summary>
+        public void Deplete()
+        {
+            CancelReload();
+            CurrentAmmo = 0;
+            RemainingReloads = 0;
+            Depleted?.Invoke(this);
         }
 
         public void Reload()
@@ -125,14 +194,20 @@ namespace JYG.Weapons
             Changed?.Invoke();
         }
 
+        /// <summary>duration초 동안 발사 간격을 interval초로 줄인다. 이미 쏘고 기다리던 시간도 함께 줄어든다.</summary>
+        public void BoostFireRate(float interval, float duration)
+        {
+            _boostedInterval = Mathf.Max(WeaponDataSO.MinFireInterval, interval);
+            _boostEndTime = Time.time + duration;
+            _nextFireTime = Mathf.Min(_nextFireTime, Time.time + _boostedInterval);
+        }
+
         private void StartCooldown()
         {
-            if (FireRate <= 0f) return;
-
             // 프레임 간격만큼 늦게 쏜 시간을 다음 발에서 빼 줘야 프레임과 상관없이 연사 속도가 일정하다.
             float lateness = Time.time - _nextFireTime;
             float startTime = lateness < Time.deltaTime ? _nextFireTime : Time.time;
-            _nextFireTime = startTime + 1f / FireRate;
+            _nextFireTime = startTime + FireInterval;
         }
 
         protected void RaiseHit() => Hit?.Invoke(this);
@@ -144,7 +219,8 @@ namespace JYG.Weapons
             EndReload();
         }
 
-        private float GetStat(WeaponStatType type) => Mathf.Max(0f, _stats[type].Value);
+        /// <summary>강화까지 적용한 스탯. 캣닢이나 궁극기처럼 잠깐 바뀌는 효과는 들어 있지 않다.</summary>
+        public float GetStat(WeaponStatType type) => Mathf.Max(0f, _stats[type].Value);
 
         private async UniTaskVoid ReloadAsync(CancellationToken token)
         {

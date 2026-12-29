@@ -63,8 +63,9 @@ namespace JCJ.Integration
             var traits = upgrades.TraitsOf(upgrades.NumberOf(weapon));
             var direction = (point - weapon.transform.position).normalized;
             if (weakPoint && weakPoint.IsAlive && traits.WeakPointBonus > 0f)
-                weakPoint.TakeDamage(new DamageInfo(weapon.Damage * traits.WeakPointBonus, point, direction));
-            shotEffects.Apply(traits, enemy, weapon.Damage, point, direction);
+                weakPoint.TakeDamage(new DamageInfo(weapon.HitDamage * traits.WeakPointBonus, point, direction));
+            if (traits.Slow > 0f) enemy.Slow(traits.Slow, traits.SlowDuration);
+            shotEffects.Apply(traits, weapon, enemy, point, direction);
             Forget();
         }
     }

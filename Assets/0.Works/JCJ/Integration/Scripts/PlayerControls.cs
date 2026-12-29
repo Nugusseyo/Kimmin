@@ -1,7 +1,7 @@
 using System;
-using System.Collections.Generic;
 using JYG.Weapons;
 using Kimmin.Settings;
+using Kimmin.UI;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -11,18 +11,14 @@ namespace JCJ.Integration
     /// 설정 화면의 키와 감도를 따르는 조준과 발사. JYG의 Player 프리팹에 붙이고 WeaponInput은 끈다.
     /// 누르고 있으면 무기의 연사 속도로 쏘고(모아 쏘는 무기는 떼는 순간 쏜다), 시간이 멈춘 동안(설정, 상점, 결과)에는 쏘지 않는다.
     /// </summary>
-    [RequireComponent(typeof(WeaponController), typeof(WeaponAim), typeof(LaserSkill))]
+    [RequireComponent(typeof(WeaponController), typeof(WeaponAim), typeof(UltimateSkill))]
     [RequireComponent(typeof(PlayerHealth))]
     public sealed class PlayerControls : MonoBehaviour
     {
-        [SerializeField] private WeaponUpgrades upgrades;
-
         private WeaponController weapons;
         private WeaponAim aim;
-        private LaserSkill laser;
+        private UltimateSkill ultimate;
         private PlayerHealth health;
-        // 무기마다 따로 센다. 느린 무기를 쏘고 바꿔 들어도 새 무기는 바로 나간다.
-        private readonly Dictionary<Weapon, float> nextShotTimes = new Dictionary<Weapon, float>();
 
         /// <summary>실제로 발사된 순간 발생. 탄약이 없어 장전만 할 때는 발생하지 않는다.</summary>
         public event Action<Weapon> Fired;
@@ -33,7 +29,7 @@ namespace JCJ.Integration
         {
             weapons = GetComponent<WeaponController>();
             aim = GetComponent<WeaponAim>();
-            laser = GetComponent<LaserSkill>();
+            ultimate = GetComponent<UltimateSkill>();
             health = GetComponent<PlayerHealth>();
         }
 
@@ -50,7 +46,7 @@ namespace JCJ.Integration
             if (GamePause.IsPaused || !health.IsAlive)
             {
                 // 창이 열린 사이에 손을 떼면 닫을 때 저절로 나가므로 모으던 것을 버린다.
-                if (weapons.CurrentWeapon is ChargeGun charging) charging.CancelCharge();
+                weapons.CancelAttack();
                 return;
             }
 
@@ -60,9 +56,9 @@ namespace JCJ.Integration
             Aim();
             if (!weapons.CurrentWeapon) return;
             if (GameKeys.Swap.WasPressed) weapons.SwapStored();
-            // 설정 화면에서 바꿀 수 있는 키 가운데 우클릭(조준)을 JYG가 정한 스킬 키로 쓴다.
-            if (GameKeys.Aim.WasPressed) laser.Execute();
-            if (weapons.CurrentWeapon is ChargeGun chargeGun) UseChargeGun(chargeGun);
+            // 설정 화면에서 바꿀 수 있는 키 가운데 우클릭(조준)을 JYG가 정한 궁극기 키로 쓴다.
+            if (GameKeys.Aim.WasPressed) ultimate.Execute();
+            if (weapons.CurrentWeapon is IChargeWeapon charge) UseChargeWeapon(charge.ChargeRatio > 0f);
             else if (GameKeys.Fire.IsHeld) TryFire();
             else if (weapons.CurrentWeapon.CurrentAmmo <= 0) weapons.Reload();
         }
@@ -76,46 +72,36 @@ namespace JCJ.Integration
             aim.Aim(point);
         }
 
-        private void UseChargeGun(ChargeGun gun)
+        // 누르는 동안의 Execute는 힘을 모으기만 하고, 떼는 순간의 Release가 쏜다.
+        private void UseChargeWeapon(bool isCharging)
         {
-            if (GameKeys.Fire.IsHeld)
+            var weapon = weapons.CurrentWeapon;
+            if (!GameKeys.Fire.IsHeld && isCharging)
             {
-                if (IsResting(gun)) return;
-                if (gun.CanExecute)
-                {
-                    gun.Charge(upgrades.TraitsOf(upgrades.NumberOf(gun)).Interval);
-                    return;
-                }
-                if (GameKeys.Fire.WasPressed) DryFired?.Invoke();
+                weapons.Release();
+                Fired?.Invoke(weapon);
             }
-            else if (gun.ChargeRatio > 0f)
-            {
-                Fire(gun, gun.Recovery);
-                return;
-            }
-            if (gun.CurrentAmmo <= 0) weapons.Reload();
+            else if (CanAttack(weapon) && GameKeys.Fire.IsHeld) weapons.Execute();
         }
-
-        private bool IsResting(Weapon weapon) =>
-            nextShotTimes.TryGetValue(weapon, out var nextShotTime) && Time.time < nextShotTime;
 
         private void TryFire()
         {
+            // 다 쓴 무기는 Execute 안에서 다음 무기로 바뀌므로 어느 무기였는지 먼저 기억한다.
             var weapon = weapons.CurrentWeapon;
-            if (!weapon || IsResting(weapon)) return;
-            // 누르고 있는 동안에는 되풀이하지 않는다.
-            if (!weapon.CanExecute && GameKeys.Fire.WasPressed) DryFired?.Invoke();
-            Fire(weapon, upgrades.TraitsOf(upgrades.NumberOf(weapon)).Interval);
+            if (!CanAttack(weapon)) return;
+            weapons.Execute();
+            Fired?.Invoke(weapon);
         }
 
-        private void Fire(Weapon weapon, float rest)
+        // 발사 간격은 무기가 잰다. 캣닢과 폭주로 짧아진 간격도 무기만 안다.
+        private bool CanAttack(Weapon weapon)
         {
-            var fires = weapon.CanExecute;
-            // 다 쓴 무기는 이 안에서 다음 무기로 바뀌므로 어느 무기였는지 먼저 기억한다.
-            weapons.Execute();
-            if (!fires) return;
-            nextShotTimes[weapon] = Time.time + rest;
-            Fired?.Invoke(weapon);
+            if (weapon.CanExecute) return true;
+            if (weapon.CurrentAmmo <= 0) weapons.Reload();
+            else if (weapon.IsCoolingDown) return false;
+            // 누르고 있는 동안에는 되풀이하지 않는다.
+            if (GameKeys.Fire.WasPressed) DryFired?.Invoke();
+            return false;
         }
     }
 }

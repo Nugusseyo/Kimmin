@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dadd2260e3e8fa44eabe8253f2c6d75d, type: 3}
+  m_Name: Item_Partner
+  m_EditorClassIdentifier: Assembly-CSharp::JYG.Items.PartnerDataSO
+  <DisplayName>k__BackingField: "\uC5F0\uC778"
+  <Icon>k__BackingField: {fileID: 21300000, guid: 814cdf426fa86f847ba2ee52d0f17fab, type: 3}
+  effectPrefab: {fileID: 6008008902660668074, guid: d63d21200f2d9454fb9f2d7a34de3702, type: 3}
+  boxCount: 2
+  killCount: 3
+  heartPrefab: {fileID: 6499296096627567697, guid: 1fb87edac2a121b4b84705e06dc2355b, type: 3}

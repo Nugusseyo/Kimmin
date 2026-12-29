@@ -40,6 +40,7 @@ namespace JCJ
         private EnemyPower power = EnemyPower.Normal;
         private Vector3 hitPush;
         private int hitFrame;
+        private float hitGold = 1f;
         private float headHeight = 1.5f;
         private float bodyBottom;
         private float bodyWidth = 1f;
@@ -105,6 +106,9 @@ namespace JCJ
             timer = data.SpawnDuration;
             State = EnemyState.Spawning;
         }
+
+        /// <summary>seconds초 동안 이동 속도를 ratio(0~1)만큼 늦춘다. 다시 부르면 시간이 처음부터 흐른다.</summary>
+        public void Slow(float ratio, float seconds) => mover.Slow(ratio, seconds);
 
         private void Start()
         {
@@ -220,6 +224,7 @@ namespace JCJ
         private void OnDamaged(DamageInfo info)
         {
             lastDamageTime = Time.time;
+            hitGold = info.GoldMultiplier;
             AddPush(info);
             // 등장 중에는 움직이지 않으므로 넉백이 쌓였다가 한꺼번에 튀지 않게 한다.
             if (State != EnemyState.Spawning) mover.AddKnockback(info.Direction, info.Knockback);
@@ -253,7 +258,7 @@ namespace JCJ
                 view.PlayDeath(data.DeathDuration, height + bodyBottom * power.Scale, transform.position.y - height, push);
             }
 
-            var info = new EnemyKilledInfo(Gold, transform.position, HeadPosition, data, IsElite);
+            var info = new EnemyKilledInfo(Mathf.RoundToInt(Gold * hitGold), transform.position, HeadPosition, data, IsElite);
             Died?.Invoke(this);
             EnemyEvents.RaiseKilled(info);
         }

@@ -15,8 +15,6 @@ namespace JCJ.Integration
 
         [SerializeField] private ShopInstaller shop;
         [SerializeField] private WeaponController weapons;
-        [Tooltip("무기 번호 순서의 발사 간격(초). 상점에 초당 발사 수나 충전 시간이 있으면 그 값을 쓴다")]
-        [SerializeField] private float[] intervals = { 0.2f, 0.143f, 0.5f, 0.65f, 1.5f };
 
         private ShotTraits[] traits;
 
@@ -41,7 +39,7 @@ namespace JCJ.Integration
             for (var i = 0; i < traits.Length; i++)
             {
                 foreach (var rule in shop.Profile((WeaponType)i).rules)
-                    Apply(weapons.Weapons[i], rule.stat, Value(i, rule.stat, 0f));
+                    Apply(i, rule.stat, Value(i, rule.stat, 0f));
                 weapons.Weapons[i].Refill();
                 traits[i] = ReadTraits(i);
             }
@@ -57,41 +55,48 @@ namespace JCJ.Integration
                 var rule = System.Array.Find(shop.Profile(type).rules, r => r.stat == stat);
                 weapons.Weapons[number].AddFlat(WeaponStatType.Damage, rule.increment);
             }
-            else Apply(weapons.Weapons[number], stat, value);
+            else Apply(number, stat, value);
             traits[number] = ReadTraits(number);
         }
 
-        private static void Apply(Weapon weapon, UpgradeStat stat, float value)
+        private void Apply(int number, UpgradeStat stat, float value)
         {
+            var weapon = weapons.Weapons[number];
             switch (stat)
             {
                 case UpgradeStat.Damage:
-                case UpgradeStat.PeckDamage: Set(WeaponStatType.Damage, weapon.Damage); break;
-                case UpgradeStat.Pellets: Set(WeaponStatType.ProjectileCount, weapon.ProjectileCount); break;
-                case UpgradeStat.Magazine: Set(WeaponStatType.MagazineSize, weapon.MagazineSize); break;
-                case UpgradeStat.ReloadSeconds: Set(WeaponStatType.ReloadTime, weapon.ReloadTime); break;
-                case UpgradeStat.ProjectileSpeed: Set(WeaponStatType.ProjectileSpeed, weapon.ProjectileSpeed); break;
-                case UpgradeStat.SpreadDegrees:
-                    value *= SpreadRatio;
-                    Set(WeaponStatType.SpreadAngle, weapon.SpreadAngle);
+                case UpgradeStat.PeckDamage: Set(WeaponStatType.Damage, value); break;
+                case UpgradeStat.Pellets: Set(WeaponStatType.ProjectileCount, value); break;
+                case UpgradeStat.Magazine: Set(WeaponStatType.MagazineSize, value); break;
+                case UpgradeStat.ReloadSeconds: Set(WeaponStatType.ReloadTime, value); break;
+                case UpgradeStat.ProjectileSpeed: Set(WeaponStatType.ProjectileSpeed, value); break;
+                case UpgradeStat.SpreadDegrees: Set(WeaponStatType.SpreadAngle, value * SpreadRatio); break;
+                case UpgradeStat.ShotsPerSecond: Set(WeaponStatType.FireInterval, 1f / value); break;
+                case UpgradeStat.ChargeSeconds: Set(WeaponStatType.ChargeTime, value); break;
+                case UpgradeStat.AttachSeconds:
+                case UpgradeStat.PecksPerSecond:
+                    var rate = Value(number, UpgradeStat.PecksPerSecond, 1f);
+                    Set(WeaponStatType.PeckRate, rate);
+                    Set(WeaponStatType.PeckCount, Value(number, UpgradeStat.AttachSeconds, 0f) * rate);
+                    break;
+                case UpgradeStat.ChainTargets: Set(WeaponStatType.ChainCount, value); break;
+                case UpgradeStat.DamagePerSecond: Set(WeaponStatType.PoisonDamage, value); break;
+                case UpgradeStat.GasSeconds: Set(WeaponStatType.PoisonDuration, value); break;
+                // 상점은 가스가 끝에서 퍼지는 반경을, 무기는 퍼지는 각도를 쓴다.
+                case UpgradeStat.SprayRadius:
+                    Set(WeaponStatType.SpreadAngle, Mathf.Atan(value / weapon.GetStat(WeaponStatType.SprayRange)) * Mathf.Rad2Deg);
                     break;
             }
 
-            void Set(WeaponStatType type, float current) => weapon.AddFlat(type, value - current);
+            void Set(WeaponStatType type, float target) => weapon.AddFlat(type, target - weapon.GetStat(type));
         }
 
-        private ShotTraits ReadTraits(int number)
-        {
-            var shotsPerSecond = Value(number, UpgradeStat.ShotsPerSecond, 1f / intervals[number]);
-            return new ShotTraits(
-                Value(number, UpgradeStat.ChargeSeconds, 1f / shotsPerSecond),
-                Value(number, UpgradeStat.BlastRadius, 0f),
-                Mathf.RoundToInt(Value(number, UpgradeStat.PierceCount, 0f)),
-                Value(number, UpgradeStat.WeakPointPercent, 100f) / 100f - 1f,
-                Value(number, UpgradeStat.AttachSeconds, 0f),
-                1f / Value(number, UpgradeStat.PecksPerSecond, 1f),
-                Mathf.RoundToInt(Value(number, UpgradeStat.ChainTargets, 0f)));
-        }
+        private ShotTraits ReadTraits(int number) => new ShotTraits(
+            Value(number, UpgradeStat.BlastRadius, 0f),
+            Mathf.RoundToInt(Value(number, UpgradeStat.PierceCount, 0f)),
+            Value(number, UpgradeStat.WeakPointPercent, 100f) / 100f - 1f,
+            Value(number, UpgradeStat.SlowPercent, 0f) / 100f,
+            Value(number, UpgradeStat.GasSeconds, 0f));
 
         private float Value(int number, UpgradeStat stat, float fallback) =>
             shop.TryGetValue((WeaponType)number, stat, out var value) ? value : fallback;
