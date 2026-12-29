@@ -4,6 +4,17 @@ namespace JCJ
 {
     public enum HitPart { Body, WeakPoint, Shield }
 
+    /// <summary>쉴드가 남은 적을 맞혔을 때 피해가 들어가는 방식.</summary>
+    public enum ShieldRule
+    {
+        /// <summary>쉴드가 먼저 깎이고, 다 깎이고 남은 피해만 체력에 들어간다.</summary>
+        Absorb,
+        /// <summary>쉴드를 한 번에 0으로 만들고 피해는 모두 체력에 들어간다.</summary>
+        Break,
+        /// <summary>쉴드는 그대로 두고 피해가 모두 체력에 들어간다.</summary>
+        Ignore
+    }
+
     public readonly struct DamageInfo
     {
         private readonly Vector3? point;
@@ -17,19 +28,23 @@ namespace JCJ
         public readonly HitPart Part;
         /// <summary>이 공격으로 쓰러진 적이 주는 골드의 배수.</summary>
         public readonly float GoldMultiplier;
+        /// <summary>쉴드가 남은 적에게 피해가 들어가는 방식.</summary>
+        public readonly ShieldRule Shield;
 
         /// <param name="point">맞은 위치. 모르면 비워둔다</param>
         public DamageInfo(float amount, Vector3? point = null, Vector3 direction = default, float knockback = 0f,
-            float goldMultiplier = 1f)
-            : this(amount, point, direction, knockback, goldMultiplier, HitPart.Body) { }
+            float goldMultiplier = 1f, ShieldRule shield = ShieldRule.Absorb)
+            : this(amount, point, direction, knockback, goldMultiplier, shield, HitPart.Body) { }
 
-        private DamageInfo(float amount, Vector3? point, Vector3 direction, float knockback, float goldMultiplier, HitPart part)
+        private DamageInfo(float amount, Vector3? point, Vector3 direction, float knockback, float goldMultiplier,
+            ShieldRule shield, HitPart part)
         {
             Amount = amount;
             this.point = point;
             Direction = direction.normalized;
             Knockback = knockback;
             GoldMultiplier = goldMultiplier;
+            Shield = shield;
             Part = part;
         }
 
@@ -37,6 +52,6 @@ namespace JCJ
         public Vector3 PointOr(Vector3 fallback) => point ?? fallback;
 
         internal DamageInfo Through(HitPart part, float multiplier) =>
-            new DamageInfo(Amount * multiplier, point, Direction, Knockback * Mathf.Min(1f, multiplier), GoldMultiplier, part);
+            new DamageInfo(Amount * multiplier, point, Direction, Knockback * Mathf.Min(1f, multiplier), GoldMultiplier, Shield, part);
     }
 }

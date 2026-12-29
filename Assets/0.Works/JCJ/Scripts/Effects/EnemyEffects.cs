@@ -146,7 +146,7 @@ namespace JCJ
 
         private void OnBodyHit(BodyHitInfo info)
         {
-            var color = info.Blocked ? ShieldSpark : HitSpark;
+            var color = info.Blocked || info.ShieldBroken ? ShieldSpark : HitSpark;
             Burst(sparks, info.ShieldBroken ? 16 : 3, info.Position, info.ShieldBroken ? 9f : 4f,
                 info.ShieldBroken ? 0.18f : 0.09f, color);
             Flash(flashes, info.Position, info.ShieldBroken ? 2.4f : 0.5f, color);

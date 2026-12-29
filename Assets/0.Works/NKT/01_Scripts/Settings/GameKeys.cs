@@ -14,9 +14,10 @@ namespace Kimmin.Settings
         public static readonly GameKey Fire = new("fire", "발사", "<Mouse>/leftButton");
         public static readonly GameKey Aim = new("aim", "조준", "<Mouse>/rightButton");
         public static readonly GameKey Swap = new("swap", "무기 교체", "<Keyboard>/q");
+        public static readonly GameKey Cover = new("cover", "엄폐", "<Keyboard>/space");
 
         /// <summary>세팅 화면에 나오는 순서. 키를 새로 만들면 여기에도 넣는다.</summary>
-        public static readonly IReadOnlyList<GameKey> All = new[] { Fire, Aim, Swap };
+        public static readonly IReadOnlyList<GameKey> All = new[] { Fire, Aim, Swap, Cover };
 
         /// <summary>어느 키든 바뀌면 불린다.</summary>
         public static event Action Changed;

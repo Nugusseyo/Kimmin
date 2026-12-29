@@ -56,6 +56,29 @@ namespace JCJ.Tests
         }
 
         [Test]
+        public void SoundCue_FollowsWeights_AndAlwaysChangesPitch()
+        {
+            var often = Track(AudioClip.Create("often", 16, 1, 44100, false));
+            var rare = Track(AudioClip.Create("rare", 16, 1, 44100, false));
+            var cue = new SoundCue
+            {
+                clips = new[] { often, rare }, weights = new[] { 7f, 3f }, pitchVariation = 0.1f, minInterval = 0f
+            };
+
+            var count = 0;
+            var last = 0f;
+            for (var i = 0; i < 2000; i++)
+            {
+                Assert.IsTrue(cue.TryNext(i, out var clip, out var pitch));
+                if (clip == often) count++;
+                Assert.That(pitch, Is.InRange(0.899f, 1.101f));
+                Assert.Greater(Mathf.Abs(pitch - last), 0.049f, "앞의 소리와 음높이가 뚜렷이 다르다");
+                last = pitch;
+            }
+            Assert.That(count, Is.InRange(1280, 1520), "7:3으로 나온다");
+        }
+
+        [Test]
         public void SoundPrefabs_AreFullyWired()
         {
             var sounds = AssetDatabase.LoadAssetAtPath<EnemySounds>(Prefabs + "EnemySounds.prefab");

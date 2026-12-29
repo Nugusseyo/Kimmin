@@ -26,6 +26,8 @@ namespace JYG.Weapons
         private bool _isLanded;
         private Action _onHit;
 
+        /// <summary>쉴드가 남은 적을 맞혔을 때 피해가 들어가는 방식.</summary>
+        public ShieldRule ShieldRule { get; set; }
         protected AimTarget Target { get; private set; }
         protected float Speed { get; private set; }
         protected LayerMask HitLayers => hitLayers;
@@ -106,7 +108,7 @@ namespace JYG.Weapons
 
         protected void DealDamage(IDamageable target, Vector3 point, Vector3 direction)
         {
-            target.TakeDamage(new DamageInfo(_damage, point, direction));
+            target.TakeDamage(new DamageInfo(_damage, point, direction, shield: ShieldRule));
             _onHit?.Invoke();
         }
 

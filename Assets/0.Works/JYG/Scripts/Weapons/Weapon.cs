@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Threading;
 using Cysharp.Threading.Tasks;
+using JCJ;
 using UnityEngine;
 
 namespace JYG.Weapons
@@ -15,6 +16,10 @@ namespace JYG.Weapons
         [SerializeField] private Transform leftGrip;
         [Tooltip("이 무기를 들 때 캐릭터가 서는 위치를 옮기는 양 (오른쪽, 앞)")]
         [SerializeField] private Vector2 standOffset;
+
+        [Header("소리")]
+        [Tooltip("쏠 때마다 나는 소리. 비워 두면 Game 씬의 GameSounds에 있는 소리가 난다")]
+        [SerializeField] private SoundCue fireSound = new();
 
         private readonly Dictionary<WeaponStatType, WeaponStat> _stats = new();
         private CancellationTokenSource _reloadCts;
@@ -34,17 +39,20 @@ namespace JYG.Weapons
         public Transform RightGrip => rightGrip;
         public Transform LeftGrip => leftGrip;
         public Vector2 StandOffset => standOffset;
+        public SoundCue FireSound => fireSound;
         public WeaponDataSO Data { get; private set; }
         public int CurrentAmmo { get; private set; }
         public int RemainingReloads { get; private set; }
         public bool IsReloading { get; private set; }
-        public bool CanExecute => !IsReloading && CurrentAmmo > 0 && !IsCoolingDown;
-        /// <summary>방금 쏴서 다음 발을 기다리는 상태.</summary>
+        public bool CanExecute => !IsAutoFiring && !IsReloading && CurrentAmmo > 0 && !IsCoolingDown;
+        /// <summary>방금 쏘거나 꺼내서 다음 발을 기다리는 상태.</summary>
         public bool IsCoolingDown => Time.time < _nextFireTime;
         /// <summary>캣닢처럼 잠깐 빨리 쏘게 하는 효과가 이어지는 중인지.</summary>
         public bool IsBoosted => Time.time < _boostEndTime;
         /// <summary>총알과 장전 횟수를 모두 쓴 상태.</summary>
         public bool IsDepleted => CurrentAmmo <= 0 && RemainingReloads <= 0;
+        /// <summary>누르지 않아도 스스로 쏘는 상태. 그동안에는 직접 쏠 수 없다.</summary>
+        public virtual bool IsAutoFiring => false;
         /// <summary>쏴도 총알이 줄지 않는 상태.</summary>
         public virtual bool IsAmmoFree => false;
         /// <summary>이 무기의 궁극기. 궁극기가 없는 무기는 null이다.</summary>
@@ -55,10 +63,12 @@ namespace JYG.Weapons
         public virtual float Damage => GetStat(WeaponStatType.Damage);
         /// <summary>방금 맞힌 공격 하나의 피해. Hit을 알리는 동안에 읽는다. 쏠 때마다 위력이 다른 무기만 override한다.</summary>
         public virtual float HitDamage => Damage;
+        /// <summary>쉴드가 남은 적을 맞혔을 때 피해가 들어가는 방식. 쉴드에 강한 무기만 override한다.</summary>
+        public virtual ShieldRule ShieldRule => ShieldRule.Absorb;
         public int ProjectileCount => Mathf.Max(1, Mathf.RoundToInt(GetStat(WeaponStatType.ProjectileCount)));
         public int MagazineSize => Mathf.Max(1, Mathf.RoundToInt(GetStat(WeaponStatType.MagazineSize)));
         public int ReloadCount => Mathf.RoundToInt(GetStat(WeaponStatType.ReloadCount));
-        public float ReloadTime => GetStat(WeaponStatType.ReloadTime);
+        public virtual float ReloadTime => GetStat(WeaponStatType.ReloadTime);
         public float ProjectileSpeed => GetStat(WeaponStatType.ProjectileSpeed);
         public float SpreadAngle => Mathf.Min(GetStat(WeaponStatType.SpreadAngle), WeaponDataSO.MaxSpreadAngle);
         public virtual float GaugePerHit => GetStat(WeaponStatType.GaugePerHit);
@@ -80,6 +90,8 @@ namespace JYG.Weapons
         public float PoisonDamage => GetStat(WeaponStatType.PoisonDamage);
         public float PoisonDuration => GetStat(WeaponStatType.PoisonDuration);
         public virtual float SprayRange => GetStat(WeaponStatType.SprayRange);
+        /// <summary>적이 쏜 탄환에 주는 피해의 배수.</summary>
+        public float BulletDamageRate => GetStat(WeaponStatType.BulletDamageRate);
 
         /// <summary>SO의 기본값을 복사해 온다. 이후의 스탯 변동은 SO에 영향을 주지 않는다.</summary>
         public virtual void Init(WeaponDataSO data)
@@ -104,6 +116,7 @@ namespace JYG.Weapons
             _stats[WeaponStatType.PoisonDamage] = new WeaponStat(data.PoisonDamage);
             _stats[WeaponStatType.PoisonDuration] = new WeaponStat(data.PoisonDuration);
             _stats[WeaponStatType.SprayRange] = new WeaponStat(data.SprayRange);
+            _stats[WeaponStatType.BulletDamageRate] = new WeaponStat(data.BulletDamageRate);
 
             Refill();
         }
@@ -119,7 +132,7 @@ namespace JYG.Weapons
         /// <summary>탄약을 1발 쓰고, 탄창이 비어 있으면 장전한다. 실제 공격은 자식이 override해서 구현한다.</summary>
         public virtual void Execute()
         {
-            if (IsCoolingDown) return;
+            if (IsAutoFiring || IsCoolingDown) return;
 
             if (!CanExecute)
             {
@@ -127,6 +140,12 @@ namespace JYG.Weapons
                 return;
             }
 
+            SpendRound();
+        }
+
+        /// <summary>한 발 쏜 것으로 친다. 총알을 줄이고 다음 발까지 기다리게 한다.</summary>
+        protected void SpendRound()
+        {
             if (!IsAmmoFree) CurrentAmmo--;
             StartCooldown();
             Changed?.Invoke();
@@ -147,6 +166,15 @@ namespace JYG.Weapons
         public virtual void ExecuteUltimate(float power)
         {
             Deplete();
+        }
+
+        /// <summary>탄창을 가득 채우는 대신 장전 횟수를 모두 없앤다. 이 탄창을 다 쏠 때까지 장전할 수 없다.</summary>
+        protected void LoadLastMagazine()
+        {
+            CancelReload();
+            CurrentAmmo = MagazineSize;
+            RemainingReloads = 0;
+            Changed?.Invoke();
         }
 
         /// <summary>남은 총알과 장전 횟수를 모두 없앤다. 다 쓴 무기처럼 다음 무기로 교체된다.</summary>
@@ -200,6 +228,12 @@ namespace JYG.Weapons
             _boostedInterval = Mathf.Max(WeaponDataSO.MinFireInterval, interval);
             _boostEndTime = Time.time + duration;
             _nextFireTime = Mathf.Min(_nextFireTime, Time.time + _boostedInterval);
+        }
+
+        /// <summary>꺼내자마자 나가지 않도록 발사 간격만큼 기다리게 한다. 간격이 짧은 무기도 minDelay초는 기다린다.</summary>
+        public void DelayFire(float minDelay)
+        {
+            _nextFireTime = Mathf.Max(_nextFireTime, Time.time + Mathf.Max(minDelay, FireInterval));
         }
 
         private void StartCooldown()

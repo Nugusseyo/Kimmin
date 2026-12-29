@@ -5,7 +5,7 @@ namespace JCJ
 {
     /// <summary>
     /// EnemyEvents를 듣고 효과음을 낸다. 씬에 하나만 둔다.
-    /// AudioSource를 정해진 수만큼 돌려 쓰므로 소리가 많아도 오브젝트가 늘지 않는다.
+    /// 소리가 많으면 덜 중요한 것부터 작아지거나 나지 않는다. 중요도는 SoundCue마다 정한다.
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class EnemySounds : MonoBehaviour
@@ -13,7 +13,7 @@ namespace JCJ
         [SerializeField, Range(0, 1)] private float masterVolume = 1f;
         [Tooltip("비워두면 믹서를 거치지 않는다")]
         [SerializeField] internal AudioMixerGroup output;
-        [SerializeField, Min(1)] private int voiceCount = 16;
+        [SerializeField, Min(1)] private int voiceCount = 12;
         [Tooltip("0이면 어디서 나도 같은 크기, 1이면 위치와 거리를 그대로 반영")]
         [SerializeField, Range(0, 1)] private float spatialBlend = 0.6f;
         [SerializeField, Min(0.1f)] private float fullVolumeDistance = 20f;
@@ -50,23 +50,21 @@ namespace JCJ
         [Tooltip("정예나 보스를 쓰러뜨려 골드가 쏟아질 때")]
         [SerializeField] internal SoundCue goldBurst = new SoundCue();
 
-        private AudioSource[] voices;
+        private SoundVoices voices;
         // 보스의 말은 겹치지 않고 새 말이 앞의 말을 끊는다. 쓰러지면 바로 멈춘다.
-        private AudioSource bossVoice;
+        private SoundVoice bossVoice;
         // 모으는 소리는 몇 초 이어지므로 따로 두어, 그동안의 외침이 끊지 않고 모으기가 끝날 때 함께 멈춘다.
-        private AudioSource chargeVoice;
+        private SoundVoice chargeVoice;
         private Enemy boss;
         private BossController bossAttack;
         private bool chargeFitted;
         private bool paused;
-        private int next;
 
         private void Awake()
         {
-            voices = new AudioSource[voiceCount];
-            for (var i = 0; i < voices.Length; i++) voices[i] = CreateVoice("Voice");
-            bossVoice = CreateVoice("Boss Voice");
-            chargeVoice = CreateVoice("Charge Voice");
+            voices = new SoundVoices(voiceCount, () => CreateSource("Voice"));
+            bossVoice = new SoundVoice(CreateSource("Boss Voice"));
+            chargeVoice = new SoundVoice(CreateSource("Charge Voice"));
         }
 
         private void OnEnable()
@@ -98,9 +96,12 @@ namespace JCJ
         private void Update()
         {
             PauseWithGame();
+            voices.Tick(Time.unscaledDeltaTime);
+            bossVoice.Tick(Time.unscaledDeltaTime);
+            chargeVoice.Tick(Time.unscaledDeltaTime);
             // 보스가 모으다 말고 물러나거나 환호하면 따로 알림이 없다.
             if (!boss || boss.State != EnemyState.Attacking) chargeVoice.Stop();
-            else if (!chargeFitted && chargeVoice.isPlaying) FitCharge(Time.deltaTime);
+            else if (!chargeFitted && chargeVoice.IsPlaying) FitCharge(Time.deltaTime);
         }
 
         // 상점이나 설정이 시간을 멈춘 동안 긴 소리가 혼자 끝까지 나가지 않게 한다.
@@ -108,15 +109,15 @@ namespace JCJ
         {
             if (paused == (Time.timeScale == 0f)) return;
             paused = !paused;
-            foreach (var voice in voices) SetPaused(voice);
-            SetPaused(bossVoice);
-            SetPaused(chargeVoice);
+            voices.SetPaused(paused);
+            SetPaused(bossVoice.Source);
+            SetPaused(chargeVoice.Source);
         }
 
-        private void SetPaused(AudioSource voice)
+        private void SetPaused(AudioSource source)
         {
-            if (paused) voice.Pause();
-            else voice.UnPause();
+            if (paused) source.Pause();
+            else source.UnPause();
         }
 
         // 분노하면 모으는 시간이 짧아진다. 첫 프레임에 줄어든 비율로 전체 시간을 셈해, 소리의 절정을 발사에 맞춘다.
@@ -125,7 +126,7 @@ namespace JCJ
             var passed = 1f - bossAttack.CastRatio;
             if (passed is <= 0f or >= 1f) return;
             chargeFitted = true;
-            chargeVoice.pitch = chargeVoice.clip.length * passed / deltaTime;
+            chargeVoice.Source.pitch = chargeVoice.Source.clip.length * passed / deltaTime;
         }
 
         private void OnSpawned(EnemySpawnedInfo info)
@@ -177,7 +178,8 @@ namespace JCJ
             }
         }
 
-        private void OnBodyHit(BodyHitInfo info) => Play(info.Blocked ? shieldHit : bodyHit, info.Position);
+        private void OnBodyHit(BodyHitInfo info) => 
+            Play(info.Blocked || info.ShieldBroken ? shieldHit : bodyHit, info.Position);
 
         private void OnWeakPointHit(WeakPointHitInfo info) =>
             Play(info.Broke ? weakPointBreak : weakPointHit, info.Position);
@@ -198,47 +200,32 @@ namespace JCJ
             if (info.Data.IsBoss || info.IsElite) Play(goldBurst, info.HeadPosition);
         }
 
-        private void Play(SoundCue cue, Vector3 position) => PlayOn(null, cue, position);
+        private void Play(SoundCue cue, Vector3 position)
+        {
+            var voice = voices.Play(cue, masterVolume);
+            if (voice != null) voice.Source.transform.position = position;
+        }
 
         private void Speak(SoundCue cue, Vector3 position) => PlayOn(bossVoice, cue, position);
 
-        private void PlayOn(AudioSource voice, SoundCue cue, Vector3 position)
+        private void PlayOn(SoundVoice voice, SoundCue cue, Vector3 position)
         {
             if (!cue.TryNext(Time.unscaledTime, out var clip, out var pitch)) return;
-            if (!voice) voice = NextVoice();
-            voice.transform.position = position;
-            voice.clip = clip;
-            voice.pitch = pitch;
-            voice.volume = cue.volume * masterVolume;
-            voice.Play();
+            voice.Source.transform.position = position;
+            voice.Play(cue, clip, pitch, masterVolume, 0f);
         }
 
-        // 쉬는 것부터 쓰고, 모두 재생 중이면 가장 오래전에 시작한 것을 끊는다.
-        private AudioSource NextVoice()
+        private AudioSource CreateSource(string sourceName)
         {
-            for (var i = 0; i < voices.Length; i++)
-            {
-                var index = (next + i) % voices.Length;
-                if (voices[index].isPlaying) continue;
-                next = index;
-                break;
-            }
-            var voice = voices[next];
-            next = (next + 1) % voices.Length;
-            return voice;
-        }
-
-        private AudioSource CreateVoice(string voiceName)
-        {
-            var voice = new GameObject(voiceName).AddComponent<AudioSource>();
-            voice.transform.SetParent(transform, false);
-            voice.playOnAwake = false;
-            voice.dopplerLevel = 0f;
-            voice.spatialBlend = spatialBlend;
-            voice.minDistance = fullVolumeDistance;
-            voice.maxDistance = fullVolumeDistance * 10f;
-            voice.outputAudioMixerGroup = output;
-            return voice;
+            var source = new GameObject(sourceName).AddComponent<AudioSource>();
+            source.transform.SetParent(transform, false);
+            source.playOnAwake = false;
+            source.dopplerLevel = 0f;
+            source.spatialBlend = spatialBlend;
+            source.minDistance = fullVolumeDistance;
+            source.maxDistance = fullVolumeDistance * 10f;
+            source.outputAudioMixerGroup = output;
+            return source;
         }
     }
 }

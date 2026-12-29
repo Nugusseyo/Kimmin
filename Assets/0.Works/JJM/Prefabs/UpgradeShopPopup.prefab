@@ -6568,8 +6568,8 @@ MonoBehaviour:
     - stat: 7
       title: "\uCABC\uAE30 \uD53C\uD574"
       unit: 
-      initial: 6
-      increment: 2
+      initial: 4
+      increment: 1.5
       maxLevel: 5
       basePrice: 150
       priceStep: 50
@@ -6638,8 +6638,8 @@ MonoBehaviour:
     - stat: 0
       title: "\uCE68 \uD53C\uD574"
       unit: 
-      initial: 80
-      increment: 20
+      initial: 55
+      increment: 15
       maxLevel: 5
       basePrice: 150
       priceStep: 50

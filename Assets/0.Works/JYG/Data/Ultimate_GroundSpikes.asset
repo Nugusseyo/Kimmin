@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 59e8756eace788c4997ea4d33802e4ac, type: 3}
+  m_Name: Ultimate_GroundSpikes
+  m_EditorClassIdentifier: Assembly-CSharp::JYG.Weapons.GroundSpikesDataSO
+  <DisplayName>k__BackingField: "\uC811\uADFC \uAE08\uC9C0"
+  <Portrait>k__BackingField: {fileID: 21300000, guid: d4e59988eb96f5648a0d1fdcdf8fd1b8, type: 3}
+  <Icon>k__BackingField: {fileID: 21300000, guid: d78d70154b93511479a4cc2a23d8ff73, type: 3}
+  <Color>k__BackingField: {r: 1, g: 0.82, b: 0.2, a: 1}
+  <Sound>k__BackingField: {fileID: 0}
+  <GaugeStep>k__BackingField: 0.5
+  <DamageBonus>k__BackingField: 0.5
+  <FireInterval>k__BackingField: 0.25
+  <SpikesPrefab>k__BackingField: {fileID: 1675796884933840919, guid: 7913bd4be41211043834c09d70fba1ed, type: 3}
+  <Rows>k__BackingField: 5
+  <FanAngle>k__BackingField: 60
+  <StartDistance>k__BackingField: 2.6
+  <Overshoot>k__BackingField: 1
+  <MinReach>k__BackingField: 6
+  <MaxReach>k__BackingField: 40
+  <Speed>k__BackingField: 45

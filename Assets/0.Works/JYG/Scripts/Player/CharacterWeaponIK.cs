@@ -3,7 +3,9 @@ using UnityEngine;
 
 namespace JYG.Weapons
 {
-    /// <summary>캐릭터를 무기 뒤에 세워 조준 방향으로 돌리고, 양손이 들고 있는 무기나 아이템의 손잡이를 잡게 한다.</summary>
+    /// <summary>
+    /// 캐릭터를 무기 뒤에 세워 조준 방향으로 돌리고, 양손이 들고 있는 무기나 아이템의 손잡이를 잡게 한다. 엄폐하면 쪼그려 앉힌다.
+    /// </summary>
     public class CharacterWeaponIK : MonoBehaviour
     {
         // 무기를 꺼내는 애니메이션처럼 총이 멀리 있을 때까지 끌어오지는 않는다.
@@ -29,6 +31,12 @@ namespace JYG.Weapons
         [Tooltip("위아래로 조준할 때 상체가 따라 기울어지는 정도")]
         [SerializeField, Range(0f, 1f)] private float spinePitch = 1f;
 
+        [Header("엄폐")]
+        [Tooltip("다 숨었을 때 골반이 내려가는 깊이(m)")]
+        [SerializeField, Min(0f)] private float crouchDepth = 0.72f;
+        [Tooltip("다 숨었을 때 상체를 앞으로 숙이는 각도")]
+        [SerializeField, Range(0f, 90f)] private float crouchLean = 55f;
+
         [Header("팔")]
         [SerializeField] private LimbIK rightArm;
         [SerializeField] private LimbIK leftArm;
@@ -41,6 +49,7 @@ namespace JYG.Weapons
         private Vector3[] _positions;
         private Quaternion[] _rotations;
         private Vector2 _standOffset;
+        private PlayerCover _cover;
 
         private void Awake()
         {
@@ -50,6 +59,7 @@ namespace JYG.Weapons
             _positions = new Vector3[_bones.Length];
             _rotations = new Quaternion[_bones.Length];
             _standOffset = standOffset;
+            _cover = weaponController.GetComponent<PlayerCover>();
             SavePose();
         }
 
@@ -77,27 +87,32 @@ namespace JYG.Weapons
             position.y = weaponController.transform.position.y;
             transform.SetPositionAndRotation(position, bodyRotation);
 
-            float pitch = Vector3.SignedAngle(aimYaw * Vector3.forward, aim, aimYaw * Vector3.right);
-            spine.rotation = Quaternion.AngleAxis(pitch * spinePitch, aimYaw * Vector3.right) * spine.rotation;
+            float crouch = _cover != null ? _cover.Amount : 0f;
+            float pitch = Vector3.SignedAngle(aimYaw * Vector3.forward, aim, aimYaw * Vector3.right) * spinePitch;
+            spine.rotation = Quaternion.AngleAxis(Mathf.Lerp(pitch, crouchLean, crouch), aimYaw * Vector3.right) * spine.rotation;
             // 몸을 튼 만큼 머리를 되돌려 조준 방향을 보게 한다.
             head.rotation = Quaternion.AngleAxis(-bodyYaw, Vector3.up) * head.rotation;
+
+            // 몸을 낮추거나 몸이 출렁여도 발은 원래 디딘 자리에 둔다.
+            Pose rightFoot = GetWorldPose(rightLeg.End);
+            Pose leftFoot = GetWorldPose(leftLeg.End);
+            hips.position += Vector3.down * (crouchDepth * crouch);
 
             Quaternion limbRotation = bodyRotation;
             if (recoil != null)
             {
-                // 몸이 출렁여도 발은 원래 디딘 자리에 둔다.
-                Pose rightFoot = GetWorldPose(rightLeg.End);
-                Pose leftFoot = GetWorldPose(leftLeg.End);
-
                 recoil.ApplyBody(aimYaw);
                 limbRotation = aimYaw * recoil.LimbSway * Quaternion.Inverse(aimYaw) * bodyRotation;
+            }
 
-                // 몸이 밀려나 다리가 닿지 않으면, 발을 떼는 대신 골반을 당긴다.
-                hips.position += rightLeg.GetShortfall(rightFoot.position);
-                hips.position += leftLeg.GetShortfall(leftFoot.position);
-                PlantFoot(rightLeg, rightFoot, limbRotation);
-                PlantFoot(leftLeg, leftFoot, limbRotation);
+            // 몸이 밀려나 다리가 닿지 않으면, 발을 떼는 대신 골반을 당긴다.
+            hips.position += rightLeg.GetShortfall(rightFoot.position);
+            hips.position += leftLeg.GetShortfall(leftFoot.position);
+            PlantFoot(rightLeg, rightFoot, limbRotation);
+            PlantFoot(leftLeg, leftFoot, limbRotation);
 
+            if (recoil != null)
+            {
                 recoil.ApplyGun();
                 // 팔이 닿지 않으면 손이 떨어지는 대신 총을 당긴다. 총은 recoil이 다음 프레임에 되돌린다.
                 if (recoil.isActiveAndEnabled && weapon != null && weapon.RightGrip != null)

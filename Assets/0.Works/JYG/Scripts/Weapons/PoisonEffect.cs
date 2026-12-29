@@ -6,7 +6,7 @@ namespace JYG.Weapons
 {
     /// <summary>
     /// 적에게 붙어 일정 간격으로 피해를 주는 독. 적 하나에 하나만 붙고, 맞을 때마다 독이 안에 쌓인다.
-    /// 쌓인 독은 저마다 따로 시간이 흐르고, 피해는 합쳐서 한 번에 준다.
+    /// 쌓인 독은 저마다 따로 시간이 흐르고, 피해는 쉴드를 다루는 방식이 같은 것끼리 합쳐서 한 번에 준다.
     /// </summary>
     public class PoisonEffect : MonoBehaviour
     {
@@ -18,6 +18,7 @@ namespace JYG.Weapons
         {
             public float DamagePerSecond;
             public float RemainingTime;
+            public ShieldRule ShieldRule;
             // 독을 걸고 있는 것. 한 번 맞고 끝나는 독은 비어 있다.
             public Object Source;
         }
@@ -29,28 +30,29 @@ namespace JYG.Weapons
         [SerializeField, Min(0f)] private float bubblesPerDose = 8f;
 
         private readonly List<Dose> _doses = new();
+        // ShieldRule마다 따로 모은다.
+        private readonly float[] _pendingDamage = new float[System.Enum.GetValues(typeof(ShieldRule)).Length];
         private Enemy _enemy;
-        private float _pendingDamage;
         private float _untilTick = TickInterval;
 
         /// <summary>지금 쌓여 있는 독의 수.</summary>
         public int DoseCount => _doses.Count;
 
         /// <summary>적에게 독을 하나 더한다. 이미 독에 걸린 적이면 그 위에 쌓는다.</summary>
-        public static void Apply(PoisonEffect prefab, Enemy enemy, float damagePerSecond, float duration)
+        public static void Apply(PoisonEffect prefab, Enemy enemy, float damagePerSecond, float duration, ShieldRule shieldRule = ShieldRule.Absorb)
         {
-            Add(prefab, enemy, null, damagePerSecond, duration);
+            Add(prefab, enemy, null, damagePerSecond, duration, shieldRule);
         }
 
         /// <summary>source가 이미 건 독이 있으면 남은 시간만 duration으로 되돌리고, 없으면 새로 하나 쌓는다.</summary>
-        public static void Renew(PoisonEffect prefab, Enemy enemy, Object source, float damagePerSecond, float duration)
+        public static void Renew(PoisonEffect prefab, Enemy enemy, Object source, float damagePerSecond, float duration, ShieldRule shieldRule = ShieldRule.Absorb)
         {
             if (Active.TryGetValue(enemy, out PoisonEffect effect) && effect.TryRenew(source, duration)) return;
 
-            Add(prefab, enemy, source, damagePerSecond, duration);
+            Add(prefab, enemy, source, damagePerSecond, duration, shieldRule);
         }
 
-        private static void Add(PoisonEffect prefab, Enemy enemy, Object source, float damagePerSecond, float duration)
+        private static void Add(PoisonEffect prefab, Enemy enemy, Object source, float damagePerSecond, float duration, ShieldRule shieldRule)
         {
             if (damagePerSecond <= 0f || duration <= 0f) return;
 
@@ -60,7 +62,7 @@ namespace JYG.Weapons
                 effect.Attach(enemy);
             }
 
-            effect._doses.Add(new Dose { DamagePerSecond = damagePerSecond, RemainingTime = duration, Source = source });
+            effect._doses.Add(new Dose { DamagePerSecond = damagePerSecond, RemainingTime = duration, ShieldRule = shieldRule, Source = source });
             effect.UpdateBubbles();
         }
 
@@ -123,7 +125,7 @@ namespace JYG.Weapons
             for (int i = count - 1; i >= 0; i--)
             {
                 Dose dose = _doses[i];
-                _pendingDamage += dose.DamagePerSecond * Mathf.Min(deltaTime, dose.RemainingTime);
+                _pendingDamage[(int)dose.ShieldRule] += dose.DamagePerSecond * Mathf.Min(deltaTime, dose.RemainingTime);
                 dose.RemainingTime -= deltaTime;
 
                 if (dose.RemainingTime > MinRemainingTime) _doses[i] = dose;
@@ -135,9 +137,13 @@ namespace JYG.Weapons
 
         private void DealPendingDamage()
         {
-            float damage = _pendingDamage;
-            _pendingDamage = 0f;
-            _enemy.Health.TakeDamage(new DamageInfo(damage, _enemy.AttachPoint.position));
+            // 앞의 피해로 적이 쓰러지면 바로 떨어지므로, 남은 피해는 줄 곳이 없다.
+            for (int i = 0; i < _pendingDamage.Length && _enemy != null; i++)
+            {
+                float damage = _pendingDamage[i];
+                _pendingDamage[i] = 0f;
+                _enemy.Health.TakeDamage(new DamageInfo(damage, _enemy.AttachPoint.position, shield: (ShieldRule)i));
+            }
         }
 
         private void UpdateBubbles()

@@ -41,6 +41,10 @@ namespace JYG.Weapons
         [field: Tooltip("켜면 공격 버튼을 누르고 있는 동안 계속 쏜다. 누르고 있어야 힘이 모이는 스나이퍼도 켠다")]
         [field: SerializeField] public bool IsAutomatic { get; private set; }
 
+        [field: Header("조준")]
+        [field: Tooltip("오토에임 너비의 배수. 1이면 WeaponAim에 정한 너비 그대로고, 작을수록 조준점이 가리킨 적만 잡는다")]
+        [field: SerializeField, Range(0f, 1f)] public float AutoAimScale { get; private set; } = 1f;
+
         [field: Header("쪼기")]
         [field: Tooltip("적에게 붙은 투사체가 쪼는 횟수. 쫄 때마다 Damage만큼 피해를 준다. 딱따구리만 쓴다")]
         [field: SerializeField, Min(1)] public int PeckCount { get; private set; } = 1;
@@ -66,6 +70,8 @@ namespace JYG.Weapons
         [field: Header("분사 (화염방사기만 쓴다)")]
         [field: Tooltip("불길이 닿는 거리(m)")]
         [field: SerializeField, Min(0f)] public float SprayRange { get; private set; } = 7f;
+        [field: Tooltip("적이 쏜 탄환에 주는 피해의 배수. 5면 다섯 배")]
+        [field: SerializeField, Min(0f)] public float BulletDamageRate { get; private set; } = 1f;
 
         [field: Header("연출")]
         [field: Tooltip("쏠 때 캐릭터가 받는 반동의 세기. 조준에는 영향이 없다")]

@@ -13,6 +13,8 @@ namespace JYG.Weapons
         public event Action Changed;
         public event Action Died;
         public event Action Damaged;
+        /// <summary>플레이어 대신 피해를 받는 것. 엄폐하는 동안의 바리케이드가 들어간다.</summary>
+        public IDamageable Shelter { get; set; }
         public float DefensePercent { get; private set; }
         public void AddDefense(float percent) => DefensePercent = Mathf.Clamp(DefensePercent + percent,0,80);
 
@@ -43,6 +45,12 @@ namespace JYG.Weapons
         public void TakeDamage(in DamageInfo info)
         {
             if (!IsAlive || info.Amount <= 0f) return;
+
+            if (Shelter != null && Shelter.IsAlive)
+            {
+                Shelter.TakeDamage(info);
+                return;
+            }
 
             Current = Mathf.Max(0f, Current - info.Amount * (1f - DefensePercent / 100f));
             Damaged?.Invoke();

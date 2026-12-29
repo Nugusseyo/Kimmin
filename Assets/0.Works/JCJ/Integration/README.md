@@ -22,12 +22,25 @@ Player의 `WeaponController` 목록, 상점의 `WeaponType`과 `ShopView`의 단
 ## 새로 들어오면 바꿀 곳
 - **벌 스나이퍼 차징**: `JYG/Scripts/Weapons/SniperGun.cs`. 누르면 모으고 떼면 쏜다. 다 모으는 시간은 상점의 충전 시간이고, 덜 모았을 때와 다 모았을 때의 위력(0.5~2배), 독, 쏜 뒤 쉬는 시간은 `Integration/Weapons/4_BeeSniper.asset`에서 바꾼다. `ChargeGun.cs`와 `Integration/Weapons/BeeSniper.prefab`은 이제 쓰지 않는다.
 - **게이지로 쏘는 무기**: 무기 스크립트에 `Kimmin.UI.IGaugeWeapon`(남은 양, 최대, 최소)을 붙이면 조준점에 저절로 나온다. 스컹크(`Flamethrower.cs`)가 이렇게 되어 있다. 차징하는 동안에는 `ScopeView`가 조준점 둘레를 확대해 보여 주고(배율은 CombatHUD 프리팹의 `Aim/Scope/Lens/View`), `ScopeMarks`가 약점, 말풍선 같은 표시를 확대된 자리로 옮긴다. 다른 무기와 바꿔 넣으면 HUD의 무기 모습과 회전판 말도 같은 순서로 바꾼다. 회전판에는 앞의 다섯 개만 보인다.
-- **궁극기**: 무기 프리팹의 Ultimate 자료(`JYG/Data/Ultimate_*.asset`)에 있다. 비어 있는 무기(강아지, 고양이, 고슴도치)는 레이저를 쏜다. 이름, 색, 게이지에 나오는 얼굴도 이 자료에서 바꾼다.
+- **궁극기**: 무기 프리팹의 Ultimate 자료(`JYG/Data/Ultimate_*.asset`)에 있다. 이름, 색, 게이지에 나오는 얼굴, 시간과 피해, 게이지를 끊어 쓰는 단위(Gauge Step)를 이 자료에서 바꾼다. 자료가 비어 있는 무기는 레이저를 쏜다. 한동안 이어지는 궁극기는 무기 스크립트에 `ILastingUltimate`를 붙이면 게이지에 남은 양이 나온다.
+- **무기를 바꾼 뒤 쉬는 시간**: Player의 `WeaponController`에 있는 Min Swap Delay(초). 발사 간격이 더 긴 무기는 발사 간격만큼 쉰다.
 - **무기 모델**: `Integration/Weapons`의 해당 에셋에서 Weapon Prefab과 Projectile Prefab을 바꾼다. 상점에 있는 수치는 상점 값이 덮어쓴다.
 - **몸이 흔들리는 정도**: 씬의 `Gunplay`에 있는 `JellyRecoil`(쏠 때 몸이 젖혀지는 각도와 멈추는 빠르기)과 `JellyMesh`(꼬리)에서 바꾼다. 무기마다의 세기는 `Integration/Weapons` 에셋의 Recoil이다.
 - **플레이어 모델**: JygSce의 캐릭터(`Gunplay`)를 Player 아래에 두었다. 무기를 따라 서는 `CharacterWeaponIK`, 반동 `JellyRecoil`, `JellyMesh`의 Weapon Controller 칸이 Player를 가리켜야 한다. 임시로 만든 `PlayerCat` 프리팹과 `PlayerView`는 씬에서 쓰지 않으니 지워도 된다.
-- **엄폐(숨기)**: 숨은 동안 피해를 막는 일은 `PlayerHealth.TakeDamage`에서 한다. 숨은 동안 쏘지 못하게 하려면 `PlayerControls.Update`의 첫 줄 조건에 더한다.
+- **엄폐(숨기)**: Player의 `PlayerCover`. 스페이스를 누르고 있는 동안 바리케이드 뒤에 숨고, 피해는 바리케이드가 대신 받는다. 바리케이드가 없거나 무너지면 숨을 수 없다. 숨는 시간과 총을 내리는 자리는 `PlayerCover`에서, 몸을 숙이는 정도는 `Gunplay`의 `CharacterWeaponIK`(Crouch)에서 바꾼다. 바리케이드를 다른 것으로 바꾸면 `PlayerCover`의 Barricade 칸을 다시 잇는다.
+- **쉴드를 대하는 방법**: 무기 스크립트의 `ShieldRule`. 보통은 쉴드가 막고(Absorb), 딱따구리는 쉴드를 없애고(Break), 벌 스나이퍼는 침과 독이 모두 쉴드를 무시한다(Ignore).
+- **적의 탄환에 주는 피해**: `Integration/Weapons` 에셋의 Bullet Damage Rate. 스컹크만 5배다.
+- **오토에임 너비**: 기본 너비는 Player의 `WeaponAim`(Auto Aim Radius), 무기마다의 배수는 `Integration/Weapons` 에셋의 Auto Aim Scale. 스나이퍼는 0.12라서 조준점이 가리킨 적만 잡고, 앞의 적 너머로 보이는 적도 맞힌다.
 - **폭발, 관통이 무기에 생기면**: `ShotEffects`와 `WeaponHits`를 뗀다. 둘 다 두면 피해가 두 번 들어간다.
+
+## 소리
+적의 소리는 `EnemySounds`, 무기의 발사음과 궁극기 소리는 Player의 `WeaponSounds`, 나머지는 `GameSounds`가 낸다. 무기 프리팹의 Fire Sound가 비어 있으면 `GameSounds`의 Shots를 쓴다.
+소리마다 아래를 정할 수 있다.
+- **Weights**: 클립마다 나올 비중. 고양이는 meow 7, meow. 3이다.
+- **Pitch Variation**: 음높이를 랜덤으로 낮추거나 높이는 폭. 앞의 소리와는 늘 뚜렷이 다르게 고른다.
+- **Priority**: 자리가 모자라면 덜 중요한 소리부터 끊거나 내지 않는다. Low는 붐빌수록 작아진다.
+- **Max Voices, Min Interval**: 같은 소리가 겹칠 수 있는 수와, 이 시간 안에 다시 나면 무시하는 간격.
+- **Focus Time, Focus Volume**: 이 소리가 나는 동안 덜 중요한 소리를 줄인다. 고양이 궁극기의 Help, SiWon이 쓴다(`JYG/Data/Ultimate_CatSquad`의 Sounds).
 
 ## 결과 화면
 쓰러지면 NKT의 `GameOverScreen`이, 버텨 내면 `ResultScreen`이 뜬다. 처치 수와 골드는 `ResultScreen`이 세어 넘긴다.

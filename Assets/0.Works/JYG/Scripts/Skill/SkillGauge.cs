@@ -19,12 +19,18 @@ namespace JYG.Weapons
             Changed?.Invoke();
         }
 
+        /// <summary>가득 찬 게이지의 ratio(0~1)만큼을 소모한다. 모자라면 0까지만 줄어든다.</summary>
+        public void Consume(float ratio)
+        {
+            Current = ratio >= Ratio ? 0f : Current - maxGauge * ratio;
+            Changed?.Invoke();
+        }
+
         /// <summary>게이지를 모두 소모하고, 소모하기 전의 비율(0~1)을 돌려준다.</summary>
         public float ConsumeAll()
         {
             float ratio = Ratio;
-            Current = 0f;
-            Changed?.Invoke();
+            Consume(ratio);
             return ratio;
         }
     }

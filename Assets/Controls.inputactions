@@ -47,6 +47,16 @@
                     "priority": 0
                 },
                 {
+                    "name": "Cover",
+                    "type": "Button",
+                    "id": "c3f0a6d2-7b1e-4d58-8e94-61a2f5b07d3c",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false,
+                    "priority": 0
+                },
+                {
                     "name": "Item1",
                     "type": "Button",
                     "id": "4c844ece-2385-4314-97c2-7ad8287ee346",
@@ -102,11 +112,22 @@
                 {
                     "name": "",
                     "id": "d481cc9d-5e36-4a65-8440-29645d8d3bea",
-                    "path": "<Keyboard>/space",
+                    "path": "<Keyboard>/q",
                     "interactions": "",
                     "processors": "",
                     "groups": "",
                     "action": "Swap",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "9a4e7c15-0d36-4f8b-b2a7-e85c31d96f04",
+                    "path": "<Keyboard>/space",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Cover",
                     "isComposite": false,
                     "isPartOfComposite": false
                 },

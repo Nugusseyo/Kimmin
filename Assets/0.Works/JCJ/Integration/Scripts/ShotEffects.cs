@@ -30,11 +30,11 @@ namespace JCJ.Integration
         /// <param name="direct">탄환에 직접 맞은 적. 이미 피해를 받았다</param>
         internal void Apply(in ShotTraits traits, Weapon weapon, Enemy direct, Vector3 point, Vector3 direction)
         {
-            if (traits.BlastRadius > 0f) Blast(direct, weapon.HitDamage, point, traits.BlastRadius);
+            if (traits.BlastRadius > 0f) Blast(direct, weapon, point, traits.BlastRadius);
             if (traits.Pierce > 0) Pierce(traits, weapon, direct, point, direction);
         }
 
-        private void Blast(Enemy direct, float damage, Vector3 center, float radius)
+        private void Blast(Enemy direct, Weapon weapon, Vector3 center, float radius)
         {
             blastEffect.transform.position = center;
             blastEffect.transform.localScale = Vector3.one * radius;
@@ -47,7 +47,7 @@ namespace JCJ.Integration
                 var body = enemy.AttachPoint.position;
                 var offset = body - center;
                 if (offset.magnitude - enemy.BodyWidth * 0.5f > radius) continue;
-                enemy.Health.TakeDamage(new DamageInfo(damage, body, offset.normalized, 2f));
+                enemy.Health.TakeDamage(new DamageInfo(weapon.HitDamage, body, offset.normalized, 2f, shield: weapon.ShieldRule));
             }
         }
 
@@ -65,7 +65,7 @@ namespace JCJ.Integration
                 if (part == null) break;
                 var enemy = rays[i].collider.GetComponentInParent<Enemy>();
                 if (!enemy || !part.IsAlive || !struck.Add(enemy)) continue;
-                part.TakeDamage(new DamageInfo(weapon.HitDamage * traits.PartScale(part), rays[i].point, direction));
+                part.TakeDamage(new DamageInfo(weapon.HitDamage * traits.PartScale(part), rays[i].point, direction, shield: weapon.ShieldRule));
                 if (weapon is SniperGun sniper) sniper.Poison(enemy);
                 left--;
             }

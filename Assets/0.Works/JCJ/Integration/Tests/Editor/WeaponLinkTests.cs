@@ -55,6 +55,61 @@ namespace JCJ.Integration.Tests
         }
 
         [UnityTest]
+        public IEnumerator Woodpecker_BreaksShield_ThenDamagesHealth()
+        {
+            Spawner.DespawnAll();
+            var tank = SpawnStill("Tank", Front);
+            yield return Ready(tank);
+            var health = tank.Health.Current;
+            var weapon = Weapons.Weapons[(int)WeaponType.Woodpecker];
+            Assert.Greater(tank.Health.ShieldCurrent, 0f);
+            yield return Shoot((int)WeaponType.Woodpecker, tank.AttachPoint.position);
+
+            Assert.AreEqual(0f, tank.Health.ShieldCurrent, "한 번만 쪼아도 쉴드가 없어진다");
+            Assert.GreaterOrEqual(health - tank.Health.Current, weapon.Damage * weapon.PeckCount - 0.01f, "쪼는 피해가 모두 체력에 들어간다");
+        }
+
+        [UnityTest]
+        public IEnumerator Sniper_IgnoresShield_IncludingPoison()
+        {
+            Spawner.DespawnAll();
+            var tank = SpawnStill("Tank", Front);
+            yield return Ready(tank);
+            var health = tank.Health.Current;
+            var shield = tank.Health.ShieldCurrent;
+            yield return Shoot((int)WeaponType.BeeSniper, tank.AttachPoint.position);
+            var hit = tank.Health.Current;
+            Assert.Less(hit, health);
+            yield return Until(() => tank.Health.Current < hit, 2f);
+
+            Assert.Less(tank.Health.Current, hit, "독도 체력을 깎는다");
+            Assert.AreEqual(shield, tank.Health.ShieldCurrent, "쉴드는 그대로다");
+        }
+
+        [UnityTest]
+        public IEnumerator Sniper_HitsEnemyBehind_WhenPointedAt()
+        {
+            Spawner.DespawnAll();
+            var front = SpawnStill("Shooter", new Vector3(0f, 0f, 3f), 10f);
+            var back = SpawnStill("Shooter", new Vector3(0f, 0f, 14f), 10f);
+            yield return Ready(front, back);
+            // 총은 카메라보다 낮아서, 앞의 적 머리 위로 보이는 뒤쪽 적까지 가는 길을 앞의 적이 막는다.
+            var head = back.AttachPoint.position;
+            for (var step = 0; step < 40 && !SeesDirectly(back, head); step++) head += Vector3.up * 0.05f;
+            Assert.IsTrue(SeesDirectly(back, head), "뒤쪽 적이 보이지 않는다");
+            yield return Shoot((int)WeaponType.BeeSniper, head);
+
+            Assert.Less(back.Health.Current, back.Health.Max, "가리킨 적이 맞는다");
+            Assert.AreEqual(front.Health.Max, front.Health.Current, "앞의 적은 맞지 않는다");
+        }
+
+        private static bool SeesDirectly(Enemy enemy, Vector3 point)
+        {
+            var ray = Camera.main.ScreenPointToRay(Camera.main.WorldToScreenPoint(point));
+            return Physics.Raycast(ray, out var hit, 100f) && hit.collider.GetComponentInParent<Enemy>() == enemy;
+        }
+
+        [UnityTest]
         public IEnumerator Shotgun_CountsEveryPelletOnce()
         {
             Listen();
@@ -82,6 +137,28 @@ namespace JCJ.Integration.Tests
             Assert.AreEqual(1, HitsOn(hit), "직접 맞은 적은 폭발 피해를 겹쳐 받지 않는다");
             Assert.AreEqual(150f, near.Health.Current);
             Assert.AreEqual(200f, far.Health.Current);
+        }
+
+        [UnityTest]
+        public IEnumerator Cannon_BarrageBlast_FollowsSpentGauge()
+        {
+            Listen();
+            Spawner.DespawnAll();
+            var hit = SpawnStill("Rusher", Front, 100f);
+            var near = SpawnStill("Rusher", Front + new Vector3(1.5f, 0f, 1f), 100f);
+            yield return Ready(hit, near);
+            Assert.AreEqual(Weapons.Weapons[(int)WeaponType.DogCannon], Weapons.CurrentWeapon);
+            Aim(hit.AttachPoint.position);
+            Weapons.GetComponent<SkillGauge>().Add(70f);
+            Weapons.GetComponent<UltimateSkill>().Execute();
+            yield return Until(() => bodyHits.Count >= 4, 4f);
+
+            // 두 마리가 하나씩 맞고, 터지며 서로에게도 한 번씩 번진다.
+            var half = Weapons.Weapons[(int)WeaponType.DogCannon].Damage * 0.5f;
+            Assert.AreEqual(2, HitsOn(hit));
+            Assert.AreEqual(2, HitsOn(near));
+            Assert.IsTrue(bodyHits.TrueForAll(info => Mathf.Approximately(info.Damage, half)), "절반만 쓰면 폭발도 절반이다");
+            Assert.AreEqual(20f, Weapons.GetComponent<SkillGauge>().Current, 0.01f, "쓰고 남은 게이지는 그대로다");
         }
 
         private int HitsOn(Enemy enemy) =>

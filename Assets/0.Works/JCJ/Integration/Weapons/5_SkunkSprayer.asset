@@ -34,4 +34,5 @@ MonoBehaviour:
   <PoisonDamage>k__BackingField: 0
   <PoisonDuration>k__BackingField: 3
   <SprayRange>k__BackingField: 8
+  <BulletDamageRate>k__BackingField: 5
   <Recoil>k__BackingField: 0.06

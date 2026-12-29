@@ -5,14 +5,15 @@ using UnityEngine.Audio;
 namespace JCJ.Integration
 {
     /// <summary>
-    /// 무기, 바리케이드, 플레이어, 웨이브, 승패의 소리를 낸다. 씬에 하나만 둔다. 적의 소리는 EnemySounds가 맡는다.
+    /// 무기, 바리케이드, 플레이어, 웨이브, 승패의 소리를 낸다. 씬에 하나만 둔다. 적의 소리는 EnemySounds가 맡고,
+    /// 발사음이 무기 프리팹에 든 무기(강아지, 고양이)와 궁극기의 소리는 JYG의 WeaponSounds가 맡는다.
     /// 재생은 시간 배율을 따르지 않아 게임이 멈춘 결과 화면에서도 끝까지 들린다.
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class GameSounds : MonoBehaviour
     {
         [SerializeField] private AudioMixerGroup output;
-        [SerializeField, Min(1)] private int voiceCount = 12;
+        [SerializeField, Min(1)] private int voiceCount = 8;
 
         [Header("듣는 대상")]
         [SerializeField] private PlayerControls controls;
@@ -24,12 +25,12 @@ namespace JCJ.Integration
         [SerializeField] private SurvivalDirector director;
 
         [Header("무기")]
-        [Tooltip("무기 번호 순서(0 강아지 대포, 1 고양이 연발, 2 딱따구리, 3 고슴도치, 4 벌, 5 스컹크)")]
+        [Tooltip("무기 프리팹에 발사음이 없을 때 쓰는 소리. 무기 번호 순서(0 강아지 대포, 1 고양이 연발, 2 딱따구리, 3 고슴도치, 4 벌, 5 스컹크)")]
         [SerializeField] private SoundCue[] shots;
         [SerializeField] private SoundCue blast;
         [SerializeField] private SoundCue laser;
         [SerializeField] private SoundCue swap;
-        [Tooltip("장전 중이라 쏠 수 없을 때의 딸깍 소리")]
+        [Tooltip("장전 중이라 쏠 수 없거나 바리케이드가 없어 숨을 수 없을 때의 딸깍 소리")]
         [SerializeField] private SoundCue dryFire;
         [SerializeField] private SoundCue reloadStart;
         [SerializeField] private SoundCue reloadEnd;
@@ -47,28 +48,19 @@ namespace JCJ.Integration
         [Tooltip("쓰러지는 소리와 겹치지 않게 실패 멜로디를 늦추는 시간(초)")]
         [SerializeField, Min(0)] private float failedDelay = 0.75f;
 
-        private AudioSource[] voices;
-        private int lastVoice;
+        private SoundVoices voices;
         private Weapon heldWeapon;
         private bool wasReloading;
         private float lastGauge;
         private float lastHealth = float.MaxValue;
 
-        private void Awake()
-        {
-            voices = new AudioSource[voiceCount];
-            for (var i = 0; i < voices.Length; i++)
-            {
-                voices[i] = gameObject.AddComponent<AudioSource>();
-                voices[i].playOnAwake = false;
-                voices[i].outputAudioMixerGroup = output;
-            }
-        }
+        private void Awake() => voices = new SoundVoices(voiceCount, CreateSource);
 
         private void OnEnable()
         {
             controls.Fired += OnFired;
             controls.DryFired += OnDryFired;
+            controls.CoverDenied += OnDryFired;
             weapons.Changed += OnWeaponsChanged;
             gauge.Changed += OnGaugeChanged;
             player.Changed += OnPlayerChanged;
@@ -82,6 +74,7 @@ namespace JCJ.Integration
         {
             controls.Fired -= OnFired;
             controls.DryFired -= OnDryFired;
+            controls.CoverDenied -= OnDryFired;
             weapons.Changed -= OnWeaponsChanged;
             gauge.Changed -= OnGaugeChanged;
             player.Changed -= OnPlayerChanged;
@@ -91,10 +84,15 @@ namespace JCJ.Integration
             director.Failed -= OnFailed;
         }
 
+        private void Update() => voices.Tick(Time.unscaledDeltaTime);
+
         /// <summary>대포알이 터질 때 ShotEffects가 부른다.</summary>
         internal void PlayBlast() => Play(blast);
 
-        private void OnFired(Weapon weapon) => Play(shots[upgrades.NumberOf(weapon)]);
+        private void OnFired(Weapon weapon)
+        {
+            if (weapon.FireSound.IsEmpty) Play(shots[upgrades.NumberOf(weapon)]);
+        }
 
         private void OnDryFired() => Play(dryFire);
 
@@ -138,28 +136,14 @@ namespace JCJ.Integration
         private void OnCleared() => Play(cleared);
         private void OnFailed() => Play(failed, failedDelay);
 
-        private void Play(SoundCue cue, float delay = 0f)
-        {
-            if (!cue.TryNext(Time.unscaledTime, out var clip, out var pitch)) return;
-            var voice = NextVoice();
-            voice.clip = clip;
-            voice.pitch = pitch;
-            voice.volume = cue.Volume;
-            voice.PlayDelayed(delay);
-        }
+        private void Play(SoundCue cue, float delay = 0f) => voices.Play(cue, delay: delay);
 
-        // 쉬는 것부터 쓰고, 모두 재생 중이면 가장 오래전에 시작한 것을 끊는다.
-        private AudioSource NextVoice()
+        private AudioSource CreateSource()
         {
-            for (var i = 1; i <= voices.Length; i++)
-            {
-                var index = (lastVoice + i) % voices.Length;
-                if (voices[index].isPlaying) continue;
-                lastVoice = index;
-                return voices[index];
-            }
-            lastVoice = (lastVoice + 1) % voices.Length;
-            return voices[lastVoice];
+            var source = gameObject.AddComponent<AudioSource>();
+            source.playOnAwake = false;
+            source.outputAudioMixerGroup = output;
+            return source;
         }
     }
 }

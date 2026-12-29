@@ -13,6 +13,9 @@ namespace JYG.Weapons
         private static readonly int LeaveState = Animator.StringToHash("Leave");
         private static readonly int PeckSpeedParam = Animator.StringToHash("PeckSpeed");
 
+        // 옮겨 앉을 때 몸이 미끄러지는 빠르기(m/s).
+        private const float HopSpeed = 8f;
+
         [SerializeField] private Animator animator;
         [Tooltip("다 쪼고 떠나는 애니메이션. 끝나면 사라진다")]
         [SerializeField] private AnimationClip leaveClip;
@@ -21,6 +24,8 @@ namespace JYG.Weapons
         private Transform _perch;
         private Vector3 _perchPoint;
         private Quaternion _perchRotation;
+        // 옮겨 앉는 동안 새 자리에서 떨어져 있는 만큼.
+        private Vector3 _hopOffset;
         private Func<bool> _peck;
         private float _peckInterval;
         private float _nextPeckTime;
@@ -30,7 +35,7 @@ namespace JYG.Weapons
 
         private bool HasPerch => _perch != null && _perch.gameObject.activeInHierarchy;
 
-        /// <summary>적을 맡는다. 그 적이 사라지면 하던 일을 그만두고 떠난다.</summary>
+        /// <summary>적을 맡는다. 앉은 방패가 깨져 없어지면 몸으로 옮겨 앉고, 그 적이 사라지면 하던 일을 그만두고 떠난다.</summary>
         public void Follow(Enemy enemy)
         {
             _enemy = enemy;
@@ -48,9 +53,7 @@ namespace JYG.Weapons
             if (facing.sqrMagnitude > 0.001f) transform.rotation = Quaternion.LookRotation(facing);
             transform.position = point;
 
-            _perch = perch;
-            _perchPoint = perch.InverseTransformPoint(point);
-            _perchRotation = Quaternion.Inverse(perch.rotation) * transform.rotation;
+            Sit(perch, point);
             _peck = peck;
             _peckInterval = 1f / rate;
 
@@ -75,7 +78,7 @@ namespace JYG.Weapons
 
         private void Update()
         {
-            if (IsPecking && !HasPerch) Leave();
+            if (IsPecking && !HasPerch && !TryHopToBody()) Leave();
             while (IsPecking && Time.time >= _nextPeckTime) Peck();
         }
 
@@ -83,12 +86,33 @@ namespace JYG.Weapons
         {
             if (!IsPecking || !HasPerch) return;
 
-            transform.SetPositionAndRotation(_perch.TransformPoint(_perchPoint), _perch.rotation * _perchRotation);
+            _hopOffset = Vector3.MoveTowards(_hopOffset, Vector3.zero, HopSpeed * Time.deltaTime);
+            transform.SetPositionAndRotation(_perch.TransformPoint(_perchPoint) + _hopOffset, _perch.rotation * _perchRotation);
         }
 
         private void OnDisable()
         {
             if (_enemy != null) _enemy.Despawned -= HandleDespawned;
+        }
+
+        private void Sit(Transform perch, Vector3 point)
+        {
+            _perch = perch;
+            _perchPoint = perch.InverseTransformPoint(point);
+            _perchRotation = Quaternion.Inverse(perch.rotation) * transform.rotation;
+        }
+
+        private bool TryHopToBody()
+        {
+            if (_enemy == null || !_enemy.IsAlive) return false;
+
+            Collider body = WoodpeckerRush.GetBody(_enemy);
+            if (body == null) return false;
+
+            Vector3 point = body.ClosestPoint(transform.position);
+            _hopOffset = transform.position - point;
+            Sit(body.transform, point);
+            return true;
         }
 
         private void Peck()

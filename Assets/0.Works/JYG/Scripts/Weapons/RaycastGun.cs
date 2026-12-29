@@ -26,7 +26,7 @@ namespace JYG.Weapons
             Vector3 direction = rotation * Vector3.forward;
             Vector3 end = origin + direction * range;
 
-            if (Physics.Raycast(origin - direction * StartOffset, direction, out RaycastHit hit, range + StartOffset, hitLayers, QueryTriggerInteraction.Ignore))
+            if (TryFindHit(new Ray(origin - direction * StartOffset, direction), range + StartOffset, hitLayers, out RaycastHit hit))
             {
                 end = hit.point;
 
@@ -38,10 +38,16 @@ namespace JYG.Weapons
             tracer.Init(origin, end);
         }
 
+        /// <summary>레이가 맞힌 곳을 찾는다. 기본은 가장 먼저 닿은 곳이다.</summary>
+        protected virtual bool TryFindHit(Ray ray, float distance, LayerMask layers, out RaycastHit hit)
+        {
+            return Physics.Raycast(ray, out hit, distance, layers, QueryTriggerInteraction.Ignore);
+        }
+
         /// <summary>살아 있는 대상에 맞았을 때의 행동. 기본은 피해를 한 번 준다.</summary>
         protected virtual void HitTarget(IDamageable target, RaycastHit hit, Vector3 direction)
         {
-            target.TakeDamage(new DamageInfo(Damage, hit.point, direction));
+            target.TakeDamage(new DamageInfo(Damage, hit.point, direction, shield: ShieldRule));
             RaiseHit();
         }
     }

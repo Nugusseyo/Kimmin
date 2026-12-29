@@ -6,7 +6,7 @@ namespace JYG.Weapons
 {
     /// <summary>
     /// 적에게 붙어 쪼는 딱따구리를 날려 보내는 런처. ChainCount가 있으면 붙은 적의 둘레에 있는 적에게도 새가 날아간다.
-    /// 궁극기를 쓰면 딱따구리 떼가 돌격한다.
+    /// 쉴드를 가진 적은 한 번만 쪼아도 쉴드가 다 깨진다. 궁극기를 쓰면 딱따구리 떼가 돌격한다.
     /// </summary>
     public class WoodpeckerLauncher : Launcher
     {
@@ -17,6 +17,7 @@ namespace JYG.Weapons
         [SerializeField] private WoodpeckerRushDataSO rush;
 
         public override UltimateDataSO Ultimate => rush;
+        public override ShieldRule ShieldRule => ShieldRule.Break;
 
         public override void ExecuteUltimate(float power)
         {
@@ -28,6 +29,7 @@ namespace JYG.Weapons
         {
             var woodpecker = (Woodpecker)Instantiate(Data.ProjectilePrefab, origin, rotation);
             woodpecker.SetPecks(PeckCount, PeckRate);
+            woodpecker.ShieldRule = ShieldRule;
             woodpecker.Landed += Chain;
             woodpecker.Init(Damage, ProjectileSpeed, target, distance, RaiseHit);
         }
@@ -51,7 +53,7 @@ namespace JYG.Weapons
 
             bird.Attack(enemy, WoodpeckerRush.GetBody(enemy), enemy.AttachPoint.position, 0f, PeckRate, () =>
             {
-                health.TakeDamage(new DamageInfo(damage, bird.transform.position, bird.transform.forward));
+                health.TakeDamage(new DamageInfo(damage, bird.transform.position, bird.transform.forward, shield: ShieldRule));
                 RaiseHit();
                 pecks--;
                 return health.IsAlive && pecks > 0;
