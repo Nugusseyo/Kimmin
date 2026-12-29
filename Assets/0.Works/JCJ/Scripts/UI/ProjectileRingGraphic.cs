@@ -23,9 +23,26 @@ namespace JCJ
         }
     }
 
+    /// <summary>투사체 과녁 위에 덧그리는 십자선.</summary>
+    internal readonly struct TargetCross
+    {
+        public readonly Vector2 Center;
+        /// <summary>화면에 보이는 과녁의 반지름.</summary>
+        public readonly float Radius;
+        /// <summary>0이면 가장 좁고 1이면 가장 넓다.</summary>
+        public readonly float Spread;
+
+        public TargetCross(Vector2 center, float radius, float spread)
+        {
+            Center = center;
+            Radius = radius;
+            Spread = spread;
+        }
+    }
+
     /// <summary>
     /// 위험 표시를 한 메시로 그린다. 끊긴 고리는 쏠 수 있다는 뜻이고,
-    /// 바깥 원이 조여들어 고리에 닿으면 맞는다.
+    /// 바깥 원이 조여들어 고리에 닿으면 맞는다. 과녁 위에는 십자선을 덧그린다.
     /// </summary>
     [RequireComponent(typeof(CanvasRenderer))]
     public sealed class ProjectileRingGraphic : MaskableGraphic
@@ -42,16 +59,35 @@ namespace JCJ
         [SerializeField, Min(0.5f)] private float lineWidth = 4f;
         [SerializeField, Min(0)] private float outlineWidth = 1.5f;
         [SerializeField, Min(0)] private float healthGap = 9f;
+        [Header("과녁 십자선 (과녁 반지름 대비)")]
+        [SerializeField] private Color crossColor = new Color(1f, 0.5f, 0.05f);
+        [SerializeField] private Color crossOutlineColor = new Color(0.08f, 0.04f, 0.06f);
+        [SerializeField, Min(0)] private float crossNear = 0.35f;
+        [SerializeField, Min(0)] private float crossFar = 1.05f;
+        [SerializeField, Min(0.01f)] private float crossLength = 0.5f;
+        [SerializeField, Min(0.01f)] private float crossWidth = 0.18f;
+        [Tooltip("멀어도 보이게 하는 최소 굵기(1080p 기준 픽셀)")]
+        [SerializeField, Min(0.5f)] private float crossMinWidth = 2.5f;
 
         private readonly List<WarningRing> rings = new List<WarningRing>();
+        private readonly List<TargetCross> crosses = new List<TargetCross>();
         private float lineScale = 1f;
 
         internal IReadOnlyList<WarningRing> Rings => rings;
+        internal IReadOnlyList<TargetCross> Crosses => crosses;
 
         internal void Clear()
         {
-            if (rings.Count == 0) return;
+            if (rings.Count == 0 && crosses.Count == 0) return;
             rings.Clear();
+            crosses.Clear();
+            SetVerticesDirty();
+        }
+
+        internal void AddCross(in TargetCross cross, float scale)
+        {
+            crosses.Add(cross);
+            lineScale = scale;
             SetVerticesDirty();
         }
 
@@ -65,13 +101,33 @@ namespace JCJ
         protected override void OnPopulateMesh(VertexHelper vh)
         {
             vh.Clear();
+            foreach (var cross in crosses)
+            {
+                var first = vh.currentVertCount;
+                DrawCross(vh, cross, Mathf.Max(cross.Radius * 0.05f, 1.5f * lineScale), crossOutlineColor);
+                DrawCross(vh, cross, 0f, crossColor);
+                Shift(vh, first, cross.Center, 1f);
+            }
             foreach (var ring in rings)
             {
                 var first = vh.currentVertCount;
                 Draw(vh, ring, outlineWidth, outlineColor);
                 if (ring.Health >= 0f) DrawHealth(vh, ring);
                 Draw(vh, ring, 0f, Color.Lerp(safeColor, dangerColor, ring.Danger));
-                Move(vh, first, ring);
+                // 멀 때는 옅게 시작한다.
+                Shift(vh, first, ring.Center, Mathf.Clamp01(0.25f + ring.Danger * 3f));
+            }
+        }
+
+        private void DrawCross(VertexHelper vh, in TargetCross cross, float expand, Color tint)
+        {
+            var start = cross.Radius * Mathf.Lerp(crossNear, crossFar, cross.Spread);
+            var end = start + cross.Radius * crossLength;
+            var half = Mathf.Max(cross.Radius * crossWidth, crossMinWidth * lineScale) * 0.5f;
+            for (var i = 0; i < 4; i++)
+            {
+                var direction = UiShape.Direction(i * 90f);
+                UiShape.AddLine(vh, direction * (start - expand), direction * (end + expand), half + expand, tint);
             }
         }
 
@@ -94,11 +150,10 @@ namespace JCJ
                 UiShape.AddArc(vh, distance, half, 90f - 360f * ring.Health, 360f * ring.Health, healthColor);
         }
 
-        // 원점에 그린 모양을 투사체 위치로 옮긴다. 멀 때는 옅게 시작한다.
-        private void Move(VertexHelper vh, int first, in WarningRing ring)
+        // 원점에 그린 모양을 투사체 위치로 옮긴다.
+        private void Shift(VertexHelper vh, int first, Vector2 center, float alpha)
         {
-            var offset = (Vector3)ring.Center - rectTransform.position;
-            var alpha = Mathf.Clamp01(0.25f + ring.Danger * 3f);
+            var offset = (Vector3)center - rectTransform.position;
             var vertex = new UIVertex();
             for (var i = first; i < vh.currentVertCount; i++)
             {
