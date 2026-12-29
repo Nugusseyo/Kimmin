@@ -1364,7 +1364,9 @@ MonoBehaviour:
   telegraphColor: {r: 0.2, g: 0.55, b: 1, a: 1}
   warning: "\uC5C4\uD638\uD574!"
   minionPrefab: {fileID: 106356875231688744, guid: d290fdbacc7f98949bdf7fedf5a31daf, type: 3}
-  count: 3
+  count: 2
+  maxAlive: 2
+  cooldown: 25
   spacing: 2.4
   forward: 2
   centerGap: 3.6
@@ -1386,7 +1388,7 @@ MonoBehaviour:
   weakPoints:
   - {fileID: 6924427753100468082}
   orderTime: 5
-  slamDamageScale: 0.6
+  slamDamageScale: 0.8
 --- !u!1001 &6052790523124806258
 PrefabInstance:
   m_ObjectHideFlags: 0

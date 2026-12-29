@@ -73,7 +73,8 @@ namespace JCJ.Integration.Tests
         public IEnumerator Sniper_IgnoresShield_IncludingPoison()
         {
             Spawner.DespawnAll();
-            var tank = SpawnStill("Tank", Front);
+            // 침 한 방에 쓰러지면 독이 깎는 것을 볼 수 없다.
+            var tank = SpawnStill("Tank", Front, 10f);
             yield return Ready(tank);
             var health = tank.Health.Current;
             var shield = tank.Health.ShieldCurrent;
@@ -115,12 +116,13 @@ namespace JCJ.Integration.Tests
             Listen();
             var shotgun = Weapons.Weapons[(int)WeaponType.HedgehogShotgun];
             shotgun.AddFlat(WeaponStatType.SpreadAngle, -shotgun.SpreadAngle);
-            var enemy = SpawnStill("Shooter", Front);
+            // 산탄을 다 맞을 때까지 살아 있어야 한 발씩 셀 수 있다.
+            var enemy = SpawnStill("Shooter", Front, 10f);
             yield return Ready(enemy);
             yield return Shoot((int)WeaponType.HedgehogShotgun, enemy.AttachPoint.position);
 
             Assert.AreEqual(shotgun.ProjectileCount, bodyHits.Count);
-            Assert.AreEqual(50f - shotgun.ProjectileCount * shotgun.Damage, enemy.Health.Current, 0.01f);
+            Assert.AreEqual(500f - shotgun.ProjectileCount * shotgun.Damage, enemy.Health.Current, 0.01f);
         }
 
         [UnityTest]
@@ -135,7 +137,7 @@ namespace JCJ.Integration.Tests
 
             // 포물선으로 떨어지는 대포알은 확성기(약점)에 먼저 닿기도 하므로, 직접 맞은 적은 피해량 대신 횟수를 센다.
             Assert.AreEqual(1, HitsOn(hit), "직접 맞은 적은 폭발 피해를 겹쳐 받지 않는다");
-            Assert.AreEqual(150f, near.Health.Current);
+            Assert.AreEqual(200f - Weapons.Weapons[(int)WeaponType.DogCannon].Damage, near.Health.Current, 0.01f);
             Assert.AreEqual(200f, far.Health.Current);
         }
 
@@ -165,7 +167,7 @@ namespace JCJ.Integration.Tests
             bodyHits.FindAll(info => info.Enemy == enemy).Count + weakHits.FindAll(info => info.Enemy == enemy).Count;
 
         [UnityTest]
-        public IEnumerator Sniper_PiercesOnlyAfterUpgrade()
+        public IEnumerator Sniper_PiercesOneMore_AfterUpgrade()
         {
             // 웨이브의 적이 둘 사이에 끼어들면 그 적이 대신 뚫린다.
             Spawner.DespawnAll();
@@ -174,19 +176,22 @@ namespace JCJ.Integration.Tests
             // 약점이 있는 적은 침이 약점에 맞을 때가 있어, 독 피해가 첫 명중으로 읽힌다.
             var front = SpawnStill("Rusher", Front, 20f);
             var back = SpawnStill("Rusher", Front + Vector3.forward * 2f, 20f);
-            var full = back.Health.Current;
-            yield return Ready(front, back);
+            var last = SpawnStill("Rusher", Front + Vector3.forward * 4f, 20f);
+            var full = last.Health.Current;
+            yield return Ready(front, back, last);
             yield return Shoot((int)WeaponType.BeeSniper, front.AttachPoint.position);
             Assert.AreEqual(sniper.HitDamage, FirstHitOn(front), 0.01f);
-            Assert.AreEqual(full, back.Health.Current);
+            Assert.AreEqual(sniper.HitDamage, FirstHitOn(back), 0.01f, "강화하지 않아도 한 명은 뚫는다");
+            Assert.AreEqual(full, last.Health.Current);
 
             Shop.AddGold(5000);
             Buy(WeaponType.BeeSniper, UpgradeStat.PierceCount);
+            yield return Until(() => sniper.CanExecute, 2f);
             yield return Shoot((int)WeaponType.BeeSniper, front.AttachPoint.position);
-            Assert.AreEqual(sniper.HitDamage, FirstHitOn(back), 0.01f);
-            var left = back.Health.Current;
-            yield return Until(() => back.Health.Current < left, 2f);
-            Assert.Less(back.Health.Current, left, "뚫고 지나간 적에게도 독이 쌓인다");
+            Assert.AreEqual(sniper.HitDamage, FirstHitOn(last), 0.01f);
+            var left = last.Health.Current;
+            yield return Until(() => last.Health.Current < left, 2f);
+            Assert.Less(last.Health.Current, left, "뚫고 지나간 적에게도 독이 쌓인다");
         }
 
         private float FirstHitOn(Enemy enemy) => bodyHits.Find(info => info.Enemy == enemy).Damage;
@@ -204,22 +209,52 @@ namespace JCJ.Integration.Tests
         }
 
         [UnityTest]
-        public IEnumerator Woodpecker_ChainsOnlyAfterUpgrade()
+        public IEnumerator Woodpecker_ChainsToOneMore_AfterUpgrade()
         {
             // 씬이 켜질 때 나온 첫 웨이브의 적이 더 가까우면 새가 그쪽으로 간다.
             Spawner.DespawnAll();
             var hit = SpawnStill("Shooter", Front, 10f);
-            var near = SpawnStill("Shooter", Front + Vector3.right * 3f, 10f);
-            yield return Ready(hit, near);
+            var near = SpawnStill("Shooter", Front + Vector3.right * 2.5f, 10f);
+            var far = SpawnStill("Shooter", Front + Vector3.right * 5f, 10f);
+            yield return Ready(hit, near, far);
             yield return Shoot((int)WeaponType.Woodpecker, hit.AttachPoint.position);
             Assert.Less(hit.Health.Current, 500f);
-            Assert.AreEqual(500f, near.Health.Current);
+            Assert.Less(near.Health.Current, 500f, "강화하지 않아도 한 명에게는 옮겨 간다");
+            Assert.AreEqual(500f, far.Health.Current);
 
             Shop.AddGold(5000);
             Buy(WeaponType.Woodpecker, UpgradeStat.ChainTargets);
             yield return Shoot((int)WeaponType.Woodpecker, hit.AttachPoint.position);
-            yield return Until(() => near.Health.Current < 500f, 3f);
-            Assert.Less(near.Health.Current, 500f, "강화하면 둘레의 적에게도 새가 날아간다");
+            yield return Until(() => far.Health.Current < 500f, 3f);
+            Assert.Less(far.Health.Current, 500f, "강화하면 한 명에게 더 날아간다");
+        }
+
+        [UnityTest]
+        public IEnumerator Upgrades_StrengthenUltimate()
+        {
+            Shop.AddGold(200000);
+            var all = (UltimatePerk[])System.Enum.GetValues(typeof(UltimatePerk));
+            var granted = new HashSet<UltimatePerk>();
+            foreach (var profile in Shop.profiles)
+            {
+                var perks = Weapons.Weapons[(int)profile.weapon].Perks;
+                var bought = 0;
+                foreach (var rule in profile.rules)
+                {
+                    var before = System.Array.FindAll(all, perks.Has).Length;
+                    for (var level = 1; level <= rule.maxLevel; level++)
+                    {
+                        Buy(profile.weapon, rule.stat);
+                        bought++;
+                        Assert.AreEqual(bought / 5, perks.Stage, "다섯 번 강화할 때마다 한 단계 세진다");
+                        Assert.AreEqual(before + (level == rule.maxLevel ? 1 : 0), System.Array.FindAll(all, perks.Has).Length,
+                            $"{profile.displayName}의 {rule.title}은 끝까지 올렸을 때만 효과가 붙는다");
+                    }
+                }
+                granted.UnionWith(System.Array.FindAll(all, perks.Has));
+            }
+            Assert.AreEqual(all.Length, granted.Count, "모든 효과가 어느 항목엔가 붙어 있다");
+            yield return null;
         }
 
         [UnityTest]

@@ -1,3 +1,4 @@
+using JCJ.Editor;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
@@ -76,6 +77,49 @@ namespace JCJ.Tests
                 last = pitch;
             }
             Assert.That(count, Is.InRange(1280, 1520), "7:3으로 나온다");
+        }
+
+        [Test]
+        public void SoundTable_EveryClipPlaysAtTheLevelOfItsKind()
+        {
+            var table = SoundTable.Current;
+            foreach (var cue in SoundMeter.FindCues())
+            foreach (var clip in cue.Clips)
+            {
+                var name = $"{cue.Name}의 {clip.name}";
+                Assert.IsTrue(table.TryFind(clip, out var info), $"{name}: 메뉴 JCJ/소리 크기 재기를 누른다");
+                Assert.AreEqual(SoundMeter.Measure(clip).loudness, info.loudness, 0.2f, $"{name}: 파일이 바뀌었다. 다시 잰다");
+                Assert.AreEqual(table.levels[(int)cue.Kind].loudness + cue.Trim, SoundMeter.PlayedLoudness(table, cue, clip), 1f, name);
+            }
+        }
+
+        [Test]
+        public void SoundTable_ImportantKindsAreLouder()
+        {
+            var levels = SoundTable.Current.levels;
+            Assert.AreEqual(System.Enum.GetValues(typeof(SoundKind)).Length, levels.Length);
+            for (var i = 0; i < levels.Length; i++)
+            {
+                Assert.AreEqual((SoundKind)i, levels[i].kind);
+                if (i == 0) continue;
+                Assert.That(levels[i - 1].loudness - levels[i].loudness, Is.InRange(0.5f, 3f), $"{levels[i].kind}: 약간씩만 다르다");
+                Assert.GreaterOrEqual(levels[i - 1].priority, levels[i].priority);
+            }
+        }
+
+        [Test]
+        public void SoundTable_HeadroomIsReturnedByTheMixer()
+        {
+            var assets = AssetDatabase.LoadAllAssetsAtPath("Assets/0.Works/NKT/03_Assets/Audio/GameMixer.mixer");
+            Object Find(string type, string name) =>
+                System.Array.Find(assets, asset => asset.GetType().Name == type && (name == null || asset.name == name));
+            object Get(object owner, string property) => owner.GetType().GetProperty(property).GetValue(owner);
+
+            var mixer = Find("AudioMixerController", null);
+            var limiter = ((System.Array)Get(Find("AudioMixerGroupController", "SFX"), "effects")).GetValue(0);
+            var gain = limiter.GetType().GetMethod("GetValueForParameter")
+                .Invoke(limiter, new[] { mixer, Get(mixer, "startSnapshot"), "Make-up Gain" });
+            Assert.AreEqual(SoundTable.Headroom, (float)gain, 0.01f);
         }
 
         [Test]

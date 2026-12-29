@@ -30,7 +30,7 @@ namespace JYG.Items
         public void Init(BoomerangDataSO data, AimTarget target, float distance)
         {
             _data = data;
-            Init(data.Damage, data.Speed, target, distance, null);
+            Init(data.Damage * EnemyQuery.WaveHealth, data.Speed, target, distance, null);
         }
 
         private void Update()

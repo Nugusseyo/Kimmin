@@ -8,53 +8,71 @@ namespace JCJ
         // 줄일 때는 빠르게, 되돌릴 때는 천천히 해야 중요한 소리가 또렷하고 되돌아오는 것이 거슬리지 않는다.
         private const float DuckTime = 0.08f;
         private const float RecoverTime = 0.6f;
-        private const float FadeOutTime = 0.05f;
+        private const float FadeTime = 0.05f;
+        // 음높이가 달라지는 소리는 크기도 이만큼(dB)까지 랜덤으로 다르게 한다.
+        private const float VolumeVariation = 1f;
 
         private float volume;
         private float focus = 1f;
         private float fade = 1f;
+        private float fadeTime = FadeTime;
 
         public SoundVoice(AudioSource source) => Source = source;
 
         public AudioSource Source { get; }
         public SoundCue Cue { get; private set; }
         public float StartTime { get; private set; }
-        /// <summary>자리를 내주느라 작아지며 사라지는 중인지.</summary>
+        /// <summary>작아지며 사라지는 중인지.</summary>
         public bool IsFading { get; private set; }
         public bool IsPlaying => Source.isPlaying;
-        public SoundPriority Priority => Cue.priority;
+        public SoundPriority Priority => Cue.Priority;
 
         /// <param name="scale">소리의 원래 크기에 곱할 값</param>
-        internal void Play(SoundCue cue, AudioClip clip, float pitch, float scale, float delay)
+        /// <param name="isLoop">FadeOut을 부를 때까지 되풀이할지</param>
+        internal void Play(SoundCue cue, AudioClip clip, float pitch, float scale, float delay, bool isLoop = false)
         {
             Cue = cue;
             StartTime = Time.unscaledTime;
             IsFading = false;
             fade = 1f;
-            volume = cue.volume * scale;
-            focus = SoundFocus.VolumeOf(cue.priority);
+            var trim = cue.trim + (cue.pitchVariation > 0f ? Random.Range(-VolumeVariation, VolumeVariation) : 0f);
+            volume = SoundTable.Current.VolumeOf(cue.kind, clip, trim) * scale;
+            focus = SoundFocus.VolumeOf(cue.Priority);
 
             Source.clip = clip;
             Source.pitch = pitch;
+            Source.loop = isLoop;
             // AudioSource는 값이 작을수록 중요하다. 한꺼번에 낼 수 있는 수를 넘으면 큰 것부터 들리지 않는다.
-            Source.priority = 192 - (int)cue.priority * 64;
+            Source.priority = 192 - (int)cue.Priority * 64;
             ApplyVolume();
-            Source.PlayDelayed(delay);
+            Source.time = SoundTable.Current.LeadOf(clip);
+            if (delay > 0f) Source.PlayDelayed(delay);
+            else Source.Play();
 
-            if (cue.focusTime > 0f) SoundFocus.Request(cue.priority, cue.focusVolume, delay + cue.focusTime);
+            if (cue.focusTime > 0f) SoundFocus.Request(cue.Priority, cue.focusVolume, delay + cue.focusTime);
         }
 
         public void Stop() => Source.Stop();
 
-        internal void FadeOut() => IsFading = true;
+        /// <summary>time초에 걸쳐 작아지다가 끊긴다.</summary>
+        internal void FadeOut(float time = FadeTime)
+        {
+            IsFading = true;
+            fadeTime = Mathf.Max(time, 0.001f);
+        }
+
+        /// <summary>작아지던 소리를 그 자리에서 이어서 낸다.</summary>
+        internal void Resume() => IsFading = false;
 
         internal void Tick(float deltaTime)
         {
             if (Cue == null || !IsPlaying) return;
 
-            var target = SoundFocus.VolumeOf(Cue.priority);
+            var target = SoundFocus.VolumeOf(Cue.Priority);
             focus = Mathf.MoveTowards(focus, target, deltaTime / (target < focus ? DuckTime : RecoverTime));
-            if (IsFading) fade = Mathf.MoveTowards(fade, 0f, deltaTime / FadeOutTime);
+            fade = IsFading
+                ? Mathf.MoveTowards(fade, 0f, deltaTime / fadeTime)
+                : Mathf.MoveTowards(fade, 1f, deltaTime / FadeTime);
 
             ApplyVolume();
             if (fade <= 0f) Stop();

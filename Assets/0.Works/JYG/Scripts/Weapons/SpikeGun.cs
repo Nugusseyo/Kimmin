@@ -16,7 +16,8 @@ namespace JYG.Weapons
         public override UltimateDataSO Ultimate => groundSpikes;
         public override bool CanUseUltimate => !IsUltimateActive;
         public override float Damage => IsUltimateActive ? base.Damage * (1f + groundSpikes.DamageBonus * _power) : base.Damage;
-        public override float FireInterval => IsUltimateActive ? Mathf.Min(base.FireInterval, groundSpikes.FireInterval) : base.FireInterval;
+        public override float FireInterval => IsUltimateActive ? Mathf.Min(base.FireInterval,
+            Perks.Has(UltimatePerk.QuickSpikes) ? groundSpikes.QuickInterval : groundSpikes.FireInterval) : base.FireInterval;
 
         public bool IsUltimateActive { get; private set; }
         public float UltimateRatio => (float)CurrentAmmo / MagazineSize;
@@ -53,7 +54,7 @@ namespace JYG.Weapons
             float reach = Mathf.Clamp(toAim.magnitude + groundSpikes.Overshoot, groundSpikes.MinReach, groundSpikes.MaxReach);
 
             GroundSpikes spikes = Instantiate(groundSpikes.SpikesPrefab, origin, Quaternion.LookRotation(toAim));
-            spikes.Init(groundSpikes, reach, Damage * ProjectileCount);
+            spikes.Init(groundSpikes, Perks, reach, Damage * ProjectileCount * groundSpikes.DamageRatio);
             RaiseFired();
         }
     }

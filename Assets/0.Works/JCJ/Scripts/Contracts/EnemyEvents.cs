@@ -36,6 +36,9 @@ namespace JCJ
         /// <summary>보스 등장 경고, 분노, 큰 공격처럼 알려야 할 순간에 발생. 보스 처치는 Killed로 온다.</summary>
         public static event Action<BossMomentInfo> BossMoment;
 
+        /// <summary>쓰러진 적이 마지막 말을 말풍선으로 남길 때 발생. 모든 적이 말하지는 않는다.</summary>
+        public static event Action<LastWordsInfo> LastWordsSaid;
+
         internal static void RaiseKilled(in EnemyKilledInfo info) => Killed?.Invoke(info);
         internal static void RaiseSpawned(in EnemySpawnedInfo info) => Spawned?.Invoke(info);
         internal static void RaiseBodyHit(in BodyHitInfo info) => BodyHit?.Invoke(info);
@@ -45,6 +48,7 @@ namespace JCJ
         internal static void RaiseAttacked(in EnemyAttackInfo info) => Attacked?.Invoke(info);
         internal static void RaiseGroundShaken(in GroundShakeInfo info) => GroundShaken?.Invoke(info);
         internal static void RaiseBossMoment(in BossMomentInfo info) => BossMoment?.Invoke(info);
+        internal static void RaiseLastWordsSaid(in LastWordsInfo info) => LastWordsSaid?.Invoke(info);
 
         // Domain Reload가 꺼져 있어 이전 플레이의 구독이 남으므로 직접 비운다.
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -59,6 +63,7 @@ namespace JCJ
             Attacked = null;
             GroundShaken = null;
             BossMoment = null;
+            LastWordsSaid = null;
         }
     }
 }

@@ -15,22 +15,25 @@ MonoBehaviour:
   <DisplayName>k__BackingField: "\uACE0\uC2B4\uB3C4\uCE58 \uC0F7\uAC74"
   <WeaponPrefab>k__BackingField: {fileID: 7335804714819277173, guid: 48e3cb6d777140c4c9ec1ff78308f2f7, type: 3}
   <ProjectilePrefab>k__BackingField: {fileID: 651679249136974971, guid: 711d35b4a46ed684c98bba7c871e5ad3, type: 3}
-  <Damage>k__BackingField: 20
-  <ProjectileCount>k__BackingField: 5
-  <MagazineSize>k__BackingField: 10
-  <ReloadCount>k__BackingField: 2
-  <ReloadTime>k__BackingField: 1
+  <Damage>k__BackingField: 8
+  <ProjectileCount>k__BackingField: 10
+  <MagazineSize>k__BackingField: 5
+  <ReloadCount>k__BackingField: 3
+  <ReloadTime>k__BackingField: 2
   <ProjectileSpeed>k__BackingField: 20
-  <SpreadAngle>k__BackingField: 5
-  <GaugePerHit>k__BackingField: 1
+  <SpreadAngle>k__BackingField: 8
+  <GaugePerHit>k__BackingField: 0.35
   <FireInterval>k__BackingField: 0.65
   <IsAutomatic>k__BackingField: 0
+  <AutoAimScale>k__BackingField: 1
   <PeckCount>k__BackingField: 1
   <PeckRate>k__BackingField: 8
+  <ChainCount>k__BackingField: 0
   <ChargeTime>k__BackingField: 1.5
   <MinChargePower>k__BackingField: 0.5
   <MaxChargePower>k__BackingField: 2
   <PoisonDamage>k__BackingField: 0
   <PoisonDuration>k__BackingField: 3
   <SprayRange>k__BackingField: 7
+  <BulletDamageRate>k__BackingField: 1
   <Recoil>k__BackingField: 1.5

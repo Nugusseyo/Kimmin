@@ -52,7 +52,7 @@ namespace JCJ
             if (IsSpeaking(speaker)) return;
             var isBoss = speaker.Data.IsBoss;
             if (!isBoss && (speaker == lastSpeaker || Random.value >= shoutChance)) return;
-            if (!TryAdd(speaker.Data.Shouts, speaker.HeadPosition, isBoss, out var bubble)) return;
+            if (!TryAdd(speaker.Data.Shouts, speaker.HeadPosition, isBoss, out var bubble, out _)) return;
             lastSpeaker = speaker;
             bubble.Shout(speaker, lastLine);
         }
@@ -61,8 +61,9 @@ namespace JCJ
         {
             var isBoss = info.Data.IsBoss;
             if (!isBoss && Random.value >= lastWordsChance) return;
-            if (TryAdd(info.Data.LastWords, info.HeadPosition, isBoss, out var bubble))
-                bubble.SayLastWords(info, lastLine);
+            if (!TryAdd(info.Data.LastWords, info.HeadPosition, isBoss, out var bubble, out var line)) return;
+            bubble.SayLastWords(info, lastLine);
+            EnemyEvents.RaiseLastWordsSaid(new LastWordsInfo(info.Data, line, info.HeadPosition));
         }
 
         private void LateUpdate() => Tick(Time.deltaTime);
@@ -77,14 +78,15 @@ namespace JCJ
         }
 
         /// <param name="mustShow">자리가 없으면 가장 오래된 말을 치우고라도 보여준다</param>
-        private bool TryAdd(string[] lines, Vector3 position, bool mustShow, out SpeechBubble bubble)
+        private bool TryAdd(string[] lines, Vector3 position, bool mustShow, out SpeechBubble bubble, out int index)
         {
             bubble = null;
+            index = -1;
             if (lines.Length == 0) return false;
             if (!mustShow && (bubbles.Count >= maxBubbles || IsCrowded(position))) return false;
             if (bubbles.Count >= maxBubbles) RemoveAt(0);
 
-            var index = Random.Range(0, lines.Length);
+            index = Random.Range(0, lines.Length);
             if (lines[index] == lastLine) index = (index + 1) % lines.Length;
             lastLine = lines[index];
 

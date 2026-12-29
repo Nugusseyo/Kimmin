@@ -11,6 +11,8 @@ namespace JJM.Shop
         public WeaponProfile[] profiles = WeaponCatalog.Defaults();
         readonly Dictionary<WeaponType, UpgradeShop> shops = new();
         [SerializeField, Min(1)] int baseRerollPrice = 25;
+        [Tooltip("새로고침할 때마다 다음 가격에 더하는 골드")]
+        [SerializeField, Min(0)] int rerollPriceStep = 25;
         public UpgradeRule[] commonRules = {
             new UpgradeRule("전체 공격력","%",0,10,150),
             new UpgradeRule("최대 체력"," HP",0,20,100),
@@ -26,7 +28,7 @@ namespace JJM.Shop
         void Awake()
         {
             wallet = new GoldWallet(startingGold);
-            Run = new RunShop(wallet, Resources.LoadAll<ShopItem>("JJMShopItems"), baseRerollPrice, commonRules);
+            Run = new RunShop(wallet, Resources.LoadAll<ShopItem>("JJMShopItems"), baseRerollPrice, rerollPriceStep, commonRules);
             Run.Spent += () => BalanceChanged?.Invoke();
             Run.CanUse = effect => effect != RunEffect.Heal && effect != RunEffect.Energy;
             foreach (var profile in profiles)
@@ -57,6 +59,9 @@ namespace JJM.Shop
         }
 
         void Notify(UpgradeStat stat, float value) => Upgraded?.Invoke(view.Weapon, stat, value);
+
+        /// <summary>index번째 항목을 강화한 횟수.</summary>
+        public int Level(WeaponType weapon, int index) => shops[weapon].Level(index);
 
         public bool TryGetValue(WeaponType weapon, UpgradeStat stat, out float value)
         {

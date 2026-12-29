@@ -1,15 +1,17 @@
+using System;
 using System.Collections.Generic;
 using System.Threading;
 using Cysharp.Threading.Tasks;
 using JCJ;
 using JYG.Items;
 using UnityEngine;
+using Random = UnityEngine.Random;
 
 namespace JYG.Weapons
 {
     /// <summary>
     /// 플레이어 곁에서 함께 싸우는 길고양이. 정해진 간격마다 제자리에서 뛰어올라 쏜다.
-    /// 약점이 열린 적이 있으면 그 약점을 먼저 노리고, 없으면 가장 가까운 적을 쏜다.
+    /// 보스의 열린 약점, 날아오는 투사체, 약점이 열린 적, 가장 가까운 적의 순서로 노린다.
     /// </summary>
     public class HelperCat : MonoBehaviour
     {
@@ -20,6 +22,9 @@ namespace JYG.Weapons
         private static readonly int FireState = Animator.StringToHash("Fire");
         private static readonly int LoadedParam = Animator.StringToHash("Loaded");
         private static readonly int FireSpeedParam = Animator.StringToHash("FireSpeed");
+
+        /// <summary>어느 길고양이든 쏠 때마다 발생한다.</summary>
+        public static event Action Fired;
 
         [SerializeField] private Animator animator;
         [SerializeField] private Renderer body;
@@ -43,19 +48,23 @@ namespace JYG.Weapons
         private Vector3 _spot;
         private float _damage;
         private float _fireInterval;
+        private CatSquadDataSO _data;
         private bool _isLeaving;
-        private Enemy _target;
+        private AimTarget _target;
+        private float _targetRatio;
 
         public Material Coat { get; private set; }
 
         /// <summary>화면 밖에서 뛰어 들어와 자리를 잡고 싸우기 시작한다.</summary>
         /// <param name="spot">부모를 기준으로 서는 자리</param>
+        /// <param name="fireInterval">쏘는 간격(초)</param>
         /// <param name="fireDelay">자리를 잡고 나서 처음 쏠 때까지의 시간(초)</param>
-        public void Join(Vector3 spot, Material coat, float damage, float fireInterval, float fireDelay)
+        public void Join(Vector3 spot, Material coat, CatSquadDataSO data, float damage, float fireInterval, float fireDelay)
         {
             _spot = spot;
             _damage = damage;
             _fireInterval = fireInterval;
+            _data = data;
             SetCoat(coat);
             animator.SetBool(LoadedParam, true);
             animator.SetFloat(FireSpeedParam, 1f);
@@ -63,6 +72,13 @@ namespace JYG.Weapons
             animator.Play(IdleState, 0, Random.value);
 
             LiveAsync(fireDelay, destroyCancellationToken).Forget();
+        }
+
+        /// <summary>몸이 커지고 그만큼 세게 쏜다.</summary>
+        public void Grow(float scale, float damageRatio)
+        {
+            transform.localScale *= scale;
+            _damage *= damageRatio;
         }
 
         /// <summary>하던 일을 마치고 화면 밖으로 뛰어나가 사라진다.</summary>
@@ -88,9 +104,9 @@ namespace JYG.Weapons
                 wait -= Time.deltaTime;
                 if (wait <= 0f)
                 {
-                    _target = FindTarget();
-                    wait = _target != null ? _fireInterval - jumpTime : SearchInterval;
-                    if (_target != null) await ShootJumpAsync(token);
+                    FindTarget();
+                    wait = _target.IsValid ? _fireInterval - jumpTime : SearchInterval;
+                    if (_target.IsValid) await ShootJumpAsync(token);
                 }
 
                 TurnToTarget();
@@ -140,26 +156,54 @@ namespace JYG.Weapons
         private void Shoot()
         {
             // 뛰어오르는 사이에 쓰러졌을 수 있으므로 다시 고른다.
-            _target = FindTarget();
-            if (_target == null) return;
+            FindTarget();
+            if (!_target.IsValid) return;
 
-            EnemyWeakPoint weakPoint = GetOpenWeakPoint(_target);
-            Vector3 point = weakPoint != null ? weakPoint.transform.position : _target.AttachPoint.position;
+            Vector3 point = _target.Position;
             Vector3 start = firePoint.position;
-            var damage = new DamageInfo(_damage, point, point - start);
-            if (weakPoint != null) weakPoint.TakeDamage(damage);
-            else _target.Health.TakeDamage(damage);
+            _target.TakeDamage(new DamageInfo(_damage * _targetRatio, point, point - start));
 
             Instantiate(tracerPrefab).Init(start, point);
             animator.CrossFadeInFixedTime(FireState, 0.03f, 0, 0f);
+            Fired?.Invoke();
         }
 
-        private Enemy FindTarget()
+        private void FindTarget()
         {
-            List<Enemy> enemies = EnemyQuery.FindNearest(transform.position, 1, enemy => GetOpenWeakPoint(enemy) != null);
-            if (enemies.Count == 0) enemies = EnemyQuery.FindNearest(transform.position, 1, _ => true);
+            Vector3 position = transform.position;
+            if (TryFindEnemy(enemy => enemy.Data.IsBoss && GetOpenWeakPoint(enemy) != null, out Enemy boss))
+            {
+                SetTarget(GetOpenWeakPoint(boss), _data.BossWeakPointRatio);
+                return;
+            }
 
-            return enemies.Count > 0 ? enemies[0] : null;
+            EnemyProjectile projectile = EnemyQuery.FindNearestProjectile(position, _data.ProjectileRange);
+            if (projectile != null)
+            {
+                SetTarget(projectile, _data.ProjectileRatio);
+                return;
+            }
+
+            if (TryFindEnemy(enemy => GetOpenWeakPoint(enemy) != null, out Enemy weak)) SetTarget(GetOpenWeakPoint(weak), 1f);
+            else if (TryFindEnemy(_ => true, out Enemy nearest))
+            {
+                _target = new AimTarget(nearest.Health, nearest.AttachPoint, nearest.AttachPoint.position);
+                _targetRatio = 1f;
+            }
+            else _target = default;
+        }
+
+        private void SetTarget<T>(T target, float ratio) where T : Component, IDamageable
+        {
+            _target = new AimTarget(target, target.transform, target.transform.position);
+            _targetRatio = ratio;
+        }
+
+        private bool TryFindEnemy(Predicate<Enemy> condition, out Enemy found)
+        {
+            List<Enemy> enemies = EnemyQuery.FindNearest(transform.position, 1, condition);
+            found = enemies.Count > 0 ? enemies[0] : null;
+            return found != null;
         }
 
         private static EnemyWeakPoint GetOpenWeakPoint(Enemy enemy)
@@ -173,8 +217,7 @@ namespace JYG.Weapons
         // 노리는 적이 없으면 플레이어의 앞쪽을 본다.
         private void TurnToTarget()
         {
-            bool hasTarget = _target != null && _target.IsAlive;
-            Vector3 direction = hasTarget ? _target.transform.position - transform.position : transform.parent.forward;
+            Vector3 direction = _target.IsValid ? _target.Position - transform.position : transform.parent.forward;
             direction = Vector3.ProjectOnPlane(direction, Vector3.up);
             if (direction == Vector3.zero) return;
 

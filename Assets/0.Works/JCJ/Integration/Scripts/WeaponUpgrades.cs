@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using JJM.Shop;
 using JYG.Weapons;
 using UnityEngine;
@@ -12,6 +13,43 @@ namespace JCJ.Integration
     {
         // 상점은 퍼지는 폭 전체를, 무기는 조준 방향에서 벗어나는 각도를 적는다. 멀리 있는 적도 맞도록 좁혀 쓴다.
         private const float SpreadRatio = 0.125f;
+
+        // 한 무기를 이만큼 강화할 때마다 그 무기의 궁극기가 한 단계 세진다.
+        private const int LevelsPerStage = 5;
+
+        // 상점 항목을 끝까지 강화하면 그 무기의 궁극기에 붙는 효과.
+        private static readonly Dictionary<(WeaponType, UpgradeStat), UltimatePerk> MaxedPerks = new Dictionary<(WeaponType, UpgradeStat), UltimatePerk>
+        {
+            { (WeaponType.DogCannon, UpgradeStat.Damage), UltimatePerk.BigDog },
+            { (WeaponType.DogCannon, UpgradeStat.ReloadSeconds), UltimatePerk.ExtraVolleys },
+            { (WeaponType.DogCannon, UpgradeStat.BlastRadius), UltimatePerk.ShieldErase },
+            { (WeaponType.DogCannon, UpgradeStat.ProjectileSpeed), UltimatePerk.FastShells },
+
+            { (WeaponType.CatRepeater, UpgradeStat.Damage), UltimatePerk.BigCat },
+            { (WeaponType.CatRepeater, UpgradeStat.ShotsPerSecond), UltimatePerk.QuickCats },
+            { (WeaponType.CatRepeater, UpgradeStat.Magazine), UltimatePerk.LongStay },
+            { (WeaponType.CatRepeater, UpgradeStat.ReloadSeconds), UltimatePerk.GaugeRefund },
+
+            { (WeaponType.Woodpecker, UpgradeStat.PeckDamage), UltimatePerk.ChiefBird },
+            { (WeaponType.Woodpecker, UpgradeStat.AttachSeconds), UltimatePerk.BirdStorm },
+            { (WeaponType.Woodpecker, UpgradeStat.PecksPerSecond), UltimatePerk.FastBirds },
+            { (WeaponType.Woodpecker, UpgradeStat.ChainTargets), UltimatePerk.ClingingBirds },
+
+            { (WeaponType.HedgehogShotgun, UpgradeStat.Damage), UltimatePerk.PiercingCenter },
+            { (WeaponType.HedgehogShotgun, UpgradeStat.Pellets), UltimatePerk.SkySpikes },
+            { (WeaponType.HedgehogShotgun, UpgradeStat.ReloadSeconds), UltimatePerk.QuickSpikes },
+            { (WeaponType.HedgehogShotgun, UpgradeStat.SpreadDegrees), UltimatePerk.WideFan },
+
+            { (WeaponType.BeeSniper, UpgradeStat.Damage), UltimatePerk.ToxicMist },
+            { (WeaponType.BeeSniper, UpgradeStat.PierceCount), UltimatePerk.SwiftMist },
+            { (WeaponType.BeeSniper, UpgradeStat.ChargeSeconds), UltimatePerk.LastingMist },
+            { (WeaponType.BeeSniper, UpgradeStat.WeakPointPercent), UltimatePerk.ToxicSting },
+
+            { (WeaponType.SkunkSprayer, UpgradeStat.DamagePerSecond), UltimatePerk.Execution },
+            { (WeaponType.SkunkSprayer, UpgradeStat.SprayRadius), UltimatePerk.WideSpray },
+            { (WeaponType.SkunkSprayer, UpgradeStat.GasSeconds), UltimatePerk.LongRampage },
+            { (WeaponType.SkunkSprayer, UpgradeStat.SlowPercent), UltimatePerk.ShieldMelt }
+        };
 
         [SerializeField] private ShopInstaller shop;
         [SerializeField] private WeaponController weapons;
@@ -50,13 +88,29 @@ namespace JCJ.Integration
             var number = (int)type;
             if (number >= traits.Length) return;
             // Add the weapon-only delta so run-wide multipliers remain intact.
-            if (stat == UpgradeStat.Damage || stat == UpgradeStat.PeckDamage)
+            if (stat is UpgradeStat.Damage or UpgradeStat.PeckDamage or UpgradeStat.DamagePerSecond)
             {
                 var rule = System.Array.Find(shop.Profile(type).rules, r => r.stat == stat);
-                weapons.Weapons[number].AddFlat(WeaponStatType.Damage, rule.increment);
+                weapons.Weapons[number].AddFlat(
+                    stat == UpgradeStat.DamagePerSecond ? WeaponStatType.PoisonDamage : WeaponStatType.Damage, rule.increment);
             }
             else Apply(number, stat, value);
             traits[number] = ReadTraits(number);
+            UpdatePerks(type);
+        }
+
+        private void UpdatePerks(WeaponType type)
+        {
+            var rules = shop.Profile(type).rules;
+            var total = 0;
+            var maxed = new List<UltimatePerk>();
+            for (var i = 0; i < rules.Length; i++)
+            {
+                var level = shop.Level(type, i);
+                total += level;
+                if (level >= rules[i].maxLevel && MaxedPerks.TryGetValue((type, rules[i].stat), out var perk)) maxed.Add(perk);
+            }
+            weapons.Weapons[(int)type].Perks.Set(total / LevelsPerStage, maxed);
         }
 
         private void Apply(int number, UpgradeStat stat, float value)

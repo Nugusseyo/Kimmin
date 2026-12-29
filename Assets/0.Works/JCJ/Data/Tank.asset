@@ -13,11 +13,13 @@ MonoBehaviour:
   m_Name: Tank
   m_EditorClassIdentifier: JCJ.Enemy::JCJ.EnemyData
   <DisplayName>k__BackingField: "\uC9C4\uC555\uB300\uC6D0"
-  <MaxHealth>k__BackingField: 250
-  <MaxShield>k__BackingField: 200
-  <Gold>k__BackingField: 30
+  <MaxHealth>k__BackingField: 60
+  <MaxShield>k__BackingField: 320
+  <ShieldReduction>k__BackingField: 0.3
+  <Gold>k__BackingField: 40
   <IsBoss>k__BackingField: 0
   <MoveSpeed>k__BackingField: 2
+  <SpeedVariation>k__BackingField: 0.1
   <KnockbackResistance>k__BackingField: 0.9
   <HoverHeight>k__BackingField: 0
   <BobAmplitude>k__BackingField: 0
@@ -38,3 +40,15 @@ MonoBehaviour:
   <LastWords>k__BackingField:
   - "\uD6C4\uD1F4\uD55C\uB2E4."
   - "\uC9D1\uC5D0 \uAC08\uB798."
+  <LastWordsVoice>k__BackingField:
+    clips:
+    - {fileID: 8300000, guid: 9344c2396e571c849814d4670626f813, type: 3}
+    - {fileID: 8300000, guid: 0a6e240ce0a1efd469b20edb5d5e6ce1, type: 3}
+    weights: []
+    kind: 4
+    trim: 0
+    pitchVariation: 0.06
+    minInterval: 0.3
+    maxVoices: 2
+    focusTime: 0
+    focusVolume: 0.5

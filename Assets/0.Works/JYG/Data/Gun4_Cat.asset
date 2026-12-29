@@ -18,19 +18,22 @@ MonoBehaviour:
   <Damage>k__BackingField: 10
   <ProjectileCount>k__BackingField: 1
   <MagazineSize>k__BackingField: 18
-  <ReloadCount>k__BackingField: 2
+  <ReloadCount>k__BackingField: 5
   <ReloadTime>k__BackingField: 1.4
   <ProjectileSpeed>k__BackingField: 20
   <SpreadAngle>k__BackingField: 1.5
-  <GaugePerHit>k__BackingField: 2
+  <GaugePerHit>k__BackingField: 0.25
   <FireInterval>k__BackingField: 0.143
   <IsAutomatic>k__BackingField: 1
+  <AutoAimScale>k__BackingField: 1
   <PeckCount>k__BackingField: 1
   <PeckRate>k__BackingField: 8
+  <ChainCount>k__BackingField: 0
   <ChargeTime>k__BackingField: 1.5
   <MinChargePower>k__BackingField: 0.5
   <MaxChargePower>k__BackingField: 2
   <PoisonDamage>k__BackingField: 0
   <PoisonDuration>k__BackingField: 3
   <SprayRange>k__BackingField: 7
+  <BulletDamageRate>k__BackingField: 1
   <Recoil>k__BackingField: 0.35

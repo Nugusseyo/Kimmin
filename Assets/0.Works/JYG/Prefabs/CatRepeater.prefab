@@ -72,10 +72,10 @@ MonoBehaviour:
     weights:
     - 7
     - 3
-    volume: 0.75
+    kind: 3
+    trim: -1.5
     pitchVariation: 0.15
     minInterval: 0.06
-    priority: 1
     maxVoices: 3
     focusTime: 0
     focusVolume: 0.5

@@ -14,7 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: JCJ.Enemy::JCJ.EnemyData
   <DisplayName>k__BackingField: "\uC81C\uD2B8\uD329 \uAC10\uC2DC\uC6D0"
   <MaxHealth>k__BackingField: 30
-  <Gold>k__BackingField: 10
+  <MaxShield>k__BackingField: 0
+  <ShieldReduction>k__BackingField: 0
+  <Gold>k__BackingField: 15
   <IsBoss>k__BackingField: 0
   <MoveSpeed>k__BackingField: 5
   <SpeedVariation>k__BackingField: 0.1
@@ -38,3 +40,15 @@ MonoBehaviour:
   <LastWords>k__BackingField:
   - "\uC5F0\uB8CC \uC5C6\uB2E4."
   - "\uACE0\uC7A5 \uB0AC\uB124."
+  <LastWordsVoice>k__BackingField:
+    clips:
+    - {fileID: 8300000, guid: 3b7294c535ec10f4897338def4045324, type: 3}
+    - {fileID: 8300000, guid: 771aadf2d4c53514b91ef86760d06da9, type: 3}
+    weights: []
+    kind: 4
+    trim: 0
+    pitchVariation: 0.06
+    minInterval: 0.3
+    maxVoices: 2
+    focusTime: 0
+    focusVolume: 0.5

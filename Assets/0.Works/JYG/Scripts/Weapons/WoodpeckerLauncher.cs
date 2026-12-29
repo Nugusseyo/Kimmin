@@ -21,7 +21,7 @@ namespace JYG.Weapons
 
         public override void ExecuteUltimate(float power)
         {
-            new WoodpeckerRush(rush, power, MuzzlePosition, transform.forward).Launch();
+            new WoodpeckerRush(rush, this, power, MuzzlePosition, transform.forward).Launch();
             base.ExecuteUltimate(power);
         }
 

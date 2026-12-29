@@ -13,9 +13,10 @@ MonoBehaviour:
   m_Name: Boss_Shield
   m_EditorClassIdentifier: JCJ.Enemy::JCJ.EnemyData
   <DisplayName>k__BackingField: "\uC9C4\uC555 \uB300\uC7A5"
-  <MaxHealth>k__BackingField: 1800
+  <MaxHealth>k__BackingField: 1700
   <MaxShield>k__BackingField: 0
-  <Gold>k__BackingField: 120
+  <ShieldReduction>k__BackingField: 0
+  <Gold>k__BackingField: 300
   <IsBoss>k__BackingField: 1
   <MoveSpeed>k__BackingField: 4
   <SpeedVariation>k__BackingField: 0
@@ -38,3 +39,13 @@ MonoBehaviour:
   - "\uBC29\uD328 \uC55E\uC73C\uB85C!"
   <LastWords>k__BackingField:
   - "\uB0B4\uAC00 \uC9C0\uB2E4\uB2C8. \uB450\uACE0 \uBCF4\uC790."
+  <LastWordsVoice>k__BackingField:
+    clips: []
+    weights: []
+    kind: 3
+    trim: 0
+    pitchVariation: 0.06
+    minInterval: 0.05
+    maxVoices: 3
+    focusTime: 0
+    focusVolume: 0.5

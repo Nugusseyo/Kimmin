@@ -19,16 +19,22 @@ namespace JCJ
         public static readonly EnemyPower Normal = new EnemyPower(1f);
 
         public readonly float Health;
+        public readonly float Shield;
         public readonly float Damage;
         public readonly float Gold;
         public readonly float Scale;
         public readonly bool IsElite;
 
-        public EnemyPower(float health, float damage = 1f) : this(health, damage, 1f, 1f, false) { }
+        /// <summary>쉴드에는 체력과 같은 배율을 곱한다.</summary>
+        public EnemyPower(float health, float damage = 1f) : this(health, health, damage, 1f) { }
 
-        private EnemyPower(float health, float damage, float gold, float scale, bool isElite)
+        public EnemyPower(float health, float shield, float damage, float gold)
+            : this(health, shield, damage, gold, 1f, false) { }
+
+        private EnemyPower(float health, float shield, float damage, float gold, float scale, bool isElite)
         {
             Health = health;
+            Shield = shield;
             Damage = damage;
             Gold = gold;
             Scale = scale;
@@ -37,6 +43,7 @@ namespace JCJ
 
         /// <summary>같은 구간에 나오는 정예의 배율.</summary>
         public EnemyPower AsElite(in EliteStats elite) =>
-            new EnemyPower(Health * elite.health, Damage * elite.damage, Gold * elite.gold, Scale * elite.scale, true);
+            new EnemyPower(Health * elite.health, Shield * elite.health, Damage * elite.damage, Gold * elite.gold,
+                Scale * elite.scale, true);
     }
 }

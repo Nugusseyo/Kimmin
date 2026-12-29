@@ -80,6 +80,8 @@ namespace JCJ
         /// <summary>보스 연설로 잠시 빨라지고 세진 상태.</summary>
         public bool IsRallied => rallyDamageScale > 1f;
         internal float RallyDamageScale => rallyDamageScale;
+        /// <summary>웨이브 배율과 보스 연설까지 곱한 공격력.</summary>
+        internal float AttackDamage => data.Damage * power.Damage * rallyDamageScale;
 
         public void Spawn(in EnemyContext enemyContext) => Spawn(enemyContext, EnemyPower.Normal);
 
@@ -95,7 +97,7 @@ namespace JCJ
             health.Damaged += OnDamaged;
             IsHeld = false;
             ClearRally();
-            health.ResetTo(data.MaxHealth * power.Health, data.MaxShield * power.Health);
+            health.ResetTo(data.MaxHealth * power.Health, data.MaxShield * power.Shield, data.ShieldReduction);
             foreach (var weakPoint in weakPoints) weakPoint.ResetState(this, power.Health);
             // 보스가 떨어지는 동안 빈 땅이 맞지 않도록 등장이 끝나면 켠다.
             SetHittable(false);
@@ -218,7 +220,7 @@ namespace JCJ
         private void BeginAttack()
         {
             State = EnemyState.Attacking;
-            if (attack) attack.Begin(new AttackContext(data, data.Damage * power.Damage * rallyDamageScale, context, health, view));
+            if (attack) attack.Begin(new AttackContext(data, AttackDamage, context, health, view));
         }
 
         private void OnDamaged(DamageInfo info)

@@ -20,11 +20,17 @@ namespace JYG.Weapons
         [Header("소리")]
         [Tooltip("쏠 때마다 나는 소리. 비워 두면 Game 씬의 GameSounds에 있는 소리가 난다")]
         [SerializeField] private SoundCue fireSound = new();
+        [Tooltip("쉬지 않고 쏘는 무기에 켠다. 쏘는 동안 발사음 하나를 끊지 않고 되풀이하고, 멈추면 서서히 끊는다")]
+        [SerializeField] private bool loopFireSound;
+        [Tooltip("들고 있는 채로 장전을 시작할 때 나는 소리. 비워 두면 Game 씬의 GameSounds에 있는 소리가 난다")]
+        [SerializeField] private SoundCue reloadSound = new();
+
+        private const float MinReloadTime = 0.01f;
 
         private readonly Dictionary<WeaponStatType, WeaponStat> _stats = new();
         private CancellationTokenSource _reloadCts;
         private float _nextFireTime;
-        private float _boostedInterval;
+        private float _boostedTimeRatio = 1f;
         private float _boostEndTime;
 
         /// <summary>탄약, 장전 상태, 스탯 등 표시할 값이 바뀌면 발생한다.</summary>
@@ -33,6 +39,8 @@ namespace JYG.Weapons
         public event Action<Weapon> Hit;
         /// <summary>투사체가 실제로 나가는 순간마다 발생한다.</summary>
         public event Action<Weapon> Fired;
+        /// <summary>장전을 시작하는 순간 발생한다.</summary>
+        public event Action<Weapon> ReloadStarted;
         /// <summary>총알이 남아 있어도 무기를 통째로 소모한 순간 발생한다. 쏴서 다 쓴 경우에는 발생하지 않는다.</summary>
         public event Action<Weapon> Depleted;
 
@@ -40,14 +48,19 @@ namespace JYG.Weapons
         public Transform LeftGrip => leftGrip;
         public Vector2 StandOffset => standOffset;
         public SoundCue FireSound => fireSound;
+        public bool LoopFireSound => loopFireSound;
+        public SoundCue ReloadSound => reloadSound;
         public WeaponDataSO Data { get; private set; }
+
+        /// <summary>이 무기를 강화해서 궁극기에 붙은 효과.</summary>
+        public UltimatePerks Perks { get; } = new();
         public int CurrentAmmo { get; private set; }
         public int RemainingReloads { get; private set; }
         public bool IsReloading { get; private set; }
         public bool CanExecute => !IsAutoFiring && !IsReloading && CurrentAmmo > 0 && !IsCoolingDown;
         /// <summary>방금 쏘거나 꺼내서 다음 발을 기다리는 상태.</summary>
         public bool IsCoolingDown => Time.time < _nextFireTime;
-        /// <summary>캣닢처럼 잠깐 빨리 쏘게 하는 효과가 이어지는 중인지.</summary>
+        /// <summary>캣닢처럼 잠깐 빨리 쏘고 빨리 장전하게 하는 효과가 이어지는 중인지.</summary>
         public bool IsBoosted => Time.time < _boostEndTime;
         /// <summary>총알과 장전 횟수를 모두 쓴 상태.</summary>
         public bool IsDepleted => CurrentAmmo <= 0 && RemainingReloads <= 0;
@@ -68,19 +81,14 @@ namespace JYG.Weapons
         public int ProjectileCount => Mathf.Max(1, Mathf.RoundToInt(GetStat(WeaponStatType.ProjectileCount)));
         public int MagazineSize => Mathf.Max(1, Mathf.RoundToInt(GetStat(WeaponStatType.MagazineSize)));
         public int ReloadCount => Mathf.RoundToInt(GetStat(WeaponStatType.ReloadCount));
-        public virtual float ReloadTime => GetStat(WeaponStatType.ReloadTime);
+        /// <summary>장전에 걸리는 시간(초). 장전하는 도중에 바뀌면 남은 만큼만 새 빠르기로 이어진다.</summary>
+        public virtual float ReloadTime => GetStat(WeaponStatType.ReloadTime) * BoostRatio;
         public float ProjectileSpeed => GetStat(WeaponStatType.ProjectileSpeed);
-        public float SpreadAngle => Mathf.Min(GetStat(WeaponStatType.SpreadAngle), WeaponDataSO.MaxSpreadAngle);
+        public virtual float SpreadAngle => Mathf.Min(GetStat(WeaponStatType.SpreadAngle), WeaponDataSO.MaxSpreadAngle);
         public virtual float GaugePerHit => GetStat(WeaponStatType.GaugePerHit);
         /// <summary>한 발 쏘고 다음 발을 쏠 수 있을 때까지의 시간(초).</summary>
-        public virtual float FireInterval
-        {
-            get
-            {
-                float interval = Mathf.Max(WeaponDataSO.MinFireInterval, GetStat(WeaponStatType.FireInterval));
-                return IsBoosted ? Mathf.Min(interval, _boostedInterval) : interval;
-            }
-        }
+        public virtual float FireInterval =>
+            Mathf.Max(WeaponDataSO.MinFireInterval, GetStat(WeaponStatType.FireInterval) * BoostRatio);
         public int PeckCount => Mathf.Max(1, Mathf.RoundToInt(GetStat(WeaponStatType.PeckCount)));
         public float PeckRate => Mathf.Max(0.1f, GetStat(WeaponStatType.PeckRate));
         public int ChainCount => Mathf.RoundToInt(GetStat(WeaponStatType.ChainCount));
@@ -222,12 +230,13 @@ namespace JYG.Weapons
             Changed?.Invoke();
         }
 
-        /// <summary>duration초 동안 발사 간격을 interval초로 줄인다. 이미 쏘고 기다리던 시간도 함께 줄어든다.</summary>
-        public void BoostFireRate(float interval, float duration)
+        /// <summary>duration초 동안 발사 간격과 장전 시간에 timeRatio를 곱한다. 이미 쏘고 기다리던 시간도 함께 줄어든다.</summary>
+        /// <param name="timeRatio">0.4면 걸리는 시간이 40%로 줄어 2.5배 빨라진다</param>
+        public void Boost(float timeRatio, float duration)
         {
-            _boostedInterval = Mathf.Max(WeaponDataSO.MinFireInterval, interval);
+            _boostedTimeRatio = timeRatio;
             _boostEndTime = Time.time + duration;
-            _nextFireTime = Mathf.Min(_nextFireTime, Time.time + _boostedInterval);
+            _nextFireTime = Mathf.Min(_nextFireTime, Time.time + FireInterval);
         }
 
         /// <summary>꺼내자마자 나가지 않도록 발사 간격만큼 기다리게 한다. 간격이 짧은 무기도 minDelay초는 기다린다.</summary>
@@ -235,6 +244,8 @@ namespace JYG.Weapons
         {
             _nextFireTime = Mathf.Max(_nextFireTime, Time.time + Mathf.Max(minDelay, FireInterval));
         }
+
+        private float BoostRatio => IsBoosted ? _boostedTimeRatio : 1f;
 
         private void StartCooldown()
         {
@@ -260,10 +271,14 @@ namespace JYG.Weapons
         {
             IsReloading = true;
             Changed?.Invoke();
+            ReloadStarted?.Invoke(this);
 
-            bool isCanceled = await UniTask.WaitForSeconds(ReloadTime, cancellationToken: token)
-                .SuppressCancellationThrow();
-            if (isCanceled) return;
+            // 장전하는 도중에 빠르기가 바뀔 수 있어, 걸린 시간 대신 채운 비율을 센다.
+            for (float progress = 0f; progress < 1f; progress += Time.deltaTime / Mathf.Max(MinReloadTime, ReloadTime))
+            {
+                bool isCanceled = await UniTask.Yield(PlayerLoopTiming.Update, token).SuppressCancellationThrow();
+                if (isCanceled) return;
+            }
 
             // 완료 시점에 차감하므로, 취소된 장전은 횟수를 쓰지 않는다.
             CurrentAmmo = MagazineSize;

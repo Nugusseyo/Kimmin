@@ -21,26 +21,29 @@ MonoBehaviour:
       clips:
       - {fileID: 8300000, guid: 9f54cf4a87b4d9643912f91f649ce1e9, type: 3}
       weights: []
-      volume: 0.8
+      kind: 0
+      trim: 0
       pitchVariation: 0
       minInterval: 0.05
-      priority: 3
       maxVoices: 1
       focusTime: 1.1
       focusVolume: 0.2
     <Delay>k__BackingField: 0
+    <Health>k__BackingField: 0
   - <Cue>k__BackingField:
       clips:
       - {fileID: 8300000, guid: 29bc8c7e67307e34d86430f8165bd269, type: 3}
       weights: []
-      volume: 1
+      kind: 0
+      trim: 0
       pitchVariation: 0
       minInterval: 0.05
-      priority: 3
       maxVoices: 1
       focusTime: 1.8
       focusVolume: 0.2
     <Delay>k__BackingField: 0.9
+    <Health>k__BackingField: 0
+  <HealthLine>k__BackingField: 0.8
   <GaugeStep>k__BackingField: 0.2
   <CatPrefab>k__BackingField: {fileID: 3453405821297915777, guid: c7afedc3a37a330428aa84828f144258, type: 3}
   <Coats>k__BackingField:
@@ -59,4 +62,13 @@ MonoBehaviour:
   - {x: 2.1, y: 0, z: 0.5}
   - {x: 2.7, y: 0, z: 0.75}
   <Duration>k__BackingField: 15
-  <FireInterval>k__BackingField: 1
+  <FireInterval>k__BackingField: 0.7
+  <BossWeakPointRatio>k__BackingField: 3
+  <ProjectileRatio>k__BackingField: 10
+  <ProjectileRange>k__BackingField: 12
+  <DurationPerStage>k__BackingField: 3
+  <LongStayTime>k__BackingField: 5
+  <BigCatScale>k__BackingField: 1.6
+  <BigCatDamage>k__BackingField: 2
+  <QuickInterval>k__BackingField: 0.85
+  <RefundRatio>k__BackingField: 0.1

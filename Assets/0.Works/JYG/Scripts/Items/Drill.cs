@@ -70,7 +70,7 @@ namespace JYG.Items
                 if (_hitCount >= _data.HitCount) return;
 
                 _hitCount++;
-                enemy.Health.TakeDamage(new DamageInfo(_data.Damage, enemy.AttachPoint.position, transform.forward));
+                enemy.Health.TakeDamage(new DamageInfo(_data.Damage * EnemyQuery.WaveHealth, enemy.AttachPoint.position, transform.forward));
             }
         }
 

@@ -29,6 +29,7 @@ target?.TakeDamage(new DamageInfo(damage, hit.point, direction, knockback));
 ```
 - 투사체도 `IDamageable`이라 같은 코드로 격추된다. 보통 한 발이면 터지고 보스의 큰 투사체만 여러 발을 버틴다. 판정은 보이는 크기보다 넓다(`Prefabs/EnemyProjectile`에서 조정).
 - 약점 배율은 자동 적용되므로 무기에서 곱하지 않는다.
+- 쉴드를 대하는 방법은 `DamageInfo`의 `ShieldRule`로 정한다: 쉴드가 막고 피해도 줄임(Absorb, 기본), 쉴드를 없앰(Break), 쉴드를 무시함(Ignore), 막히지만 줄지 않음(Corrode), 쉴드와 체력을 함께 깎음(Both).
 - 스컹크처럼 지속 피해면 일정 간격으로 `TakeDamage`를 호출한다.
 - 범위 공격은 몸통과 약점 콜라이더가 함께 잡힌다. `EnemyHealth` 기준으로 한 번만 때린다.
 - 딱따구리처럼 붙는 무기는 자식으로 넣지 말고 `enemy.AttachPoint` 위치를 따라간다.
@@ -37,7 +38,7 @@ target?.TakeDamage(new DamageInfo(damage, hit.point, direction, knockback));
 
 ## 플레이어와 바리케이드
 플레이어는 `IDamageable`을 구현하고, 가슴 높이에 `AimPoint`라는 자식을 둔다. 설치 메뉴가 이 이름을 찾아 연결한다.
-플레이어 `IsAlive`가 false가 되면 `SurvivalDirector.Failed`, 마지막 협회장을 잡고 휴식이 끝나면 `Cleared`가 발생한다. 웨이브는 0 / 45 / 90 / 150 / 240초에 바뀐다. 웨이브 시각이 지나도 남은 적은 물러나지 않고 계속 공격하며, 다 쓰러질 때까지 시간이 멈춘다. 다 쓰러뜨리면 `1웨이브 Clear`처럼 짧게 띄운 뒤 `WaveRestTime`(기본 5초) 동안 쉰 다음 웨이브가 시작된다. 보스를 잡으면 남은 적이 물러나고 `RestTime`(기본 6초) 동안 쉰다. 첫 웨이브 시작에는 쉬지 않는다. 보스가 살아 있는 동안과 휴식 중에도 시간이 멈춘다.
+플레이어 `IsAlive`가 false가 되면 `SurvivalDirector.Failed`, 마지막 협회장을 잡고 휴식이 끝나면 `Cleared`가 발생한다(끝이 없는 판에서는 발생하지 않는다). 웨이브는 40초마다 바뀐다. 웨이브 시각이 지나도 남은 적은 물러나지 않고 계속 공격하며, 다 쓰러질 때까지 시간이 멈춘다. 다 쓰러뜨리면 `1웨이브 Clear`처럼 짧게 띄운 뒤 `WaveRestTime`(기본 5초) 동안 쉰 다음 웨이브가 시작된다. 보스를 잡으면 남은 적이 물러나고 `RestTime`(기본 6초) 동안 쉰다. 첫 웨이브 시작에는 쉬지 않는다. 보스가 살아 있는 동안과 휴식 중에도 시간이 멈춘다.
 
 바리케이드도 `IDamageable`을 구현해 `EnemySpawner`의 Cover에 넣는다. 부서질 때까지 근접 공격을 대신 맞고, 투사체와 보스의 큰 공격은 막지 못한다.
 
@@ -47,9 +48,11 @@ target?.TakeDamage(new DamageInfo(damage, hit.point, direction, knockback));
 3. 핸들로 위치와 크기 조절. 따라갈 본(Follow Bone)은 찍거나 옮긴 자리에 맞춰 저절로 정해진다
 
 보스는 시위 대장, 진압 대장, 퍼리 반대 협회장 순으로 나온다. 앞 보스가 쓰러진 뒤에만 다음이 3초 경고와 함께 나온다. 보스전이 길어져도 시계가 멈추므로, 늦게 잡아도 다음 보스가 바로 나오지 않는다. 휴식 중에 다음 보스 시각이 지났으면 휴식이 끝난 뒤 3초 경고를 하고 나온다. 등장 시각과 프리팹은 `SurvivalConfig`의 Bosses에 있다. 보스 수치는 구간 배율을 곱하지 않는다.
+`SurvivalConfig`의 Duration이 0이면 끝나지 않는 아레나다. 마지막 구간이 지나면 40초마다 적이 조금씩 강해지고, 보스 셋이 차례로 되돌아오며 한 바퀴마다 강해진다. 늘어나는 폭은 모두 `SurvivalConfig`에 있다. Duration이 0보다 크면 마지막 보스를 잡고 이긴다.
+방패 적은 구간의 무리와 따로, 구간마다 정한 간격으로 한 명씩 나온다. 한꺼번에 있을 수 있는 수(Max Shield Enemies)를 넘지 않고, 진압 대장과 싸우는 동안에는 이 간격으로는 나오지 않는다.
 
 - 시위 대장: 고함 탄막과 시위대 소환. 작은 고함은 쏴서 지운다. 거대한 고함을 모으는 동안 등의 스피커 2개를 모두 부수면 기절하고 고함이 취소된다.
-- 진압 대장: 방패줄 소환과 진격. 방패 위 경광등을 부수면 기절하고 쉴드가 깨진다.
+- 진압 대장: 방패줄 소환과 진격. 진압대원은 한 번에 2명, 살아 있는 수가 2명을 넘지 않게 부른다(`SummonPattern`의 Count, Max Alive, Cooldown). 방패 위 경광등을 부수면 기절하고 쉴드가 깨진다.
 - 협회장: 연설과 차지. 연설은 확성기, 차지는 어깨를 연다.
 
 보스 패턴 중에만 열리는 약점은 Always Exposed를 끄고 Breakable을 켠 뒤 그 패턴의 Weak Points에 넣는다. 거대한 고함(`BarragePattern`)은 스피커, 진격(`IncitePattern`)은 경광등, 차지(`ChargePattern`)는 어깨, 연설(`RallyPattern`)은 확성기를 연다.
@@ -79,6 +82,7 @@ weakPointHud.AimScreenPoint = crosshairScreenPosition;
 | `EnemyEvents.ProjectileShotDown` | 플레이어가 투사체를 격추했을 때 |
 | `EnemyEvents.GroundShaken` | 보스의 착지, 발걸음, 큰 공격으로 땅이 울릴 때 |
 | `EnemyEvents.BossMoment` | 보스 등장 경고, 분노, 큰 공격의 시작과 저지 |
+| `EnemyEvents.LastWordsSaid` | 쓰러진 적이 마지막 말을 할 때. 말풍선과 같은 순서의 음성을 낸다 |
 
 웨이브와 승패는 `SurvivalDirector`의 `WaveChanged`, `WaveHoldStarted`, `BossSpawned`, `RestStarted`, `Cleared`, `Failed`로 온다.
 
@@ -110,7 +114,7 @@ Animator를 새로 만들 때 쓰는 파라미터는 다음과 같다. 없는 �
 소품을 드는 팔 자세는 `Art/People/Animators/Hold`의 클립이고, Animator의 Hold 레이어가 기본 동작 위에 덧씌운다.
 
 ## 추가 / 조정
-- 수치와 대사: `Data/` 폴더. 시간대별 스폰, 보스 순서, 휴식 시간, 전체 난이도는 `SurvivalConfig`. 방패 적은 `Max Shield`에 쉴드 피를 넣는다
+- 수치와 대사: `Data/` 폴더. 시간대별 스폰, 보스 순서, 휴식 시간, 전체 난이도는 `SurvivalConfig`. 방패 적은 `Max Shield`에 쉴드 피를, `Shield Reduction`에 쉴드가 남아 있는 동안 줄어드는 피해의 비율을 넣는다
 - 새 공격: `EnemyAttack` 또는 `TelegraphedAttack` 상속
 - 새 보스 패턴: `BossPattern` 상속 후 `BossController` 목록에 추가. 분노 목록이 있으면 체력 절반 아래에서 그 목록만 반복한다. 비워 두면 페이즈가 바뀌지 않는다
 - 새 등장 연출: `EnemySpawnMotion`을 상속해 적에 붙인다. 보스의 낙하는 `BossEntrance`
@@ -123,6 +127,9 @@ Animator를 새로 만들 때 쓰는 파라미터는 다음과 같다. 없는 �
 
 ## 효과음
 적의 소리는 `EnemySounds`가 모두 낸다. 카메라에 AudioListener가 있어야 한다.
-- 소리 교체, 크기, 최소 간격, 음높이 폭, 우선순위, 겹칠 수 있는 수는 `Prefabs/EnemySounds`에서 조정한다. 믹서를 쓰면 Output에 넣는다.
+- 소리 교체, 타입(Kind), 최소 간격, 음높이 폭, 겹칠 수 있는 수는 `Prefabs/EnemySounds`에서 조정한다. 믹서를 쓰면 Output에 넣는다.
+- 크기와 우선순위는 타입이 정한다. 타입마다의 값은 `Resources/SoundTable`에 있다.
+- 소리 파일을 넣거나 바꾸면 메뉴 **JCJ > 소리 크기 재기**를 실행한다. 원본 크기를 재서 같은 타입끼리 비슷하게 들리도록 맞춘다. 자세한 규칙은 `JYG/Sound/SOUND_GUIDE.md`에 있다.
 - 어떤 적이 무슨 소리로 공격하는지는 적에 붙은 `AttackAnnouncer`의 종류로 정한다.
-- 원본은 모두 CC0라 출처 표기 의무가 없다: Kenney의 Impact Sounds, OpenGameArt의 Male Grunt/Yelling sounds(HaelDB)와 Mech stomp step sound(qubodup).
+- 적이 쓰러질 때의 음성은 `JYG/Sound/Siwidae`에 있는 팀의 녹음이다. 적 데이터의 Last Words와 같은 순서로 Last Words Voice에 넣는다.
+- 그 밖의 원본은 모두 CC0라 출처 표기 의무가 없다: Kenney의 Impact Sounds, OpenGameArt의 Mech stomp step sound(qubodup).

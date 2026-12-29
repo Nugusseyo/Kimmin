@@ -517,6 +517,32 @@ namespace JCJ.Tests
             Assert.AreEqual(SurvivalState.Cleared, director.State);
         }
 
+        [Test]
+        public void Endless_KeepsGoingAfterTheLastBoss()
+        {
+            config.Duration = 0f;
+            config.RestTime = 6f;
+            config.endless.waveLength = 10f;
+            config.endless.bossInterval = 40f;
+            config.endless.bossHealth = 2f;
+            director.Begin();
+            RunUntilBoss();
+            Assert.AreEqual(1, bosses.Count);
+            bosses[0].Health.TakeDamage(new DamageInfo(99999f));
+            Run(Frame);
+            Assert.IsTrue(director.IsResting, "끝이 없는 판에서도 보스를 잡으면 쉰다");
+            for (var i = 0; i < 60 && bosses.Count < 2; i++)
+            {
+                KillMinions();
+                Run(1f);
+            }
+            Assert.AreEqual(0, cleared, "마지막 보스를 잡아도 끝나지 않는다");
+            Assert.AreEqual(SurvivalState.Running, director.State);
+            Assert.Greater(director.Wave, 3, "정해 둔 구간이 끝나도 웨이브가 이어진다");
+            Assert.AreEqual(2, bosses.Count, "보스가 되돌아온다");
+            Assert.AreEqual(2000f, bosses[1].Health.Max, 0.1f, "한 바퀴 돌면 강해진다");
+        }
+
         private SurvivalConfig.Phase Wave(float start) => new SurvivalConfig.Phase
         {
             startTime = start,

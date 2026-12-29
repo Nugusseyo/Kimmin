@@ -53,10 +53,10 @@ MonoBehaviour:
     clips:
     - {fileID: 8300000, guid: cfbf619ed3a184b4a9f027edc6da0e6a, type: 3}
     weights: []
-    volume: 1
+    kind: 1
+    trim: 0
     pitchVariation: 0.05
     minInterval: 0.1
-    priority: 2
     maxVoices: 2
     focusTime: 0.4
     focusVolume: 0.6
@@ -66,23 +66,22 @@ MonoBehaviour:
     - {fileID: 8300000, guid: 3eb78e08ccd7d5246966c705729ac5fa, type: 3}
     - {fileID: 8300000, guid: 3d07186607047ea49994cc38abf7cb52, type: 3}
     weights: []
-    volume: 0.6
+    kind: 5
+    trim: 0
     pitchVariation: 0.1
     minInterval: 0.05
-    priority: 1
     maxVoices: 2
     focusTime: 0
     focusVolume: 0.5
   bossShout:
     clips:
-    - {fileID: 8300000, guid: 5553b64005c010a43bdcdb7829cee707, type: 3}
-    - {fileID: 8300000, guid: 42f809092a4ceb54a8c38d4f0e38e9fd, type: 3}
-    - {fileID: 8300000, guid: 45782f6728efb624a9013b26f2e2acab, type: 3}
+    - {fileID: 8300000, guid: 09d487f7178b36d4fa2460612b124319, type: 3}
+    - {fileID: 8300000, guid: d55a741d599f2754298a33bbabdc0df3, type: 3}
     weights: []
-    volume: 0.65
+    kind: 1
+    trim: 0
     pitchVariation: 0.05
     minInterval: 0.1
-    priority: 2
     maxVoices: 1
     focusTime: 0.6
     focusVolume: 0.6
@@ -90,21 +89,21 @@ MonoBehaviour:
     clips:
     - {fileID: 8300000, guid: eaf5101f2797a3447ac2b060a296a9e8, type: 3}
     weights: []
-    volume: 0.6
+    kind: 1
+    trim: 0
     pitchVariation: 0
     minInterval: 1
-    priority: 2
     maxVoices: 1
     focusTime: 1
     focusVolume: 0.6
   bossEnrage:
     clips:
-    - {fileID: 8300000, guid: 879820dc27b152f47bf06ef48419ba6a, type: 3}
+    - {fileID: 8300000, guid: eaf5101f2797a3447ac2b060a296a9e8, type: 3}
     weights: []
-    volume: 0.9
+    kind: 1
+    trim: 0
     pitchVariation: 0
     minInterval: 1
-    priority: 2
     maxVoices: 1
     focusTime: 1
     focusVolume: 0.5
@@ -112,10 +111,10 @@ MonoBehaviour:
     clips:
     - {fileID: 8300000, guid: 8ebbccea4e53cc64babdb1ab1527b4f6, type: 3}
     weights: []
-    volume: 0.55
+    kind: 1
+    trim: 0
     pitchVariation: 0
     minInterval: 1
-    priority: 2
     maxVoices: 1
     focusTime: 0
     focusVolume: 0.5
@@ -123,10 +122,10 @@ MonoBehaviour:
     clips:
     - {fileID: 8300000, guid: 07750986b7af6134f9656307ea95ac44, type: 3}
     weights: []
-    volume: 1
+    kind: 1
+    trim: 0
     pitchVariation: 0.03
     minInterval: 0.1
-    priority: 2
     maxVoices: 2
     focusTime: 0.8
     focusVolume: 0.5
@@ -134,35 +133,34 @@ MonoBehaviour:
     clips:
     - {fileID: 8300000, guid: 8a32164a311c05647849de2007a1822d, type: 3}
     weights: []
-    volume: 0.85
+    kind: 2
+    trim: 0
     pitchVariation: 0.03
     minInterval: 0.1
-    priority: 2
     maxVoices: 1
     focusTime: 0.4
     focusVolume: 0.6
   bossDeath:
     clips:
-    - {fileID: 8300000, guid: 9fac54615cacfb14c8ce902f7f2c00a0, type: 3}
+    - {fileID: 8300000, guid: 849555a39e906f148859311b08fa0384, type: 3}
     weights: []
-    volume: 0.85
+    kind: 0
+    trim: 0
     pitchVariation: 0
     minInterval: 1
-    priority: 3
     maxVoices: 1
-    focusTime: 1.2
+    focusTime: 1.8
     focusVolume: 0.4
   shout:
     clips:
-    - {fileID: 8300000, guid: a878f35334d8584449eaf1234c4c1a65, type: 3}
-    - {fileID: 8300000, guid: 6dac4de788742f546ad54553d3fdfddd, type: 3}
-    - {fileID: 8300000, guid: 5166f03fb947a794ab525f23fb7a4154, type: 3}
-    - {fileID: 8300000, guid: 557cbf4ac8cd7744dbb8d824c1ae8120, type: 3}
+    - {fileID: 8300000, guid: ce4f094704ab0bd49a45959ed22432a0, type: 3}
+    - {fileID: 8300000, guid: 45021b2610cf00d4f80a0be9c277abca, type: 3}
+    - {fileID: 8300000, guid: 6ee6fe4c861714d408f40555772b64a1, type: 3}
     weights: []
-    volume: 0.4
+    kind: 5
+    trim: 0
     pitchVariation: 0.12
     minInterval: 0.12
-    priority: 0
     maxVoices: 3
     focusTime: 0
     focusVolume: 0.5
@@ -172,10 +170,10 @@ MonoBehaviour:
     - {fileID: 8300000, guid: ebc78b3ac18279b46a5bd94f9b0d0b5e, type: 3}
     - {fileID: 8300000, guid: ccee677253da839409ce7ce9c98eef90, type: 3}
     weights: []
-    volume: 0.42
+    kind: 5
+    trim: 0
     pitchVariation: 0.12
     minInterval: 0.08
-    priority: 0
     maxVoices: 3
     focusTime: 0
     focusVolume: 0.5
@@ -184,10 +182,10 @@ MonoBehaviour:
     - {fileID: 8300000, guid: 555bd6b29a6b16944a56fa56d96181c9, type: 3}
     - {fileID: 8300000, guid: 089e02cd552538149ba165864eaa0a4b, type: 3}
     weights: []
-    volume: 0.74
+    kind: 5
+    trim: 0
     pitchVariation: 0.1
     minInterval: 0.08
-    priority: 1
     maxVoices: 3
     focusTime: 0
     focusVolume: 0.5
@@ -197,10 +195,10 @@ MonoBehaviour:
     - {fileID: 8300000, guid: 45021b2610cf00d4f80a0be9c277abca, type: 3}
     - {fileID: 8300000, guid: 6ee6fe4c861714d408f40555772b64a1, type: 3}
     weights: []
-    volume: 0.4
+    kind: 5
+    trim: 0
     pitchVariation: 0.12
     minInterval: 0.08
-    priority: 1
     maxVoices: 4
     focusTime: 0
     focusVolume: 0.5
@@ -209,10 +207,10 @@ MonoBehaviour:
     - {fileID: 8300000, guid: 09d487f7178b36d4fa2460612b124319, type: 3}
     - {fileID: 8300000, guid: d55a741d599f2754298a33bbabdc0df3, type: 3}
     weights: []
-    volume: 0.8
+    kind: 1
+    trim: 0
     pitchVariation: 0.08
     minInterval: 0.12
-    priority: 2
     maxVoices: 2
     focusTime: 0
     focusVolume: 0.5
@@ -223,10 +221,10 @@ MonoBehaviour:
     - {fileID: 8300000, guid: 1f5b641276d88b2418831ce097040f67, type: 3}
     - {fileID: 8300000, guid: b1f0ee034a83fc74bb5e389d07cb25cc, type: 3}
     weights: []
-    volume: 0.55
+    kind: 7
+    trim: 0
     pitchVariation: 0.12
     minInterval: 0.05
-    priority: 0
     maxVoices: 3
     focusTime: 0
     focusVolume: 0.5
@@ -236,10 +234,10 @@ MonoBehaviour:
     - {fileID: 8300000, guid: cd31018d664b82d46902af5ee0fd716c, type: 3}
     - {fileID: 8300000, guid: ca7deb1fc901d8d45b9618368c4b7c8d, type: 3}
     weights: []
-    volume: 0.6
+    kind: 7
+    trim: 0
     pitchVariation: 0.12
     minInterval: 0.05
-    priority: 0
     maxVoices: 3
     focusTime: 0
     focusVolume: 0.5
@@ -250,10 +248,10 @@ MonoBehaviour:
     - {fileID: 8300000, guid: 499c1ac0674652342a384e604fe008a1, type: 3}
     - {fileID: 8300000, guid: b151dec8811b2dc46b66d36698a469bc, type: 3}
     weights: []
-    volume: 0.6
+    kind: 4
+    trim: 0
     pitchVariation: 0.1
     minInterval: 0.05
-    priority: 1
     maxVoices: 3
     focusTime: 0
     focusVolume: 0.5
@@ -261,10 +259,10 @@ MonoBehaviour:
     clips:
     - {fileID: 8300000, guid: f42b340673673aa4b9dd54e7c35f1a75, type: 3}
     weights: []
-    volume: 1
+    kind: 2
+    trim: 0
     pitchVariation: 0.05
     minInterval: 0.05
-    priority: 2
     maxVoices: 2
     focusTime: 0.3
     focusVolume: 0.6
@@ -274,10 +272,10 @@ MonoBehaviour:
     - {fileID: 8300000, guid: 6a182b8bfdf983249b494239bd8fca96, type: 3}
     - {fileID: 8300000, guid: 1bfa5fe61f0731445b063823b9c920ff, type: 3}
     weights: []
-    volume: 0.5
+    kind: 4
+    trim: 0
     pitchVariation: 0.12
     minInterval: 0.05
-    priority: 0
     maxVoices: 3
     focusTime: 0
     focusVolume: 0.5
@@ -286,10 +284,10 @@ MonoBehaviour:
     - {fileID: 8300000, guid: 51eedffaef8dfb641a3090bbecbcd561, type: 3}
     - {fileID: 8300000, guid: 36b6e768793bbbf43828f1ec8b0b92c5, type: 3}
     weights: []
-    volume: 0.6
+    kind: 2
+    trim: 0
     pitchVariation: 0.08
     minInterval: 0.08
-    priority: 1
     maxVoices: 2
     focusTime: 0
     focusVolume: 0.5
@@ -299,10 +297,10 @@ MonoBehaviour:
     - {fileID: 8300000, guid: 791daf2b4a528db4488b244c3475b7de, type: 3}
     - {fileID: 8300000, guid: 0640463ac2be23e4d9f2e953df49915a, type: 3}
     weights: []
-    volume: 0.45
+    kind: 4
+    trim: 0
     pitchVariation: 0.1
     minInterval: 0.06
-    priority: 1
     maxVoices: 3
     focusTime: 0
     focusVolume: 0.5
@@ -310,10 +308,10 @@ MonoBehaviour:
     clips:
     - {fileID: 8300000, guid: 2d4c53304e267894581132a8fa175c20, type: 3}
     weights: []
-    volume: 0.72
+    kind: 1
+    trim: 0
     pitchVariation: 0.03
     minInterval: 0.3
-    priority: 2
     maxVoices: 1
     focusTime: 0.5
     focusVolume: 0.6
@@ -323,10 +321,10 @@ MonoBehaviour:
     - {fileID: 8300000, guid: d0b9d347754c6e649a1ee5e6a9936772, type: 3}
     - {fileID: 8300000, guid: d32fa4057d1217544bb18db16e60976f, type: 3}
     weights: []
-    volume: 0.7
+    kind: 2
+    trim: 0
     pitchVariation: 0.06
     minInterval: 0.15
-    priority: 1
     maxVoices: 2
     focusTime: 0
     focusVolume: 0.5

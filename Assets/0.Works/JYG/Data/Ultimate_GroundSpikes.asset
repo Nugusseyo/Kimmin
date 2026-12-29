@@ -16,9 +16,24 @@ MonoBehaviour:
   <Portrait>k__BackingField: {fileID: 21300000, guid: d4e59988eb96f5648a0d1fdcdf8fd1b8, type: 3}
   <Icon>k__BackingField: {fileID: 21300000, guid: 2ae4a03726b66a74db82a6d5fedfbf94, type: 3}
   <Color>k__BackingField: {r: 1, g: 0.82, b: 0.2, a: 1}
-  <Sound>k__BackingField: {fileID: 0}
+  <Sounds>k__BackingField:
+  - <Cue>k__BackingField:
+      clips:
+      - {fileID: 8300000, guid: 5ece5f3daa533b744af2d33e52cc1471, type: 3}
+      weights: []
+      kind: 0
+      trim: 0
+      pitchVariation: 0
+      minInterval: 0.05
+      maxVoices: 1
+      focusTime: 1.2
+      focusVolume: 0.3
+    <Delay>k__BackingField: 0
+    <Health>k__BackingField: 0
+  <HealthLine>k__BackingField: 0.8
   <GaugeStep>k__BackingField: 0.5
   <DamageBonus>k__BackingField: 0.5
+  <DamageRatio>k__BackingField: 0.5
   <FireInterval>k__BackingField: 0.25
   <SpikesPrefab>k__BackingField: {fileID: 1675796884933840919, guid: 7913bd4be41211043834c09d70fba1ed, type: 3}
   <Rows>k__BackingField: 5
@@ -28,3 +43,10 @@ MonoBehaviour:
   <MinReach>k__BackingField: 6
   <MaxReach>k__BackingField: 40
   <Speed>k__BackingField: 45
+  <RowsPerStage>k__BackingField: 1
+  <DamagePerRow>k__BackingField: 0.08
+  <QuickInterval>k__BackingField: 0.12
+  <WideFanAngle>k__BackingField: 90
+  <SkyReach>k__BackingField: 18
+  <LaneWidth>k__BackingField: 2
+  <CenterScale>k__BackingField: 1.4

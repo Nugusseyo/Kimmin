@@ -21,6 +21,21 @@ namespace JCJ
         }
     }
 
+    public readonly struct LastWordsInfo
+    {
+        public readonly EnemyData Data;
+        /// <summary>EnemyData.LastWords에서 몇 번째 말인지.</summary>
+        public readonly int Line;
+        public readonly Vector3 Position;
+
+        public LastWordsInfo(EnemyData data, int line, Vector3 position)
+        {
+            Data = data;
+            Line = line;
+            Position = position;
+        }
+    }
+
     public readonly struct EnemySpawnedInfo
     {
         public readonly Enemy Enemy;

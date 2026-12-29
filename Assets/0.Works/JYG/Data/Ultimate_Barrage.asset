@@ -16,7 +16,21 @@ MonoBehaviour:
   <Portrait>k__BackingField: {fileID: 21300000, guid: 8b60628ba5852c0409fbf26ec6f498c4, type: 3}
   <Icon>k__BackingField: {fileID: 21300000, guid: 5f7b0397860f89f469421c92f5d77243, type: 3}
   <Color>k__BackingField: {r: 1, g: 0.55, b: 0.15, a: 1}
-  <Sound>k__BackingField: {fileID: 0}
+  <Sounds>k__BackingField:
+  - <Cue>k__BackingField:
+      clips:
+      - {fileID: 8300000, guid: 580deaa6d4dee684c8b410c81992e215, type: 3}
+      weights: []
+      kind: 0
+      trim: 0
+      pitchVariation: 0
+      minInterval: 0.05
+      maxVoices: 1
+      focusTime: 2.7
+      focusVolume: 0.3
+    <Delay>k__BackingField: 0
+    <Health>k__BackingField: 0
+  <HealthLine>k__BackingField: 0.8
   <GaugeStep>k__BackingField: 0.5
   <Duration>k__BackingField: 5
   <Volleys>k__BackingField: 5
@@ -24,3 +38,9 @@ MonoBehaviour:
   <StartDelay>k__BackingField: 0.4
   <ReloadTime>k__BackingField: 0.6
   <MuzzleSpacing>k__BackingField: 0.35
+  <TargetsPerStage>k__BackingField: 1
+  <BigDogScale>k__BackingField: 1.8
+  <BigDogDamage>k__BackingField: 1.5
+  <ExtraVolleys>k__BackingField: 7
+  <FastShellArc>k__BackingField: 0.35
+  <FastShellSpeed>k__BackingField: 1.4

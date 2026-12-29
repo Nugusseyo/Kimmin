@@ -6,7 +6,7 @@ namespace JCJ.Integration
 {
     /// <summary>
     /// 무기, 바리케이드, 플레이어, 웨이브, 승패의 소리를 낸다. 씬에 하나만 둔다. 적의 소리는 EnemySounds가 맡고,
-    /// 발사음이 무기 프리팹에 든 무기(강아지, 고양이)와 궁극기의 소리는 JYG의 WeaponSounds가 맡는다.
+    /// 무기 프리팹에 든 발사음과 장전음, 궁극기의 소리는 JYG의 WeaponSounds가 맡는다.
     /// 재생은 시간 배율을 따르지 않아 게임이 멈춘 결과 화면에서도 끝까지 들린다.
     /// </summary>
     [DisallowMultipleComponent]
@@ -112,7 +112,10 @@ namespace JCJ.Integration
                 if (heldWeapon) Play(swap);
                 heldWeapon = weapon;
             }
-            else if (weapon.IsReloading && !wasReloading) Play(reloadStart);
+            else if (weapon.IsReloading && !wasReloading)
+            {
+                if (weapon.ReloadSound.IsEmpty) Play(reloadStart);
+            }
             // 무기를 바꾸면 장전이 취소되는데, 그때는 탄약이 차 있지 않다.
             else if (!weapon.IsReloading && wasReloading && weapon.CurrentAmmo >= weapon.MagazineSize) Play(reloadEnd);
             wasReloading = weapon.IsReloading;

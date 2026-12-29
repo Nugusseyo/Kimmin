@@ -14,6 +14,9 @@ namespace JYG.Items
         private static EnemySpawner Spawner =>
             _spawner != null ? _spawner : _spawner = Object.FindAnyObjectByType<EnemySpawner>();
 
+        /// <summary>지금 웨이브의 적 체력 배율. 뒤 웨이브에서도 아이템이 같은 몫을 하도록 피해에 곱한다.</summary>
+        public static float WaveHealth => Spawner != null ? Spawner.Difficulty.Health : 1f;
+
         /// <summary>조건에 맞는 적을 모두 찾는다. 맞은 보스가 쫄을 부르면 스포너의 목록이 바뀌므로 새 목록에 담아 준다.</summary>
         public static List<Enemy> FindAll(Predicate<Enemy> condition)
         {
@@ -46,6 +49,25 @@ namespace JYG.Items
                 if (IsHittable(enemy) && GetDistance(enemy, point) <= radius) return true;
 
             return false;
+        }
+
+        /// <summary>point에서 range 안에 있는, 가장 가까운 적 투사체. 없으면 null.</summary>
+        public static EnemyProjectile FindNearestProjectile(Vector3 point, float range)
+        {
+            if (Spawner == null) return null;
+
+            EnemyProjectile nearest = null;
+            float nearestDistance = range;
+            foreach (EnemyProjectile projectile in Spawner.ActiveProjectiles)
+            {
+                float distance = Vector3.Distance(projectile.transform.position, point);
+                if (!projectile.IsAlive || distance > nearestDistance) continue;
+
+                nearest = projectile;
+                nearestDistance = distance;
+            }
+
+            return nearest;
         }
 
         /// <summary>point에서 적의 몸까지의 거리. 몸을 발끝에서 머리까지 세운 기둥으로 보며, 안에 있으면 0이다.</summary>

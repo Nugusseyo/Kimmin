@@ -43,7 +43,8 @@ namespace JCJ.Testing
             if (refreshTimer > 0f) return;
             refreshTimer = RefreshInterval;
             text = $"{director.State}  웨이브 {director.Wave}  {director.Elapsed:0.0}s" +
-                   $"{(director.IsResting ? "  휴식" : director.IsHoldingWave ? "  정리" : "")}  x{Time.timeScale:0}\n" +
+                   $"{(director.IsResting ? "  휴식" : director.IsHoldingWave ? "  정리" : "")}" +
+                   $"{(director.config.IsEndless ? $"  (다음 보스까지 {director.Remaining:0})" : "")}  x{Time.timeScale:0}\n" +
                    $"HP {player.Health:0}{(player.Invincible ? " (무적)" : "")}   탄약 {gun.Ammo}   " +
                    $"골드 {Gold}   처치 {Kills}\n" +
                    $"적 {spawner.AliveCount}   투사체 {spawner.ProjectileCount}\n" +
@@ -63,7 +64,7 @@ namespace JCJ.Testing
             if (keyboard.tKey.wasPressedThisFrame) Time.timeScale = Time.timeScale >= 4f ? 1f : Time.timeScale * 2f;
             if (keyboard.gKey.wasPressedThisFrame) player.Invincible = !player.Invincible;
             if (keyboard.fKey.wasPressedThisFrame) gun.AutoFire = !gun.AutoFire;
-            if (keyboard.bKey.wasPressedThisFrame) director.SkipTo(director.config.BossTime);
+            if (keyboard.bKey.wasPressedThisFrame) director.SkipTo(director.Elapsed + (director.config.IsEndless ? director.Remaining : director.config.BossTime - director.Elapsed));
             if (keyboard.nKey.wasPressedThisFrame) SkipToNextWave();
             if (keyboard.cKey.wasPressedThisFrame) SkipToLastBoss();
             if (keyboard.kKey.wasPressedThisFrame) KillAll();
@@ -93,12 +94,14 @@ namespace JCJ.Testing
             director.SkipTo(bosses[bosses.Length - 1].time);
         }
 
-        /// <summary>마지막 웨이브면 그대로 둔다.</summary>
+        /// <summary>끝이 있는 판의 마지막 웨이브면 그대로 둔다.</summary>
         internal void SkipToNextWave()
         {
             var next = float.MaxValue;
             foreach (var phase in director.config.phases)
                 if (phase.startTime > director.Elapsed) next = Mathf.Min(next, phase.startTime);
+            if (next == float.MaxValue && director.config.IsEndless)
+                next = director.config.PhaseAt(director.Elapsed).startTime + director.config.endless.waveLength;
             if (next < float.MaxValue) director.SkipTo(next);
         }
 

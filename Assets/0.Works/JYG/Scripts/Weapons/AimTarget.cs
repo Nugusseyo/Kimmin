@@ -28,6 +28,8 @@ namespace JYG.Weapons
         public bool IsValid => _anchor != null && _anchor.gameObject.activeInHierarchy && _damageable.IsAlive;
         public Vector3 Position => _anchor.TransformPoint(_localPoint) + _offset;
 
+        public void TakeDamage(in DamageInfo info) => _damageable.TakeDamage(info);
+
         /// <summary>콜라이더가 이 대상의 일부인지. 대상이 적이면 몸통, 약점, 방패가 모두 같은 대상이다.</summary>
         public bool Owns(Collider collider)
         {
