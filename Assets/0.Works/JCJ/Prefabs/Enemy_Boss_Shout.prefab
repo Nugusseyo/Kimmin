@@ -1474,6 +1474,8 @@ MonoBehaviour:
   warning: "\uC2DC\uC704\uB300 \uC9D1\uACB0!"
   minionPrefab: {fileID: 3609943998270256391, guid: 5461ff762a36f23469cf4cfc7c8ded75, type: 3}
   count: 4
+  maxAlive: 4
+  cooldown: 12
   spacing: 2.5
   forward: 4
   centerGap: 0
