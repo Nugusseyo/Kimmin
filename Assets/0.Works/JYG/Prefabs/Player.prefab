@@ -492,6 +492,33 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::JYG.Weapons.WeaponSounds
   output: {fileID: 4120985779258750645, guid: 8a9b101b704ad6b419c4ab5b11d6640e, type: 2}
   voiceCount: 8
+  peck:
+    clips:
+    - {fileID: 8300000, guid: 61d47c8ca0c9e304fbfce36d1232ee74, type: 3}
+    - {fileID: 8300000, guid: 5b4ab82af88c0d34b8cabf5f5facb400, type: 3}
+    - {fileID: 8300000, guid: 6c0ee4d792177134ab772e8d562e039f, type: 3}
+    - {fileID: 8300000, guid: a889291c7b854424a880e58e831d120b, type: 3}
+    - {fileID: 8300000, guid: d6f205ad8c99dee4a8d1cba814bc1c37, type: 3}
+    - {fileID: 8300000, guid: 279c0200d0782f242b6e6b473cd9b886, type: 3}
+    weights: []
+    kind: 4
+    trim: 0
+    pitchVariation: 0.1
+    minInterval: 0.04
+    maxVoices: 4
+    focusTime: 0
+    focusVolume: 0.5
+  helperCatFire:
+    clips:
+    - {fileID: 8300000, guid: 4bfff956c13ac544dbe46b531bc042ec, type: 3}
+    weights: []
+    kind: 3
+    trim: -2
+    pitchVariation: 0.15
+    minInterval: 0.05
+    maxVoices: 3
+    focusTime: 0
+    focusVolume: 0.5
 --- !u!1 &5648983574007854055
 GameObject:
   m_ObjectHideFlags: 0

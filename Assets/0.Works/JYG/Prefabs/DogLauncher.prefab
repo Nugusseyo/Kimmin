@@ -87,10 +87,10 @@ MonoBehaviour:
     - {fileID: 8300000, guid: 3b4b949ee4441da41b936928d3ff2c9e, type: 3}
     - {fileID: 8300000, guid: 23dc5859136811b459f004e7bbfbe7cf, type: 3}
     weights: []
-    volume: 0.45
+    kind: 3
+    trim: 0
     pitchVariation: 0.12
     minInterval: 0.06
-    priority: 1
     maxVoices: 3
     focusTime: 0
     focusVolume: 0.5

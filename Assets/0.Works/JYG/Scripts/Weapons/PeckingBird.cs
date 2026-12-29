@@ -16,6 +16,9 @@ namespace JYG.Weapons
         // 옮겨 앉을 때 몸이 미끄러지는 빠르기(m/s).
         private const float HopSpeed = 8f;
 
+        /// <summary>어느 딱따구리든 부리로 쫄 때마다 발생한다.</summary>
+        public static event Action Pecked;
+
         [SerializeField] private Animator animator;
         [Tooltip("다 쪼고 떠나는 애니메이션. 끝나면 사라진다")]
         [SerializeField] private AnimationClip leaveClip;
@@ -118,6 +121,7 @@ namespace JYG.Weapons
         private void Peck()
         {
             _nextPeckTime += _peckInterval;
+            Pecked?.Invoke();
             if (!_peck()) Leave();
         }
 

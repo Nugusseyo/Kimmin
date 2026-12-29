@@ -21,10 +21,10 @@ MonoBehaviour:
       clips:
       - {fileID: 8300000, guid: 9f54cf4a87b4d9643912f91f649ce1e9, type: 3}
       weights: []
-      volume: 0.8
+      kind: 0
+      trim: 0
       pitchVariation: 0
       minInterval: 0.05
-      priority: 3
       maxVoices: 1
       focusTime: 1.1
       focusVolume: 0.2
@@ -33,10 +33,10 @@ MonoBehaviour:
       clips:
       - {fileID: 8300000, guid: 29bc8c7e67307e34d86430f8165bd269, type: 3}
       weights: []
-      volume: 1
+      kind: 0
+      trim: 0
       pitchVariation: 0
       minInterval: 0.05
-      priority: 3
       maxVoices: 1
       focusTime: 1.8
       focusVolume: 0.2

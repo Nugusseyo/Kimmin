@@ -34,13 +34,16 @@ Player의 `WeaponController` 목록, 상점의 `WeaponType`과 `ShopView`의 단
 - **폭발, 관통이 무기에 생기면**: `ShotEffects`와 `WeaponHits`를 뗀다. 둘 다 두면 피해가 두 번 들어간다.
 
 ## 소리
-적의 소리는 `EnemySounds`, 무기의 발사음과 궁극기 소리는 Player의 `WeaponSounds`, 나머지는 `GameSounds`가 낸다. 무기 프리팹의 Fire Sound가 비어 있으면 `GameSounds`의 Shots를 쓴다.
+적의 소리는 `EnemySounds`, 무기의 발사음과 궁극기 소리는 Player의 `WeaponSounds`, 나머지는 `GameSounds`가 낸다. 무기 프리팹의 Fire Sound가 비어 있으면 `GameSounds`의 Shots를, Reload Sound가 비어 있으면 Reload Start를 쓴다.
 소리마다 아래를 정할 수 있다.
 - **Weights**: 클립마다 나올 비중. 고양이는 meow 7, meow. 3이다.
 - **Pitch Variation**: 음높이를 랜덤으로 낮추거나 높이는 폭. 앞의 소리와는 늘 뚜렷이 다르게 고른다.
-- **Priority**: 자리가 모자라면 덜 중요한 소리부터 끊거나 내지 않는다. Low는 붐빌수록 작아진다.
+- **Kind, Trim**: 타입이 크기와 우선순위를 정한다. 자리가 모자라면 덜 중요한 타입부터 끊거나 내지 않는다. 한 소리만 조금 다르게 하려면 Trim(dB)을 쓴다.
 - **Max Voices, Min Interval**: 같은 소리가 겹칠 수 있는 수와, 이 시간 안에 다시 나면 무시하는 간격.
-- **Focus Time, Focus Volume**: 이 소리가 나는 동안 덜 중요한 소리를 줄인다. 고양이 궁극기의 Help, SiWon이 쓴다(`JYG/Data/Ultimate_CatSquad`의 Sounds).
+- **Focus Time, Focus Volume**: 이 소리가 나는 동안 덜 중요한 소리를 줄인다. 고양이와 딱따구리 궁극기의 음성이 쓴다(`JYG/Data/Ultimate_...`의 Sounds).
+
+딱따구리가 쪼는 소리와 길고양이의 발사음은 Player의 `WeaponSounds`에 있는 Peck, Helper Cat Fire다. 궁극기의 소리는 Health로 플레이어 체력에 따라 고를 수 있고, 나누는 기준은 데이터의 Health Line이다.
+타입마다의 크기, 소리를 넣는 순서, 고칠 때의 규칙은 `JYG/Sound/SOUND_GUIDE.md`에 있다.
 
 ## 결과 화면
 쓰러지면 NKT의 `GameOverScreen`이, 버텨 내면 `ResultScreen`이 뜬다. 처치 수와 골드는 `ResultScreen`이 세어 넘긴다.

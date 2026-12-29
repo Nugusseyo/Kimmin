@@ -1,5 +1,33 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
+--- !u!244 &-8038060693342618847
+AudioMixerEffectController:
+  m_ObjectHideFlags: 3
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: 
+  m_EffectID: efdc9f2c3bf5446499674ff1e4885ae7
+  m_EffectName: Duck Volume
+  m_MixLevel: 52e530d09924a9b4ab6065c1316b569f
+  m_Parameters:
+  - m_ParameterName: Threshold
+    m_GUID: 5b9aec47ba5cdd147acf5df8c5e40bf1
+  - m_ParameterName: Ratio
+    m_GUID: e1536d916867e7b4490ab1c81297b87d
+  - m_ParameterName: Attack Time
+    m_GUID: 3e96c97486204ad43b8e3dac870bde9e
+  - m_ParameterName: Release Time
+    m_GUID: f48c1a1bc8a35914387d5cafc13aad90
+  - m_ParameterName: Make-up Gain
+    m_GUID: 238ee1c6ac2df98479fa53f33cd42708
+  - m_ParameterName: Knee
+    m_GUID: c98cfdc2dae0cc54c95122871bd42638
+  - m_ParameterName: Sidechain Mix
+    m_GUID: 80e81ee365455d2478daeae839e45f21
+  m_SendTarget: {fileID: 0}
+  m_EnableWetMix: 0
+  m_Bypass: 0
 --- !u!243 &-4297260910998077194
 AudioMixerGroupController:
   m_ObjectHideFlags: 0
@@ -107,7 +135,14 @@ AudioMixerSnapshotController:
   m_Name: Snapshot
   m_AudioMixer: {fileID: 24100000}
   m_SnapshotID: e829c8a73995a4b4e9d123fbe6e7cb84
-  m_FloatValues: {}
+  m_FloatValues:
+    e1536d916867e7b4490ab1c81297b87d: 10
+    c98cfdc2dae0cc54c95122871bd42638: 4
+    80e81ee365455d2478daeae839e45f21: 0
+    3e96c97486204ad43b8e3dac870bde9e: 0
+    238ee1c6ac2df98479fa53f33cd42708: 14
+    5b9aec47ba5cdd147acf5df8c5e40bf1: -20
+    f48c1a1bc8a35914387d5cafc13aad90: 0.12
   m_TransitionOverrides: {}
 --- !u!243 &4120985779258750645
 AudioMixerGroupController:
@@ -123,6 +158,7 @@ AudioMixerGroupController:
   m_Pitch: 0670cda31d91e0b48af4d7e27d60fce8
   m_Send: 00000000000000000000000000000000
   m_Effects:
+  - {fileID: -8038060693342618847}
   - {fileID: 5975699034290374714}
   m_UserColorIndex: 0
   m_Mute: 0

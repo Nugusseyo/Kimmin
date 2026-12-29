@@ -4829,6 +4829,28 @@ MonoBehaviour:
   rightGrip: {fileID: 8649564156010362818}
   leftGrip: {fileID: 7214649065747784383}
   standOffset: {x: 0, y: 0}
+  fireSound:
+    clips:
+    - {fileID: 8300000, guid: d236387b710a8894fb4aa03da998b1f9, type: 3}
+    weights: []
+    kind: 3
+    trim: 0
+    pitchVariation: 0.05
+    minInterval: 0
+    maxVoices: 1
+    focusTime: 0
+    focusVolume: 0.5
+  loopFireSound: 1
+  reloadSound:
+    clips: []
+    weights: []
+    kind: 3
+    trim: 0
+    pitchVariation: 0.06
+    minInterval: 0.05
+    maxVoices: 3
+    focusTime: 0
+    focusVolume: 0.5
   firePoint: {fileID: 7382413100102736434}
   hitLayers:
     serializedVersion: 2

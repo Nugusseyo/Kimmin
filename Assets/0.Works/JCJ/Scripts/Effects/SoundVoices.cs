@@ -19,17 +19,18 @@ namespace JCJ
             for (var i = 0; i < count; i++) voices[i] = new SoundVoice(create());
         }
 
+        /// <param name="isLoop">FadeOut을 부를 때까지 되풀이할지</param>
         /// <returns>소리를 낸 자리. 너무 잇달아 부르거나 더 중요한 소리로 자리가 다 찼으면 null</returns>
-        public SoundVoice Play(SoundCue cue, float scale = 1f, float delay = 0f)
+        public SoundVoice Play(SoundCue cue, float scale = 1f, float delay = 0f, bool isLoop = false)
         {
             if (!cue.TryNext(Time.unscaledTime, out var clip, out var pitch)) return null;
 
             LimitSame(cue);
-            var voice = FindVoice(cue.priority);
+            var voice = FindVoice(cue.Priority);
             if (voice == null) return null;
 
-            if (cue.priority == SoundPriority.Low) scale *= Mathf.Lerp(1f, CrowdedVolume, (float)CountPlaying() / voices.Length);
-            voice.Play(cue, clip, pitch, scale, delay);
+            if (cue.Priority == SoundPriority.Low) scale *= Mathf.Lerp(1f, CrowdedVolume, (float)CountPlaying() / voices.Length);
+            voice.Play(cue, clip, pitch, scale, delay, isLoop);
             return voice;
         }
 

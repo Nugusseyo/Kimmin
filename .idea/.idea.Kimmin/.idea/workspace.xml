@@ -11,27 +11,29 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="1ff9fc23-9750-4dd7-b9cc-9a9deb3ce7a0" name="변경" comment="">
-      <change beforePath="$PROJECT_DIR$/Assets/0.Works/JCJ/Integration/README.md" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/0.Works/JCJ/Integration/README.md" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/0.Works/JCJ/Integration/Scripts/PlayerControls.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/0.Works/JCJ/Integration/Scripts/PlayerControls.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/0.Works/JCJ/Integration/Tests/Editor/GameFlowTests.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/0.Works/JCJ/Integration/Tests/Editor/GameFlowTests.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/0.Works/JCJ/Integration/Tests/Editor/WeaponLinkTests.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/0.Works/JCJ/Integration/Tests/Editor/WeaponLinkTests.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/0.Works/JCJ/Scenes/Game.unity" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/0.Works/JCJ/Scenes/Game.unity" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/0.Works/JYG/JygSce.unity" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/0.Works/JYG/JygSce.unity" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/.idea.Kimmin/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/.idea.Kimmin/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/0.Works/JCJ/Integration/Prefabs/GameSounds.prefab" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/0.Works/JCJ/Integration/Prefabs/GameSounds.prefab" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/0.Works/JCJ/Prefabs/EnemySounds.prefab" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/0.Works/JCJ/Prefabs/EnemySounds.prefab" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/0.Works/JCJ/Scripts/Effects/SoundCue.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/0.Works/JCJ/Scripts/Effects/SoundCue.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/0.Works/JCJ/Scripts/Effects/SoundVoice.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/0.Works/JCJ/Scripts/Effects/SoundVoice.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/0.Works/JCJ/Scripts/Effects/SoundVoices.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/0.Works/JCJ/Scripts/Effects/SoundVoices.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/0.Works/JYG/Data/Ultimate_CatSquad.asset" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/0.Works/JYG/Data/Ultimate_CatSquad.asset" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/0.Works/JYG/Data/Ultimate_WoodpeckerRush.asset" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/0.Works/JYG/Data/Ultimate_WoodpeckerRush.asset" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Assets/0.Works/JYG/Prefabs/CatRepeater.prefab" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/0.Works/JYG/Prefabs/CatRepeater.prefab" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Assets/0.Works/JYG/Prefabs/DogLauncher.prefab" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/0.Works/JYG/Prefabs/DogLauncher.prefab" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/0.Works/JYG/Prefabs/HedgehogShotgun.prefab" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/0.Works/JYG/Prefabs/HedgehogShotgun.prefab" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/0.Works/JYG/Scripts/Items/EnemyQuery.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/0.Works/JYG/Scripts/Items/EnemyQuery.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/0.Works/JYG/Scripts/Skill/SkillGauge.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/0.Works/JYG/Scripts/Skill/SkillGauge.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/0.Works/JYG/Scripts/UI/UltimateGaugeHUD.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/0.Works/JYG/Scripts/UI/UltimateGaugeHUD.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/0.Works/JYG/Prefabs/Player.prefab" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/0.Works/JYG/Prefabs/Player.prefab" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/0.Works/JYG/Prefabs/WoodpeckerLauncher.prefab" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/0.Works/JYG/Prefabs/WoodpeckerLauncher.prefab" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Assets/0.Works/JYG/Scripts/Ultimate/UltimateDataSO.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/0.Works/JYG/Scripts/Ultimate/UltimateDataSO.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/0.Works/JYG/Scripts/Ultimate/UltimateSkill.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/0.Works/JYG/Scripts/Ultimate/UltimateSkill.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/0.Works/JYG/Scripts/Weapons/Flamethrower.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/0.Works/JYG/Scripts/Weapons/Flamethrower.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/0.Works/JYG/Scripts/Weapons/Gun.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/0.Works/JYG/Scripts/Weapons/Gun.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/0.Works/JYG/Scripts/Weapons/Launcher.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/0.Works/JYG/Scripts/Weapons/Launcher.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/0.Works/JYG/Scripts/Weapons/Weapon.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/0.Works/JYG/Scripts/Weapons/Weapon.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/0.Works/JYG/Scripts/Weapons/WeaponAim.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/0.Works/JYG/Scripts/Weapons/WeaponAim.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/0.Works/JYG/Scripts/Weapons/WeaponController.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/0.Works/JYG/Scripts/Weapons/WeaponController.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/0.Works/JYG/Scripts/Weapons/WeaponInput.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/0.Works/JYG/Scripts/Weapons/WeaponInput.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/0.Works/JYG/Scripts/Weapons/PeckingBird.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/0.Works/JYG/Scripts/Weapons/PeckingBird.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/0.Works/JYG/Scripts/Weapons/WeaponSounds.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/0.Works/JYG/Scripts/Weapons/WeaponSounds.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/0.Works/JYG/Sound/Cat/Help.mp3.meta" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/0.Works/JYG/Sound/Cat/Help.mp3.meta" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/0.Works/JYG/Sound/Cat/SiWon.mp3.meta" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/0.Works/JYG/Sound/Cat/SiWon.mp3.meta" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/0.Works/JYG/Sound/Cat/meow..mp3.meta" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/0.Works/JYG/Sound/Cat/meow..mp3.meta" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/0.Works/JYG/Sound/Cat/meow.mp3.meta" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/0.Works/JYG/Sound/Cat/meow.mp3.meta" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/0.Works/JYG/Sound/Dog/wall.mp3.meta" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/0.Works/JYG/Sound/Dog/wall.mp3.meta" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/0.Works/JYG/Sound/Dog/wall2.mp3.meta" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/0.Works/JYG/Sound/Dog/wall2.mp3.meta" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/0.Works/JYG/Sound/Dog/wall3.mp3.meta" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/0.Works/JYG/Sound/Dog/wall3.mp3.meta" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/0.Works/NKT/03_Assets/Audio/GameMixer.mixer" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/0.Works/NKT/03_Assets/Audio/GameMixer.mixer" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />

@@ -117,6 +117,8 @@ Animator를 새로 만들 때 쓰는 파라미터는 다음과 같다. 없는 �
 
 ## 효과음
 적의 소리는 `EnemySounds`가 모두 낸다. 카메라에 AudioListener가 있어야 한다.
-- 소리 교체, 크기, 최소 간격, 음높이 폭, 우선순위, 겹칠 수 있는 수는 `Prefabs/EnemySounds`에서 조정한다. 믹서를 쓰면 Output에 넣는다.
+- 소리 교체, 타입(Kind), 최소 간격, 음높이 폭, 겹칠 수 있는 수는 `Prefabs/EnemySounds`에서 조정한다. 믹서를 쓰면 Output에 넣는다.
+- 크기와 우선순위는 타입이 정한다. 타입마다의 값은 `Resources/SoundTable`에 있다.
+- 소리 파일을 넣거나 바꾸면 메뉴 **JCJ > 소리 크기 재기**를 실행한다. 원본 크기를 재서 같은 타입끼리 비슷하게 들리도록 맞춘다. 자세한 규칙은 `JYG/Sound/SOUND_GUIDE.md`에 있다.
 - 어떤 적이 무슨 소리로 공격하는지는 적에 붙은 `AttackAnnouncer`의 종류로 정한다.
 - 원본은 모두 CC0라 출처 표기 의무가 없다: Kenney의 Impact Sounds, OpenGameArt의 Male Grunt/Yelling sounds(HaelDB)와 Mech stomp step sound(qubodup).

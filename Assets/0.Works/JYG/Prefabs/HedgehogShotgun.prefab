@@ -50,6 +50,29 @@ MonoBehaviour:
   rightGrip: {fileID: 3755818463985327491}
   leftGrip: {fileID: 8584264808013232894}
   standOffset: {x: 0.01, y: -0.05}
+  fireSound:
+    clips:
+    - {fileID: 8300000, guid: 0a59541152331414789553fc0963a599, type: 3}
+    weights: []
+    kind: 3
+    trim: 0
+    pitchVariation: 0.08
+    minInterval: 0.05
+    maxVoices: 2
+    focusTime: 0
+    focusVolume: 0.5
+  loopFireSound: 0
+  reloadSound:
+    clips:
+    - {fileID: 8300000, guid: 8e0f7a91ecf1c0b4095cbbda83db004b, type: 3}
+    weights: []
+    kind: 6
+    trim: 0
+    pitchVariation: 0.04
+    minInterval: 0.05
+    maxVoices: 1
+    focusTime: 0
+    focusVolume: 0.5
   firePoint: {fileID: 5343007874938074973}
   groundSpikes: {fileID: 11400000, guid: a059da591d0c76a4fac0b1beb76d88f1, type: 2}
 --- !u!114 &2657639226070750634

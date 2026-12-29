@@ -245,8 +245,21 @@ MonoBehaviour:
   rightGrip: {fileID: 5209256419224414831}
   leftGrip: {fileID: 1945091518808642380}
   standOffset: {x: 0.02, y: 0.02}
+  fireSound:
+    clips:
+    - {fileID: 8300000, guid: c0a5e75124fc4c941a41872faf656a98, type: 3}
+    - {fileID: 8300000, guid: cc92c973852ad044fa3cefe69857c5da, type: 3}
+    weights: []
+    kind: 3
+    trim: 0
+    pitchVariation: 0.1
+    minInterval: 0.06
+    maxVoices: 3
+    focusTime: 0
+    focusVolume: 0.5
   firePoint: {fileID: 2846160021965737061}
   launchDelay: 0.08
+  chainRange: 8
   rush: {fileID: 11400000, guid: 0c212278a9f66c74ca776c09e73b1222, type: 2}
 --- !u!1 &7016597550068657444
 GameObject:

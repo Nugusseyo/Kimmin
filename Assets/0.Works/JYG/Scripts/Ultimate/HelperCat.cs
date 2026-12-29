@@ -1,9 +1,11 @@
+using System;
 using System.Collections.Generic;
 using System.Threading;
 using Cysharp.Threading.Tasks;
 using JCJ;
 using JYG.Items;
 using UnityEngine;
+using Random = UnityEngine.Random;
 
 namespace JYG.Weapons
 {
@@ -20,6 +22,9 @@ namespace JYG.Weapons
         private static readonly int FireState = Animator.StringToHash("Fire");
         private static readonly int LoadedParam = Animator.StringToHash("Loaded");
         private static readonly int FireSpeedParam = Animator.StringToHash("FireSpeed");
+
+        /// <summary>어느 길고양이든 쏠 때마다 발생한다.</summary>
+        public static event Action Fired;
 
         [SerializeField] private Animator animator;
         [SerializeField] private Renderer body;
@@ -152,6 +157,7 @@ namespace JYG.Weapons
 
             Instantiate(tracerPrefab).Init(start, point);
             animator.CrossFadeInFixedTime(FireState, 0.03f, 0, 0f);
+            Fired?.Invoke();
         }
 
         private Enemy FindTarget()
