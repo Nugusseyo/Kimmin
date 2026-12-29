@@ -85,7 +85,7 @@ weakPointHud.AimScreenPoint = crosshairScreenPosition;
 | `EnemyEvents.ProjectileFired` | 적이 투사체를 쏠 때 |
 | `EnemyEvents.ProjectileShotDown` | 플레이어가 투사체를 격추했을 때 |
 | `EnemyEvents.GroundShaken` | 보스의 착지, 발걸음, 큰 공격으로 땅이 울릴 때 |
-| `EnemyEvents.BossMoment` | 보스 등장 경고, 분노, 큰 공격의 시작과 저지 |
+| `EnemyEvents.BossMoment` | 곧 떨어질 자리(바닥 그림자), 분노, 큰 공격의 시작과 저지. 보스 출현 띠와 나팔은 이것이 아니라 실제로 나타나는 순간에 나온다 |
 | `EnemyEvents.LastWordsSaid` | 쓰러진 적이 마지막 말을 할 때. 말풍선과 같은 순서의 음성을 낸다 |
 
 웨이브와 승패는 `SurvivalDirector`의 `WaveChanged`, `WaveHoldStarted`, `BossSpawned`, `RestStarted`, `WaveRewarded`, `Cleared`, `Failed`로 온다.

@@ -64,7 +64,8 @@ namespace JCJ
         {
             voices = new SoundVoices(voiceCount, () => CreateSource("Voice"));
             bossVoice = new SoundVoice(CreateSource("Boss Voice"));
-            chargeVoice = new SoundVoice(CreateSource("Charge Voice"));
+            // 보스가 모으는 소리는 슬로우 모션 중에도 절정이 발사에 맞아야 한다.
+            chargeVoice = new SoundVoice(CreateSource("Charge Voice")) { FollowsTime = true };
         }
 
         private void OnEnable()
@@ -128,7 +129,7 @@ namespace JCJ
             var passed = 1f - bossAttack.CastRatio;
             if (passed is <= 0f or >= 1f) return;
             chargeFitted = true;
-            chargeVoice.Source.pitch = chargeVoice.Source.clip.length * passed / deltaTime;
+            chargeVoice.SetPitch(chargeVoice.Source.clip.length * passed / deltaTime);
         }
 
         private void OnSpawned(EnemySpawnedInfo info)
@@ -137,6 +138,8 @@ namespace JCJ
             {
                 boss = info.Enemy;
                 bossAttack = boss.GetComponent<BossController>();
+                // 미리 알리지 않고, 화면의 띠와 함께 나타나는 순간에 울린다.
+                Play(bossWarning, info.Position);
             }
             else if (info.Enemy.IsElite) Play(eliteSpawn, info.Position);
         }
@@ -155,7 +158,6 @@ namespace JCJ
         {
             switch (info.Moment)
             {
-                case BossMoment.Incoming: Play(bossWarning, info.Position); break;
                 case BossMoment.Enraged: Play(bossEnrage, info.Position); break;
                 case BossMoment.ChargeStarted:
                     PlayOn(chargeVoice, chargeStart, info.Position);

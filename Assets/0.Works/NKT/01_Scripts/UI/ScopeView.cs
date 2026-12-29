@@ -13,6 +13,7 @@ namespace Kimmin.UI
     public class ScopeView : MonoBehaviour
     {
         [SerializeField, Range(1.2f, 6f), Tooltip("확대 배율")] private float zoom = 2.3f;
+        [SerializeField, Tooltip("바깥에만 입힐 후처리의 레이어. 슬로우 모션의 빛바랜 색이 조준경 안에는 들지 않는다")] private LayerMask outsideVolumes = 1 << 1;
 
         private RawImage image;
         private Canvas canvas;
@@ -72,7 +73,7 @@ namespace Kimmin.UI
             UniversalAdditionalCameraData from = main.GetUniversalAdditionalCameraData();
             UniversalAdditionalCameraData to = scope.GetUniversalAdditionalCameraData();
             to.renderPostProcessing = from.renderPostProcessing; // 색이 바깥과 이어지게 한다
-            to.volumeLayerMask = from.volumeLayerMask;
+            to.volumeLayerMask = from.volumeLayerMask & ~outsideVolumes;
             to.volumeTrigger = main.transform;
             to.renderShadows = from.renderShadows;
             to.antialiasing = AntialiasingMode.FastApproximateAntialiasing;

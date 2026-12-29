@@ -5,7 +5,8 @@ namespace JCJ
 {
     /// <summary>
     /// 약점이 부서지고 보스를 저지하거나 쓰러뜨리는 순간 시간을 잠깐 늦춘다. 씬에 하나만 둔다.
-    /// 상점, 설정, 결과 화면이 시간을 멈추는 것이 먼저라서, 배율이 1일 때만 시작하고 자기가 넣은 배율만 되돌린다.
+    /// 상점, 설정, 결과 화면이 시간을 멈추는 것이 먼저라서, 배율이 평소(조준 슬로우 중이면 그 배율)일 때만 시작하고
+    /// 자기가 넣은 배율만 되돌린다.
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class HitStop : MonoBehaviour
@@ -78,7 +79,7 @@ namespace JCJ
         // 이미 늦춘 동안에는 더 긴 것만 이어받는다. 처음부터 잰 시간을 그대로 써서 멈춤이 쌓이지 않는다.
         private void Play(Beat beat)
         {
-            if (Time.timeScale != (applied == 0f ? 1f : applied)) return;
+            if (Time.timeScale != (applied == 0f ? SlowMotion.Scale : applied)) return;
             if (applied == 0f) elapsed = seconds = 0f;
             if (beat.seconds <= seconds) return;
             Time.timeScale = applied = beat.timeScale;
@@ -88,7 +89,7 @@ namespace JCJ
         private void End()
         {
             if (applied == 0f) return;
-            if (Time.timeScale == applied) Time.timeScale = 1f;
+            if (Time.timeScale == applied) Time.timeScale = SlowMotion.Scale;
             applied = 0f;
             rested = 0f;
         }

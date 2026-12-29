@@ -1,5 +1,6 @@
 using System.Threading;
 using Cysharp.Threading.Tasks;
+using JCJ;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -80,7 +81,7 @@ namespace JYG.Weapons
         // 상점과 설정, 결과 화면, 적의 히트스톱도 시간 배속을 바꾼다. 아무도 바꾸지 않았을 때만 시작하고, 자기가 넣은 배속만 되돌린다.
         private async UniTaskVoid SlowTimeAsync(CancellationToken token)
         {
-            if (Time.timeScale != 1f) return;
+            if (Time.timeScale != SlowMotion.Scale) return;
 
             Time.timeScale = slowTimeScale;
             try
@@ -91,7 +92,7 @@ namespace JYG.Weapons
             }
             finally
             {
-                if (Time.timeScale == slowTimeScale) Time.timeScale = 1f;
+                if (Time.timeScale == slowTimeScale) Time.timeScale = SlowMotion.Scale;
             }
         }
 

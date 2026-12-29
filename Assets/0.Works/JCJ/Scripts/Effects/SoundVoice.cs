@@ -12,6 +12,7 @@ namespace JCJ
         // 음높이가 달라지는 소리는 크기도 이만큼(dB)까지 랜덤으로 다르게 한다.
         private const float VolumeVariation = 1f;
 
+        private float pitch = 1f;
         private float volume;
         private float focus = 1f;
         private float fade = 1f;
@@ -25,6 +26,8 @@ namespace JCJ
         /// <summary>작아지며 사라지는 중인지.</summary>
         public bool IsFading { get; private set; }
         public bool IsPlaying => Source.isPlaying;
+        /// <summary>게임 속 시각에 맞춰야 하는 소리인지. 슬로우 모션 동안 다른 소리보다 더, 시간과 똑같이 느려진다.</summary>
+        internal bool FollowsTime { get; set; }
         public SoundPriority Priority => Cue.Priority;
 
         /// <param name="scale">소리의 원래 크기에 곱할 값</param>
@@ -40,7 +43,7 @@ namespace JCJ
             focus = SoundFocus.VolumeOf(cue.Priority);
 
             Source.clip = clip;
-            Source.pitch = pitch;
+            SetPitch(pitch);
             Source.loop = isLoop;
             // AudioSource는 값이 작을수록 중요하다. 한꺼번에 낼 수 있는 수를 넘으면 큰 것부터 들리지 않는다.
             Source.priority = 192 - (int)cue.Priority * 64;
@@ -53,6 +56,13 @@ namespace JCJ
         }
 
         public void Stop() => Source.Stop();
+
+        /// <summary>슬로우 모션이 아닐 때의 음높이를 바꾼다.</summary>
+        internal void SetPitch(float value)
+        {
+            pitch = value;
+            ApplyPitch();
+        }
 
         /// <summary>time초에 걸쳐 작아지다가 끊긴다.</summary>
         internal void FadeOut(float time = FadeTime)
@@ -75,9 +85,12 @@ namespace JCJ
                 : Mathf.MoveTowards(fade, 1f, deltaTime / FadeTime);
 
             ApplyVolume();
+            ApplyPitch();
             if (fade <= 0f) Stop();
         }
 
         private void ApplyVolume() => Source.volume = volume * focus * fade;
+
+        private void ApplyPitch() => Source.pitch = pitch * (FollowsTime ? SlowMotion.Scale : SlowMotion.SoundSpeed);
     }
 }

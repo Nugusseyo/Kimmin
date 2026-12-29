@@ -45,7 +45,7 @@ namespace JCJ.Integration
             controls.Fired += OnFired;
             controls.DryFired += OnDryFired;
             controls.CoverDenied += OnDryFired;
-            EnemyEvents.BossMoment += OnBossMoment;
+            director.BossSpawned += OnBossSpawned;
         }
 
         private void OnDisable()
@@ -59,7 +59,7 @@ namespace JCJ.Integration
             controls.Fired -= OnFired;
             controls.DryFired -= OnDryFired;
             controls.CoverDenied -= OnDryFired;
-            EnemyEvents.BossMoment -= OnBossMoment;
+            director.BossSpawned -= OnBossSpawned;
         }
 
         private void Start()
@@ -133,10 +133,8 @@ namespace JCJ.Integration
         private void ShowPlayer() => hud.SetHealth(player.Current, player.Max);
         private void ShowBarricade() => hud.SetBaseHealth(barricade.Current, barricade.Max);
 
-        private void OnBossMoment(BossMomentInfo info)
-        {
-            if (info.Moment == BossMoment.Incoming) hud.ShowBoss();
-        }
+        // 몇 초 전에 미리 알리지 않고 나타나는 순간에만 띄운다.
+        private void OnBossSpawned(Enemy boss) => hud.ShowBoss();
 
         private void OnRestStarted()
         {
