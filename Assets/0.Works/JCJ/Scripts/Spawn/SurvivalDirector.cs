@@ -54,6 +54,15 @@ namespace JCJ
         public bool IsBossRest => bossRest;
         /// <summary>웨이브 시각이 지났지만 남은 적을 아직 쓰러뜨리지 못한 동안.</summary>
         public bool IsHoldingWave => holdingWave;
+        public bool IsBossWavePending
+        {
+            get
+            {
+                if (pendingWave <= 0) return false;
+                var next = config.BossAt(nextBoss);
+                return next.prefab && config.WaveAt(next.time) == pendingWave;
+            }
+        }
         internal Enemy CurrentBoss => currentBoss;
         /// <summary>다음 보스 등장까지 얼마나 왔는지(0~1). 마지막이 나온 뒤에는 1.</summary>
         public float BossProgress

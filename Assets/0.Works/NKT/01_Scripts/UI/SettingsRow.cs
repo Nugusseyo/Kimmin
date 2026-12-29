@@ -117,7 +117,10 @@ namespace Kimmin.UI
 
         public void OnPointerMove(PointerEventData e)
         {
-            if (!e.dragging) screen.Select(index); // 게이지를 끄는 동안 옆줄로 넘어가지 않게
+            if (e.dragging) return;
+            bool wasSelected = selected;
+            screen.Select(index);
+            if (!wasSelected && selected && e.IsPointerMoving()) JJM.UI.UiClickSound.Hover(); // 게이지를 끄는 동안 옆줄로 넘어가지 않게
         }
 
         public void OnPointerDown(PointerEventData e)

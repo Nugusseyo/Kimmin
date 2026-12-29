@@ -56,7 +56,12 @@ namespace Kimmin.UI
             label.transform.DOPunchScale(Vector3.one * 0.14f, 0.2f, 8, 0.6f).SetUpdate(true).SetLink(label.gameObject);
         }
 
-        public void OnPointerMove(PointerEventData e) => pointed?.Invoke(index);
+        public void OnPointerMove(PointerEventData e)
+        {
+            bool wasSelected = selected;
+            pointed?.Invoke(index);
+            if (!wasSelected && selected && e.IsPointerMoving()) JJM.UI.UiClickSound.Hover();
+        }
 
         public void OnPointerClick(PointerEventData e)
         {
