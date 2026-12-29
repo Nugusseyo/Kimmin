@@ -16,7 +16,7 @@ namespace JCJ
 
         [Tooltip("이만큼 맞으면 격추된다. 1이면 어떤 무기든 한 발")]
         [SerializeField, Min(0.01f)] private float maxHealth = 1f;
-        [Tooltip("앞면에 과녁이 있어 그 위에 십자선 UI를 띄운다")]
+        [Tooltip("앞면에 과녁이 있어 그 위에 조준 표시 UI를 띄운다")]
         [SerializeField] internal bool hasTarget = true;
         [Header("격추 판정: 멀리 있어 작게 보일수록 넓어진다")]
         [SerializeField, Min(0.05f)] private float minShotRadius = 0.6f;

@@ -8,7 +8,7 @@ Material:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_Name: Bee
-  m_Shader: {fileID: -6465566751694194690, guid: 8bfeac8a452fa9149a5833ceda8acb58, type: 3}
+  m_Shader: {fileID: 4800000, guid: cf06d605f2734b0d898d52653da395cf, type: 3}
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
   m_ValidKeywords: []
@@ -28,7 +28,15 @@ Material:
         m_Texture: {fileID: 0}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
+    - _AlphaMap:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
     - _BaseColor:
+        m_Texture: {fileID: 2800000, guid: e0fc71b051fded84baecae854806f8f9, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _BaseMap:
         m_Texture: {fileID: 2800000, guid: e0fc71b051fded84baecae854806f8f9, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
@@ -59,14 +67,30 @@ Material:
     m_Ints: []
     m_Floats:
     - _AlphaMultiply: 0
+    - _DstBlend: 0
+    - _Flatten: 0.9
+    - _FlattenBlur: 5
+    - _GlassAlpha: 0.45
+    - _GlossSize: 0.08
+    - _GlossStrength: 0.25
     - _NormalIntencity: 0.4
+    - _OutlineDepth: 0.03
+    - _OutlineMaxPixels: 4.5
+    - _OutlineWidth: 0.018
     - _QueueControl: 0
     - _QueueOffset: 0
+    - _RimStrength: 0.3
     - _RoughnessAdded: 0.7
+    - _Saturation: 1.12
+    - _SrcBlend: 1
     - _UseAlpha: 0
     - _UseMetal: 0
     m_Colors:
+    - _BaseColor: {r: 1, g: 1, b: 1, a: 1}
+    - _DarkColor: {r: 0, g: 0, b: 0, a: 1}
     - _MixColor: {r: 1, g: 1, b: 1, a: 1}
+    - _OutlineColor: {r: 0.079999976, g: 0.049999982, b: 0.06999998, a: 1}
+    - _ShadeColor: {r: 0.6399999, g: 0.53999996, b: 0.68, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
 --- !u!114 &734370041516937957

@@ -94,6 +94,17 @@ MonoBehaviour:
     maxVoices: 3
     focusTime: 0
     focusVolume: 0.5
+  loopFireSound: 0
+  reloadSound:
+    clips: []
+    weights: []
+    kind: 3
+    trim: 0
+    pitchVariation: 0.06
+    minInterval: 0.05
+    maxVoices: 3
+    focusTime: 0
+    focusVolume: 0.5
   firePoint: {fileID: 3243662682028261812}
   launchDelay: 0.17
   barrage: {fileID: 11400000, guid: 71062e4daa99728458fdc0c666efd4c6, type: 2}
@@ -246,11 +257,11 @@ PrefabInstance:
     - target: {fileID: 7205140776170859923, guid: 661217b5ad60580419eae30a78accc5e, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
-      objectReference: {fileID: 2100000, guid: 477f7a3f0dd52414eb549c839449c5d9, type: 2}
+      objectReference: {fileID: 2100000, guid: adb0426a1ea50544391358ed8a39b124, type: 2}
     - target: {fileID: 7205140776170859923, guid: 661217b5ad60580419eae30a78accc5e, type: 3}
       propertyPath: 'm_Materials.Array.data[1]'
       value: 
-      objectReference: {fileID: 2100000, guid: 1d6c224d9b4b15749bb1d226d4eda91d, type: 2}
+      objectReference: {fileID: 2100000, guid: 52a57e019ec546a4792bf9d0c8954dfe, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects:

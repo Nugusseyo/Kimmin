@@ -15,7 +15,7 @@ namespace JCJ
         [Header("1080p 기준 픽셀")]
         [SerializeField, Min(1)] private float minRadius = 26f;
         [SerializeField, Min(1)] private float maxRadius = 110f;
-        [Header("과녁 십자선")]
+        [Header("과녁을 조준하는 표시")]
         [Tooltip("투사체 크기 1일 때 과녁의 반지름(m)")]
         [SerializeField, Min(0.01f)] private float targetRadius = 0.28f;
         [Tooltip("1초에 좁혔다 넓히는 횟수")]
@@ -52,7 +52,7 @@ namespace JCJ
             foreach (var projectile in nearest) AddRing(view, projectile);
         }
 
-        // 과녁이 있는 투사체에는 날아오는 내내 십자선을 띄운다.
+        // 과녁이 있는 투사체에는 날아오는 내내 조준 표시를 띄운다.
         private void AddCross(Camera view, EnemyProjectile projectile)
         {
             if (!projectile.IsAlive || !projectile.hasTarget) return;

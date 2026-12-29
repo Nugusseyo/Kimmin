@@ -63,6 +63,7 @@ target?.TakeDamage(new DamageInfo(damage, hit.point, direction, knockback));
 
 ## 전투 표시 (`WeakPointHud`)
 - **약점 마커**: 노출된 약점에 저절로 뜬다. 조준하면 노란색으로 바뀌고, 파괴 가능한 약점은 바깥 고리로 남은 내구도를 보여준다. 모양은 `Prefabs/WeakPointMarker`. 보스 약점에는 기본 마커 대신 테두리 없는 + 모양 붉은 빛과 모이는 과녁 원이 나온다. 바깥 고리가 남은 내구도이고, 줄수록 빨리 번쩍인다. 크기, 색, 박자는 프리팹의 `Flare`에서, 빛의 진하기는 `Shaders/WeakPointLight` 재질에서 고친다.
+- **날아오는 투사체**: 과녁에는 빛이 깔리고 화살촉 네 개가 물었다 놓는다. 가까워지면 초승달 고리가 돌면서 조여들고, 안쪽 원에 닿으면 맞는다. 크기, 색, 속도는 `WeakPointHud` 프리팹의 `ProjectileRingGraphic`과 `ProjectileWarningHud`에서, 빛의 진하기는 `Shaders/TargetLight` 재질에서 고친다.
 - **체력바**: 일반 적은 맞으면 머리 위에 잠깐 뜬다(`Prefabs/EnemyHealthBar`). 쉴드가 있으면 빨간 체력 위에 파란 쉴드 막대가 따로 뜬다. `EnemyData`의 Is Boss를 켜면 화면 위의 `BossHealthBar`를 쓴다.
 - **숫자와 히트 마커**: 몸통, 방패, 약점마다 색이 다르다(`Prefabs/DamageNumber`). 숫자만 끄려면 `HitFeedbackHud.ShowNumbers`를 false로 한다.
 - **조준점**: `Crosshair`가 커서 위치에 그려지고 기본 커서를 숨긴다. 상점처럼 커서가 필요한 화면이나 조준점을 따로 만들 때는 이 오브젝트를 끈다.
