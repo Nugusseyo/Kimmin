@@ -17,7 +17,7 @@ namespace JYG.Weapons
         [SerializeField] private AudioMixerGroup output;
         [Tooltip("한꺼번에 낼 수 있는 소리의 수")]
         [SerializeField, Min(1)] private int voiceCount = 8;
-        [Tooltip("되풀이하는 발사음(스컹크)이 쏘기를 멈춘 뒤 서서히 작아지다가 끊길 때까지의 시간(초)")]
+        [Tooltip("되풀이하는 발사음(스컹크)과 힘을 모으는 소리(벌)가 멈춘 뒤 서서히 작아지다가 끊길 때까지의 시간(초)")]
         [SerializeField, Min(0f)] private float loopFadeTime = 0.4f;
         [Tooltip("딱따구리가 적에게 붙어 쫄 때마다 나는 소리. 여러 마리가 함께 쪼아도 겹치는 수를 여기서 막는다")]
         [SerializeField] private SoundCue peck = new();
@@ -30,6 +30,8 @@ namespace JYG.Weapons
         private SoundVoices _voices;
         private SoundVoice _loop;
         private float _loopEndTime;
+        private SoundVoice _charge;
+        private IChargeSound _chargingWeapon;
 
         private void Awake()
         {
@@ -61,6 +63,7 @@ namespace JYG.Weapons
         {
             // 게임이 멈추면 Time.time도 멈추므로 따로 확인한다.
             if (IsLooping() && (Time.time >= _loopEndTime || Time.timeScale == 0f)) _loop.FadeOut(loopFadeTime);
+            UpdateCharge();
             _voices.Tick(Time.unscaledDeltaTime);
         }
 
@@ -79,6 +82,24 @@ namespace JYG.Weapons
         }
 
         private bool IsLooping() => _loop != null && _loop.IsPlaying && _loop.Source.loop;
+
+        // 모으기 시작하면 한 번 내고, 쏘거나 그만두거나 게임이 멈추면 끊는다.
+        private void UpdateCharge()
+        {
+            IChargeSound weapon = _controller.CurrentWeapon as IChargeSound;
+            if (weapon is not { IsCharging: true }) weapon = null;
+
+            if (weapon != _chargingWeapon || Time.timeScale == 0f) StopCharge();
+            if (weapon != null && weapon != _chargingWeapon) _charge = _voices.Play(weapon.ChargeSound);
+            _chargingWeapon = weapon;
+        }
+
+        private void StopCharge()
+        {
+            // 소리가 먼저 끝났으면 그 자리는 이미 다른 소리가 쓰고 있을 수 있다.
+            if (_charge != null && _charge.IsPlaying && _charge.Cue == _chargingWeapon?.ChargeSound) _charge.FadeOut(loopFadeTime);
+            _charge = null;
+        }
 
         private void HandleReloadStarted(Weapon weapon)
         {
