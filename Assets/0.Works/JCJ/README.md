@@ -12,7 +12,7 @@
 효과음(`EnemySounds`)과 조준 UI(`WeakPointHud`)는 `EnemySystem` 안에 있으므로 씬에 따로 넣지 않는다. 둘이 되면 소리와 표시가 두 번 나온다.
 
 ## 골드 / 상점 / 궁극기 게이지
-적이 처치될 때 한 번 발생한다. 휴식이나 승리로 물러난 적은 발생하지 않는다.
+적이 처치될 때 한 번 발생한다. 보스를 잡은 뒤 물러난 적은 발생하지 않는다.
 ```csharp
 using JCJ;
 
@@ -37,7 +37,7 @@ target?.TakeDamage(new DamageInfo(damage, hit.point, direction, knockback));
 
 ## 플레이어와 바리케이드
 플레이어는 `IDamageable`을 구현하고, 가슴 높이에 `AimPoint`라는 자식을 둔다. 설치 메뉴가 이 이름을 찾아 연결한다.
-플레이어 `IsAlive`가 false가 되면 `SurvivalDirector.Failed`, 마지막 협회장을 잡고 휴식이 끝나면 `Cleared`가 발생한다. 웨이브는 0 / 45 / 90 / 150 / 240초에 바뀌고, 바뀔 때와 보스를 잡았을 때 남은 적이 물러나며 `RestTime`(기본 6초) 동안 쉰다. 첫 웨이브 시작에는 쉬지 않는다. 보스가 살아 있는 동안과 휴식 중에는 시간이 멈춘다.
+플레이어 `IsAlive`가 false가 되면 `SurvivalDirector.Failed`, 마지막 협회장을 잡고 휴식이 끝나면 `Cleared`가 발생한다. 웨이브는 0 / 45 / 90 / 150 / 240초에 바뀐다. 웨이브 시각이 지나도 남은 적은 물러나지 않고 계속 공격하며, 다 쓰러질 때까지 시간이 멈춘다. 다 쓰러뜨리면 `1웨이브 Clear`처럼 짧게 띄운 뒤 `WaveRestTime`(기본 5초) 동안 쉰 다음 웨이브가 시작된다. 보스를 잡으면 남은 적이 물러나고 `RestTime`(기본 6초) 동안 쉰다. 첫 웨이브 시작에는 쉬지 않는다. 보스가 살아 있는 동안과 휴식 중에도 시간이 멈춘다.
 
 바리케이드도 `IDamageable`을 구현해 `EnemySpawner`의 Cover에 넣는다. 부서질 때까지 근접 공격을 대신 맞고, 투사체와 보스의 큰 공격은 막지 못한다.
 
@@ -80,7 +80,7 @@ weakPointHud.AimScreenPoint = crosshairScreenPosition;
 | `EnemyEvents.GroundShaken` | 보스의 착지, 발걸음, 큰 공격으로 땅이 울릴 때 |
 | `EnemyEvents.BossMoment` | 보스 등장 경고, 분노, 큰 공격의 시작과 저지 |
 
-웨이브와 승패는 `SurvivalDirector`의 `WaveChanged`, `BossSpawned`, `RestStarted`, `Cleared`, `Failed`로 온다.
+웨이브와 승패는 `SurvivalDirector`의 `WaveChanged`, `WaveHoldStarted`, `BossSpawned`, `RestStarted`, `Cleared`, `Failed`로 온다.
 
 ## 외형 교체
 적은 퍼리를 싫어하는 사람들이므로 모델도 사람으로 쓴다.

@@ -32,6 +32,7 @@ namespace JCJ.Tests
             config = Track(ScriptableObject.CreateInstance<SurvivalConfig>());
             config.Duration = 60f;
             config.RestTime = 0f;
+            config.WaveRestTime = 0f;
             config.bosses = new[]
             {
                 new SurvivalConfig.BossSpawn
@@ -61,9 +62,13 @@ namespace JCJ.Tests
         {
             Run(9.9f);
             CollectionAssert.AreEqual(new[] { 1 }, waves);
+            KillMinions();
             Run(0.2f);
-            CollectionAssert.AreEqual(new[] { 1, 2 }, waves, "구간의 시작 시각에 바뀐다");
-            Run(15f);
+            CollectionAssert.AreEqual(new[] { 1, 2 }, waves, "남은 적을 쓰러뜨리면 다음 구간이 시작된다");
+            KillMinions();
+            Run(9.8f);
+            KillMinions();
+            Run(0.3f);
             CollectionAssert.AreEqual(new[] { 1, 2, 3 }, waves);
             Assert.AreEqual(3, director.Wave);
         }
@@ -75,6 +80,7 @@ namespace JCJ.Tests
             config.phases[2].openingCount = 5;
             config.phases[2].healthMultiplier = 2f;
             Run(9.9f);
+            KillMinions();
             var before = Events.Spawned.Count;
             Run(0.2f);
             Assert.AreEqual(before + 5, Events.Spawned.Count, "구간이 시작될 때 5마리가 한꺼번에 나온다");
@@ -97,7 +103,11 @@ namespace JCJ.Tests
         {
             config.HealthScale = 2f;
             config.phases[0].healthMultiplier = 5f;
-            Run(26.9f);
+            Run(9.9f);
+            KillMinions();
+            Run(10f);
+            KillMinions();
+            Run(7f);
             Assert.IsEmpty(Events.Moments);
             Run(0.2f);
             CollectionAssert.AreEqual(new[] { BossMoment.Incoming }, Events.Moments);
@@ -118,6 +128,7 @@ namespace JCJ.Tests
         public void Boss_WarningIsNeverSkipped()
         {
             Run(1f);
+            KillMinions();
             director.SkipTo(config.BossTime);
             Run(2.8f);
             CollectionAssert.AreEqual(new[] { BossMoment.Incoming }, Events.Moments);
@@ -140,7 +151,7 @@ namespace JCJ.Tests
                 new SurvivalConfig.BossSpawn { time = 40f, prefab = second },
             };
             director.Begin();
-            Run(33.5f);
+            RunUntilBoss();
             Assert.AreEqual(1, bosses.Count);
             Run(10f);
             Assert.AreEqual(1, bosses.Count, "앞 보스가 살아 있으면 다음이 나오지 않는다");
@@ -171,8 +182,11 @@ namespace JCJ.Tests
                 },
             };
             director.Begin();
-            Run(20f);
+            Run(9.9f);
+            KillMinions();
+            Run(10.1f);
             Assert.AreEqual(20f / 30f, director.BossProgress, 0.02f);
+            KillMinions();
             Run(13.5f);
             Assert.AreEqual(1, bosses.Count);
             Assert.AreEqual(director.Elapsed / 40f, director.BossProgress, 0.02f, "첫 보스가 나온 뒤에는 다음 보스 시각을 본다");
@@ -197,7 +211,7 @@ namespace JCJ.Tests
             };
             director.Begin();
             Assert.Less(director.BossProgress, 1f);
-            Run(33.5f);
+            RunUntilBoss();
             bosses[0].Health.TakeDamage(new DamageInfo(99999f));
             Run(1f);
             Assert.AreEqual(SurvivalState.Running, director.State, "앞 보스를 잡아도 협회장이 남아 있으면 계속한다");
@@ -207,7 +221,7 @@ namespace JCJ.Tests
         [Test]
         public void PlayerDownAsLastBossFalls_IsDefeatOnly()
         {
-            Run(33.5f);
+            RunUntilBoss();
             Assert.AreEqual(1, bosses.Count);
             bosses[0].Health.TakeDamage(new DamageInfo(99999f));
             Player.health = 0f;
@@ -226,6 +240,8 @@ namespace JCJ.Tests
             config.phases[2].eliteChance = 1f;
             Run(9.9f);
             Assert.IsFalse(Events.Spawned.Exists(info => info.Enemy.IsElite));
+            foreach (var enemy in spawner.ActiveEnemies)
+                if (enemy.IsAlive) enemy.Health.TakeDamage(new DamageInfo(99999f));
             Run(0.2f);
             var elite = Events.Spawned[Events.Spawned.Count - 1].Enemy;
             Assert.IsTrue(elite.IsElite);
@@ -235,20 +251,21 @@ namespace JCJ.Tests
         [Test]
         public void Cleared_RemainingEnemiesRetreatWithoutGold()
         {
-            Run(33.5f);
+            RunUntilBoss();
             Assert.AreEqual(1, bosses.Count);
             var shooter = spawner.SpawnAt(CreateShooter(), Vector3.forward * 8f);
             var walker = spawner.SpawnAt(minion, Vector3.forward * 20f);
             AdvanceUntil(() => spawner.ProjectileCount > 0, "투사체 발사", shooter, walker);
 
+            var killedBefore = Events.Killed.Count;
             bosses[0].Health.TakeDamage(new DamageInfo(99999f));
             Run(Frame);
             Assert.AreEqual(1, cleared);
             Assert.AreEqual(SurvivalState.Cleared, director.State);
             Assert.AreEqual(0f, director.Remaining);
             Assert.AreEqual(0, spawner.ProjectileCount, "날아오던 투사체도 사라진다");
-            foreach (var enemy in spawner.ActiveEnemies)
-                if (enemy != bosses[0]) Assert.AreEqual(EnemyState.Retreating, enemy.State);
+            Assert.AreEqual(EnemyState.Retreating, shooter.State);
+            Assert.AreEqual(EnemyState.Retreating, walker.State);
 
             var from = DistanceToPlayer(walker);
             Advance(1f, spawner);
@@ -256,8 +273,8 @@ namespace JCJ.Tests
             walker.Health.TakeDamage(new DamageInfo(999f));
             Advance(3f, spawner);
             Assert.AreEqual(0, spawner.AliveCount, "물러난 적은 사라진다");
-            Assert.AreEqual(1, Events.Killed.Count, "물러난 적은 골드를 주지 않는다");
-            Assert.IsTrue(Events.Killed[0].Data.IsBoss);
+            Assert.AreEqual(killedBefore + 1, Events.Killed.Count, "물러난 적은 골드를 주지 않는다");
+            Assert.IsTrue(Events.Killed[Events.Killed.Count - 1].Data.IsBoss);
             Assert.IsEmpty(Player.Hits);
 
             var spawned = Events.Spawned.Count;
@@ -287,7 +304,7 @@ namespace JCJ.Tests
         [TestCase(false)]
         public void Begin_AfterEnding_StartsOver(bool win)
         {
-            Run(35f);
+            RunUntilBoss();
             Assert.AreEqual(1, bosses.Count);
             if (win) bosses[0].Health.TakeDamage(new DamageInfo(99999f));
             else Player.health = 0f;
@@ -303,7 +320,7 @@ namespace JCJ.Tests
             Assert.AreEqual(0f, director.Elapsed);
             Assert.AreEqual(0, spawner.AliveCount, "지난 판의 적을 치운다");
 
-            Run(35f);
+            RunUntilBoss();
             CollectionAssert.AreEqual(new[] { 1, 2, 3 }, waves, "첫 웨이브부터 다시 알린다");
             CollectionAssert.AreEqual(new[] { BossMoment.Incoming }, Events.Moments);
             Assert.AreEqual(1, bosses.Count, "보스도 다시 나온다");
@@ -369,7 +386,7 @@ namespace JCJ.Tests
         [Test]
         public void BossFight_FreezesElapsedUntilTheBossFalls()
         {
-            Run(33.5f);
+            RunUntilBoss();
             Assert.AreEqual(1, bosses.Count);
             var frozen = director.Elapsed;
             Run(8f);
@@ -425,24 +442,31 @@ namespace JCJ.Tests
         }
 
         [Test]
-        public void WaveChange_RetreatsThenRestsBeforeTheNextWave()
+        public void WaveChange_WaitsUntilRemainingEnemiesFall()
         {
-            config.RestTime = 6f;
             director.Begin();
             Run(1f);
             var walker = spawner.SpawnAt(minion, Vector3.forward * 12f);
             var announced = waves.Count;
             Run(9.1f);
-            Assert.IsTrue(director.IsResting);
-            Assert.AreEqual(1, director.Wave, "휴식이 끝나기 전에는 다음 웨이브가 아니다");
+            Assert.IsTrue(director.IsHoldingWave);
+            Assert.IsFalse(director.IsResting);
+            Assert.AreEqual(1, director.Wave, "남은 적을 쓰러뜨리기 전에는 다음 웨이브가 아니다");
             Assert.AreEqual(announced, waves.Count);
-            Assert.AreEqual(EnemyState.Retreating, walker.State);
+            Assert.AreNotEqual(EnemyState.Retreating, walker.State, "웨이브가 끝나도 물러나지 않는다");
+            Assert.IsTrue(walker.IsAlive);
             var frozen = director.Elapsed;
             var spawned = Events.Spawned.Count;
             Run(3f);
-            Assert.AreEqual(frozen, director.Elapsed, 0.001f, "휴식 중에는 시간이 가지 않는다");
-            Assert.AreEqual(spawned, Events.Spawned.Count, "휴식 중에는 나오지 않는다");
-            Run(3.2f);
+            Assert.AreEqual(frozen, director.Elapsed, 0.001f, "남은 적이 있는 동안에는 시간이 가지 않는다");
+            Assert.AreEqual(spawned, Events.Spawned.Count, "남은 적이 있는 동안에는 더 나오지 않는다");
+            config.WaveRestTime = 5f;
+            KillMinions();
+            Run(Frame);
+            Assert.IsFalse(director.IsHoldingWave);
+            Assert.IsTrue(director.IsResting);
+            Assert.AreEqual(1, director.Wave, "휴식 중에는 다음 웨이브가 아니다");
+            Run(5.2f);
             Assert.IsFalse(director.IsResting);
             Assert.AreEqual(2, director.Wave);
             CollectionAssert.AreEqual(new[] { 1, 2 }, waves);
@@ -503,6 +527,22 @@ namespace JCJ.Tests
         private void Run(float seconds)
         {
             for (var i = Mathf.RoundToInt(seconds / Frame); i > 0; i--) director.Tick(Frame);
+        }
+
+        private void RunUntilBoss()
+        {
+            Run(9.9f);
+            KillMinions();
+            Run(10.1f);
+            KillMinions();
+            Run(13.5f);
+        }
+
+        private void KillMinions()
+        {
+            foreach (var enemy in new List<Enemy>(spawner.ActiveEnemies))
+                if (enemy.IsAlive && !enemy.Data.IsBoss)
+                    enemy.Health.TakeDamage(new DamageInfo(99999f));
         }
     }
 }
