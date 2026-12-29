@@ -55,6 +55,7 @@ namespace JCJ
             if (!TryAdd(speaker.Data.Shouts, speaker.HeadPosition, isBoss, out var bubble, out _)) return;
             lastSpeaker = speaker;
             bubble.Shout(speaker, lastLine);
+            ChooseSide(bubble);
         }
 
         private void OnKilled(EnemyKilledInfo info)
@@ -63,6 +64,7 @@ namespace JCJ
             if (!isBoss && Random.value >= lastWordsChance) return;
             if (!TryAdd(info.Data.LastWords, info.HeadPosition, isBoss, out var bubble, out var line)) return;
             bubble.SayLastWords(info, lastLine);
+            ChooseSide(bubble);
             EnemyEvents.RaiseLastWordsSaid(new LastWordsInfo(info.Data, line, info.HeadPosition));
         }
 
@@ -74,7 +76,31 @@ namespace JCJ
             var view = hud.ViewCamera;
             if (!view) return;
             for (var i = bubbles.Count - 1; i >= 0; i--)
+            {
+                // 약점 마커와 체력바, 데미지 숫자가 말풍선에 가려지지 않게 맨 뒤에 그린다.
+                if (bubbles[i].transform.GetSiblingIndex() >= bubbles.Count) bubbles[i].transform.SetAsFirstSibling();
                 if (!bubbles[i].Tick(view, hud.AimPoint, deltaTime)) RemoveAt(i);
+            }
+        }
+
+        // 적은 대개 화면 왼쪽의 손에 무기를 들고 있어 오른쪽에 띄운다. 그 자리가 막혔을 때만 왼쪽으로 옮긴다.
+        private void ChooseSide(SpeechBubble bubble)
+        {
+            var view = hud.ViewCamera;
+            if (!view || !bubble.CanTurn) return;
+            bubble.Direction = Cost(bubble, view, 1f) <= Cost(bubble, view, -1f) ? 1f : -1f;
+        }
+
+        private float Cost(SpeechBubble bubble, Camera view, float direction)
+        {
+            var area = bubble.AreaAt(view, direction);
+            var cost = 0f;
+            foreach (var other in bubbles)
+                if (other != bubble && other.AreaAt(view, other.Direction).Overlaps(area)) cost += 2f;
+            if (area.Contains(hud.AimPoint)) cost += 1f;
+            // 화면 끝에 밀려 머리 위를 덮는 쪽도 피한다.
+            if (area.xMin <= 0f || area.xMax >= view.pixelWidth) cost += 1f;
+            return cost;
         }
 
         /// <param name="mustShow">자리가 없으면 가장 오래된 말을 치우고라도 보여준다</param>
@@ -91,7 +117,6 @@ namespace JCJ
             lastLine = lines[index];
 
             bubble = pool.Get(bubblePrefab, Vector3.zero, Quaternion.identity);
-            bubble.transform.SetAsLastSibling();
             bubbles.Add(bubble);
             return true;
         }

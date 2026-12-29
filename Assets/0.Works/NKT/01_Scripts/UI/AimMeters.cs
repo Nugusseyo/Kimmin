@@ -5,7 +5,10 @@ using UnityEngine.UI;
 
 namespace Kimmin.UI
 {
-    /// <summary>조준점 둘레의 표시. 벌 스나이퍼의 조준경과 차징, 스컹크의 가스 막대.</summary>
+    /// <summary>
+    /// 조준점 둘레의 표시. 벌 스나이퍼의 조준경과 차징, 스컹크의 가스 막대.
+    /// 조준하는 동안 시간이 느려져도 조준경은 제 빠르기로 움직인다(SetUpdate).
+    /// </summary>
     public class AimMeters : MonoBehaviour
     {
         [Header("차징 (벌 스나이퍼)")]
@@ -86,7 +89,7 @@ namespace Kimmin.UI
             scope.gameObject.SetActive(visible);
             shownPercent = -1;
             SetChargeStage(0);
-            if (visible) scope.DOScale(1f, 0.12f).From(0.8f).SetEase(Ease.OutBack).SetLink(gameObject);
+            if (visible) scope.DOScale(1f, 0.12f).From(0.8f).SetEase(Ease.OutBack).SetUpdate(true).SetLink(gameObject);
         }
 
         private void SetChargeStage(int stage)
@@ -103,10 +106,10 @@ namespace Kimmin.UI
         private void Flash(int stage)
         {
             SetChargeStage(stage);
-            scopeRing.rectTransform.DOPunchScale(Vector3.one * 0.08f, 0.25f, 6, 0.6f).SetLink(gameObject);
-            chargeText.rectTransform.DOPunchScale(Vector3.one * 0.3f, 0.25f, 6, 0.6f).SetLink(gameObject);
-            scopeBurst.rectTransform.DOScale(1.1f, 0.35f).From(0.85f).SetEase(Ease.OutCubic).SetLink(gameObject);
-            scopeBurst.DOFade(0f, 0.2f).From(1f).SetDelay(0.15f).SetLink(gameObject);
+            scopeRing.rectTransform.DOPunchScale(Vector3.one * 0.08f, 0.25f, 6, 0.6f).SetUpdate(true).SetLink(gameObject);
+            chargeText.rectTransform.DOPunchScale(Vector3.one * 0.3f, 0.25f, 6, 0.6f).SetUpdate(true).SetLink(gameObject);
+            scopeBurst.rectTransform.DOScale(1.1f, 0.35f).From(0.85f).SetEase(Ease.OutCubic).SetUpdate(true).SetLink(gameObject);
+            scopeBurst.DOFade(0f, 0.2f).From(1f).SetDelay(0.15f).SetUpdate(true).SetLink(gameObject);
         }
 
         /// <summary>매 프레임 불러도 된다.</summary>

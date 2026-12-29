@@ -51,7 +51,8 @@ namespace Kimmin.UI
         [Header("웨이브")]
         [SerializeField] private TMP_Text waveText;
         [SerializeField] private TMP_Text waveLabel;
-        [SerializeField, Tooltip("보스가 올 때만 켜는 글자")] private TMP_Text bossText;
+        [SerializeField, Tooltip("ShowCallout이 잠깐 띄우는 글자")] private TMP_Text bossText;
+        [SerializeField, Tooltip("보스가 나타날 때 화면을 가로지르는 띠")] private BossEntrance bossEntrance;
         [SerializeField, Tooltip("웨이브가 바뀔 때 숫자가 나오는 자리. 글자는 그 아래에 붙는다")] private Vector2 calloutPosition = new(415f, -200f);
         [SerializeField, Min(1f)] private float calloutScale = 2.4f;
         [SerializeField, Min(0f), Tooltip("가운데에 머무는 시간(초)")] private float calloutHold = 0.7f;
@@ -252,19 +253,11 @@ namespace Kimmin.UI
             callout.Join(label.DOScale(1f, 0.3f).SetEase(Ease.InOutCubic));
         }
 
-        /// <summary>보스가 오기 직전에 부른다. 웨이브와 같은 자리에 크게 뜬다.</summary>
+        /// <summary>보스가 나타나는 순간에 부른다. 화면 위쪽에 띠가 지나간다.</summary>
         public void ShowBoss()
         {
             ResetCallout();
-            bossText.SetText(bossLabel);
-            bossText.color = bossColor;
-            bossText.gameObject.SetActive(true);
-            bossText.alpha = 1f;
-            callout = DOTween.Sequence().SetLink(gameObject);
-            callout.Append(bossText.rectTransform.DOScale(1f, 0.28f).From(2.2f).SetEase(Ease.OutBack));
-            callout.Append(bossText.rectTransform.DOPunchScale(Vector3.one * 0.12f, 1.4f, 5, 0.8f));
-            callout.Append(bossText.DOFade(0f, 0.25f));
-            callout.OnComplete(() => bossText.gameObject.SetActive(false));
+            bossEntrance.Show();
         }
 
         /// <summary>웨이브 클리어처럼 같은 자리에 짧게 띄운다.</summary>

@@ -167,7 +167,7 @@ namespace JCJ.Integration.Tests
             Assert.IsFalse(damage.gameObject.activeSelf, "잠깐 떴다가 사라진다");
 
             var number = (RectTransform)hud.transform.Find("Wave/Number");
-            var boss = hud.transform.Find("Wave/Boss").gameObject;
+            var boss = hud.transform.Find("BossEntrance").gameObject;
             yield return Until(() => number.localScale.x <= 1f, 3f);
             var home = number.anchoredPosition;
             hud.SetWave(7);
@@ -185,7 +185,7 @@ namespace JCJ.Integration.Tests
         public IEnumerator WaveClear_ShowsSmallNotice_ThenLeaves()
         {
             var notice = Object.FindAnyObjectByType<WaveClearNotice>(FindObjectsInactive.Include);
-            var boss = Object.FindAnyObjectByType<CombatHud>().transform.Find("Wave/Boss").gameObject;
+            var boss = Object.FindAnyObjectByType<CombatHud>().transform.Find("BossEntrance").gameObject;
             Assert.IsFalse(notice.gameObject.activeSelf);
 
             Director.enabled = true;
@@ -202,7 +202,7 @@ namespace JCJ.Integration.Tests
 
             Assert.IsTrue(notice.gameObject.activeSelf);
             StringAssert.StartsWith("웨이브 1 ", notice.GetComponentInChildren<TMP_Text>().text);
-            Assert.IsFalse(boss.activeSelf, "보스 경고 글자를 빌려 쓰지 않는다");
+            Assert.IsFalse(boss.activeSelf, "보스 띠는 나오지 않는다");
             yield return Until(() => !notice.gameObject.activeSelf, 3f);
             Assert.IsFalse(notice.gameObject.activeSelf, "쉬는 동안 스스로 사라진다");
             Assert.IsTrue(Director.IsResting);

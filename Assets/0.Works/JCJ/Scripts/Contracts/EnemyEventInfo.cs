@@ -162,7 +162,7 @@ namespace JCJ
 
     public enum BossMoment
     {
-        /// <summary>몇 초 뒤 하늘에서 떨어진다. 경고 문구와 사이렌, 바닥 그림자에 쓴다.</summary>
+        /// <summary>몇 초 뒤 하늘에서 떨어진다. 바닥 그림자에 쓴다.</summary>
         Incoming,
         /// <summary>체력이 절반 아래로 내려가 빨라졌다.</summary>
         Enraged,

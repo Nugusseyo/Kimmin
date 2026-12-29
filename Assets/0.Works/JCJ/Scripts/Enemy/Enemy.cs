@@ -63,6 +63,8 @@ namespace JCJ
         /// <summary>피격 범위의 맨 위. 체력바를 띄우는 위치.</summary>
         public Vector3 HeadPosition => transform.position + Vector3.up * (headHeight * power.Scale);
         public float BodyWidth => bodyWidth * power.Scale;
+        /// <summary>몸집의 배율. 정예는 1보다 크다.</summary>
+        internal float BodyScale => power.Scale;
         /// <summary>더 크고 강하며 골드를 많이 주는 정예인지.</summary>
         public bool IsElite => power.IsElite;
         /// <summary>처치하면 받는 골드.</summary>

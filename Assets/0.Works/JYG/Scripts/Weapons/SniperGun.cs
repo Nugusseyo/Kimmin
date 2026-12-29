@@ -24,7 +24,7 @@ namespace JYG.Weapons
         [SerializeField] private PoisonZoneDataSO poisonZone;
 
         private readonly RaycastHit[] _hits = new RaycastHit[32];
-        private float _chargeStartTime;
+        private float _chargedTime;
         private float _shotPower;
 
         public override UltimateDataSO Ultimate => poisonZone;
@@ -38,7 +38,7 @@ namespace JYG.Weapons
             get
             {
                 if (!IsCharging) return 0f;
-                return ChargeTime > 0f ? Mathf.Min(MaxChargeRatio, (Time.time - _chargeStartTime) / ChargeTime) : MaxChargeRatio;
+                return ChargeTime > 0f ? Mathf.Min(MaxChargeRatio, _chargedTime / ChargeTime) : MaxChargeRatio;
             }
         }
         /// <summary>지금 떼면 나갈 위력. 1이면 무기의 피해 그대로다. 100%를 넘겨 모으면 넘긴 비율만큼 더 세진다.</summary>
@@ -52,7 +52,7 @@ namespace JYG.Weapons
             if (CanExecute)
             {
                 IsCharging = true;
-                _chargeStartTime = Time.time;
+                _chargedTime = 0f;
             }
             else if (!IsCoolingDown)
             {
@@ -123,6 +123,8 @@ namespace JYG.Weapons
 
         private void Update()
         {
+            // 조준하는 동안 시간이 느려져도 힘은 제 빠르기로 모인다. 게임을 멈춘 동안에는 모이지 않는다.
+            if (IsCharging && Time.timeScale > 0f) _chargedTime += Mathf.Min(Time.unscaledDeltaTime, Time.maximumDeltaTime);
             chargeDrop.localScale = Vector3.one * ChargeRatio;
         }
 
