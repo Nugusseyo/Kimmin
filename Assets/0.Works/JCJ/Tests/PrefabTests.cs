@@ -54,12 +54,53 @@ namespace JCJ.Tests
         }
 
         [Test]
-        public void Boss_ChargeCanBeStoppedAndPatternsAreReady()
+        public void Bosses_KeepTheirOwnKitsAndData()
         {
+            CheckBoss("Enemy_Boss_Shout", "시위 대장", 1200f, 80, new[] { "왼쪽 스피커", "오른쪽 스피커" });
+            CheckBoss("Enemy_Boss_Shield", "진압 대장", 1800f, 120, new[] { "경광등" });
+            CheckBoss("Enemy_Boss", "퍼리 반대 협회장", 2200f, 200, new[] { "왼쪽 어깨", "확성기", "오른쪽 어깨" });
+
+            var shout = Load("Enemy_Boss_Shout");
+            var shoutShots = shout.GetComponents<BarragePattern>();
+            Assert.AreEqual("야!", shoutShots.Single(shot => !shot.loud).warning);
+            var loud = shoutShots.Single(shot => shot.loud);
+            Assert.AreEqual("야!", loud.warning);
+            CollectionAssert.AreEquivalent(shout.GetComponentsInChildren<EnemyWeakPoint>(true), loud.weakPoints,
+                "거대한 고함은 스피커를 연다");
+            foreach (var weakPoint in loud.weakPoints)
+            {
+                Assert.IsTrue(weakPoint.breakable, $"{weakPoint.label}: 부술 수 없으면 고함을 막을 수 없다");
+                Assert.IsFalse(weakPoint.alwaysExposed, $"{weakPoint.label}: 모을 때만 열려야 한다");
+            }
+            Assert.IsEmpty(shoutShots.Single(shot => !shot.loud).weakPoints, "작은 고함은 격추로 막는다");
+            Assert.IsTrue(shout.GetComponent<EnemyView>().stunEffect, "기절한 것이 눈에 보여야 한다");
+            Assert.AreEqual("시위대 집결!", shout.GetComponent<SummonPattern>().warning);
+            Assert.AreNotEqual("Enemy_Tank", shout.GetComponent<SummonPattern>().minionPrefab.name);
+            Assert.IsFalse(shout.GetComponent<SummonPattern>().minionPrefab.Data.IsBoss);
+            Assert.IsNull(shout.GetComponent<ChargePattern>());
+            Assert.IsNull(shout.GetComponent<RallyPattern>());
+            Assert.IsNull(shout.GetComponent<IncitePattern>());
+
+            var shield = Load("Enemy_Boss_Shield");
+            var shieldLine = shield.GetComponent<SummonPattern>();
+            Assert.AreEqual("Enemy_Tank", shieldLine.minionPrefab.name, "진압 대장은 진압대원을 부른다");
+            Assert.AreEqual(3, new SerializedObject(shieldLine).FindProperty("count").intValue);
+            var line = new SerializedObject(shieldLine);
+            Assert.Greater(line.FindProperty("centerGap").floatValue, 2f, "방패줄은 보스 앞 가운데를 비운다");
+            Assert.IsTrue(line.FindProperty("holdLine").boolValue, "명령 전에는 바리케이드까지 붙지 않는다");
+            Assert.Less(line.FindProperty("forward").floatValue, 4f, "방패줄은 보스 옆에 선다");
+            Assert.AreEqual("엄호해!", shieldLine.warning);
+            var incite = shield.GetComponent<IncitePattern>();
+            Assert.IsNotEmpty(incite.weakPoints, "명령을 끊을 약점이 있어야 한다");
+            Assert.AreEqual("경광등", incite.weakPoints[0].label, "진격은 방패의 경광등을 연다");
+            Assert.AreEqual("진격!", incite.warning);
+            Assert.IsNull(shield.GetComponent<BarragePattern>());
+            Assert.IsNull(shield.GetComponent<ChargePattern>());
+            Assert.IsNull(shield.GetComponent<RallyPattern>());
+            Assert.IsTrue(shield.GetComponent<EnemyView>().stunEffect, "기절한 것이 눈에 보여야 한다");
+
             var boss = Load("Enemy_Boss");
             var controller = boss.GetComponent<BossController>();
-            CollectionAssert.AreEquivalent(boss.GetComponents<BossPattern>(),
-                controller.patterns.Concat(controller.enragedPatterns), "붙인 패턴은 모두 목록에 있어야 쓰인다");
             var charge = boss.GetComponent<ChargePattern>();
             Assert.IsNotEmpty(charge.weakPoints);
             Assert.IsTrue(charge.shockwave, "파동이 보이지 않으면 갑자기 피해만 들어온다");
@@ -67,12 +108,20 @@ namespace JCJ.Tests
             {
                 Assert.IsTrue(weakPoint.breakable, $"{weakPoint.label}: 부술 수 없으면 차지를 막을 수 없다");
                 Assert.IsFalse(weakPoint.alwaysExposed, $"{weakPoint.label}: 모을 때만 열려야 한다");
+                Assert.AreNotEqual("확성기", weakPoint.label, "차지는 어깨만 연다");
             }
-            Assert.IsFalse(boss.GetComponent<SummonPattern>().minionPrefab.Data.IsBoss);
+            var rally = boss.GetComponent<RallyPattern>();
+            Assert.AreEqual("확성기", rally.weakPoints[0].label, "연설은 확성기를 연다");
+            Assert.IsNotEmpty(rally.lines, "연설 중에는 할 말이 보여야 한다");
+            CollectionAssert.AllItemsAreNotNull(rally.lines);
+            Assert.IsTrue(rally.lines.All(item => item.Length > 0), "빈 연설 문구가 있으면 안 된다");
+            Assert.AreSame(rally, controller.patterns[0], "협회장은 연설부터 한다");
+            Assert.AreSame(charge, controller.patterns[1]);
+            Assert.IsEmpty(charge.warning, "차지는 문구 대신 모으는 동작으로 알린다");
+            Assert.IsNull(boss.GetComponent<BarragePattern>());
+            Assert.IsNull(boss.GetComponent<SummonPattern>());
+            Assert.IsNull(boss.GetComponent<IncitePattern>());
             Assert.IsTrue(boss.GetComponent<EnemyView>().stunEffect, "기절한 것이 눈에 보여야 한다");
-            Assert.AreEqual(2, boss.GetComponent<BossFootsteps>().feet.Length);
-            Assert.Less(boss.GetComponent<DeathImpact>().delay, boss.GetComponent<Enemy>().Data.DeathDuration,
-                "사라지기 전에 땅에 쓰러져야 한다");
         }
 
         [Test]
@@ -97,8 +146,17 @@ namespace JCJ.Tests
                     Assert.Greater(entry.weight, 0f, $"{i}번 구간의 {entry.prefab.name}은 나오지 않는다");
                 }
             }
-            Assert.IsTrue(config.BossPrefab.Data.IsBoss);
-            Assert.Less(config.BossTime + 3f, config.Duration, "보스와 싸울 시간이 있어야 한다");
+            Assert.AreEqual(3, config.bosses.Length, "보스는 시위 대장, 진압 대장, 협회장 순이다");
+            CollectionAssert.AreEqual(
+                new[] { "Enemy_Boss_Shout", "Enemy_Boss_Shield", "Enemy_Boss" },
+                config.bosses.Select(boss => boss.prefab.name));
+            CollectionAssert.AreEqual(new[] { 120f, 180f, 240f }, config.bosses.Select(boss => boss.time));
+            foreach (var boss in config.bosses)
+            {
+                Assert.IsTrue(boss.prefab, "보스 목록에 빈 프리팹이 있다");
+                Assert.IsTrue(boss.prefab.Data.IsBoss);
+                Assert.Less(boss.time + 3f, config.Duration, "보스와 싸울 시간이 있어야 한다");
+            }
             Assert.Greater(config.HealthScale, 0f);
             Assert.Greater(config.DamageScale, 0f);
         }
@@ -158,33 +216,50 @@ namespace JCJ.Tests
         }
 
         [Test]
-        public void Boss_FiresFromItsMegaphone_ThenCanBeStunned()
+        public void ShoutBoss_FiresFromItsMegaphone()
+        {
+            var boss = Track(Object.Instantiate(Load("Enemy_Boss_Shout"))).GetComponent<Enemy>();
+            boss.data = Track(Object.Instantiate(boss.Data));
+            boss.data.TelegraphTime = 0f;
+            var controller = boss.GetComponent<BossController>();
+            var barrage = boss.GetComponents<BarragePattern>().First(shot => !shot.loud);
+            controller.patterns = new BossPattern[] { barrage };
+            // 편집 모드의 기다림은 실제 시간으로 재므로, 보려는 것이 아닌 시간은 없앤다.
+            boss.GetComponent<EnemyView>().attackLead = 0f;
+            Set(barrage, "waveInterval", 0f);
+            Set(controller, "restTime", 0f);
+            Spawn(boss, boss.Data.AttackRange);
+            AdvanceUntil(() => boss.State == EnemyState.Attacking, "보스가 자리에 도착", boss);
+            for (var i = 0; i < 100 && Events.Fired.Count == 0; i++) AdvanceTasks();
+
+            Assert.IsNotEmpty(Events.Fired);
+            Assert.Less(Vector3.Distance(barrage.muzzle.position, Events.Fired[0].transform.position), 1f,
+                "발밑이 아니라 확성기에서 쏜다");
+        }
+
+        [Test]
+        public void Chairman_ChargeCanBeStoppedAndStuns()
         {
             var boss = Track(Object.Instantiate(Load("Enemy_Boss"))).GetComponent<Enemy>();
             boss.data = Track(Object.Instantiate(boss.Data));
             boss.data.TelegraphTime = 0f;
             var controller = boss.GetComponent<BossController>();
-            var barrage = boss.GetComponent<BarragePattern>();
-            controller.patterns = new BossPattern[] { barrage, boss.GetComponent<ChargePattern>() };
-            // 편집 모드의 기다림은 실제 시간으로 재므로, 보려는 것이 아닌 시간은 없앤다.
+            controller.patterns = new BossPattern[] { boss.GetComponent<ChargePattern>() };
             boss.GetComponent<EnemyView>().attackLead = 0f;
-            Set(barrage, "waveInterval", 0f);
             Set(controller, "restTime", 0f);
             Set(controller, "stunTime", 1000f);
             Spawn(boss, boss.Data.AttackRange);
             AdvanceUntil(() => boss.State == EnemyState.Attacking, "보스가 자리에 도착", boss);
             for (var i = 0; i < 100 && !boss.WeakPoints[0].IsAlive; i++) AdvanceTasks();
 
-            Assert.IsNotEmpty(Events.Fired);
-            Assert.Less(Vector3.Distance(barrage.muzzle.position, Events.Fired[0].transform.position), 1f,
-                "발밑이 아니라 확성기에서 쏜다");
             var stars = boss.GetComponent<EnemyView>().stunEffect;
             Assert.IsFalse(stars.activeSelf);
-            foreach (var weakPoint in boss.WeakPoints)
+            foreach (var weakPoint in boss.GetComponent<ChargePattern>().weakPoints)
             {
                 Assert.IsTrue(weakPoint.IsAlive, $"{weakPoint.label}: 모으는 동안 열린다");
                 weakPoint.TakeDamage(new DamageInfo(weakPoint.breakHealth));
             }
+            Assert.IsFalse(boss.GetComponent<RallyPattern>().weakPoints[0].IsAlive, "차지 중에는 확성기가 닫혀 있다");
             AdvanceTasks();
             Assert.IsTrue(controller.IsStunned);
             Assert.IsTrue(stars.activeSelf, "머리 위에 별이 돈다");
@@ -214,6 +289,24 @@ namespace JCJ.Tests
                 }
             }
             Assert.Greater(checkedCount, 0);
+        }
+
+        private static void CheckBoss(string prefabName, string displayName, float health, int gold, string[] weakLabels)
+        {
+            var boss = Load(prefabName);
+            var controller = boss.GetComponent<BossController>();
+            CollectionAssert.AreEquivalent(boss.GetComponents<BossPattern>(),
+                controller.patterns.Concat(controller.enragedPatterns), $"{prefabName}: 붙인 패턴은 모두 목록에 있어야 쓰인다");
+            Assert.IsEmpty(controller.enragedPatterns, $"{prefabName}: 페이즈 없이 자기 패턴만 반복한다");
+            var data = boss.GetComponent<Enemy>().Data;
+            Assert.AreEqual(displayName, data.DisplayName);
+            Assert.AreEqual(health, data.MaxHealth);
+            Assert.AreEqual(gold, data.Gold);
+            CollectionAssert.AreEquivalent(weakLabels,
+                boss.GetComponentsInChildren<EnemyWeakPoint>(true).Select(weakPoint => weakPoint.label));
+            Assert.AreEqual(2, boss.GetComponent<BossFootsteps>().feet.Length);
+            Assert.Less(boss.GetComponent<DeathImpact>().delay, data.DeathDuration,
+                "사라지기 전에 땅에 쓰러져야 한다");
         }
 
         private static GameObject Load(string name)

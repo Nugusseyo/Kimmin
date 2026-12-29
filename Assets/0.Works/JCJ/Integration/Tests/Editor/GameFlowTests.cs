@@ -1,13 +1,16 @@
 using System.Collections;
 using System.Linq;
 using JJM.Shop;
+using JYG.Items;
 using JYG.Weapons;
+using Kimmin.Settings;
 using Kimmin.UI;
 using NUnit.Framework;
 using TMPro;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.Controls;
 using UnityEngine.InputSystem.LowLevel;
 using UnityEngine.TestTools;
 using UnityEngine.UI;
@@ -85,7 +88,7 @@ namespace JCJ.Integration.Tests
         }
 
         [UnityTest]
-        public IEnumerator Cover_BarricadeTakesHits_WhileSpaceIsHeld()
+        public IEnumerator Cover_BarricadeTakesHits_WhileKeyIsHeld()
         {
             RouteInput();
             keyboard = InputSystem.AddDevice<Keyboard>();
@@ -94,10 +97,15 @@ namespace JCJ.Integration.Tests
             var denied = 0;
             controls.CoverDenied += () => denied++;
             controls.enabled = true;
+            var hint = GameObject.Find("CoverHint").GetComponent<CanvasGroup>();
+            var key = hint.transform.Find("Key").GetComponent<UnityEngine.UI.Image>();
+            var idle = key.color;
 
-            InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.Space));
+            InputSystem.QueueStateEvent(keyboard, new KeyboardState(KeyOf(GameKeys.Cover)));
             yield return Until(() => cover.Amount >= 1f, 1f);
             Assert.IsTrue(cover.IsHiding, "누르고 있는 동안 숨는다");
+            yield return Until(() => key.color != idle, 1f);
+            Assert.AreNotEqual(idle, key.color, "숨는 동안 HUD의 엄폐 키가 켜진다");
             var before = Barricade.Current;
             Player.TakeDamage(new DamageInfo(10f));
             Assert.AreEqual(Player.Max, Player.Current);
@@ -113,10 +121,12 @@ namespace JCJ.Integration.Tests
             Assert.AreEqual(Player.Max - 10f, Player.Current, 0.01f);
 
             Barricade.TakeDamage(new DamageInfo(99999f));
-            InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.Space));
+            InputSystem.QueueStateEvent(keyboard, new KeyboardState(KeyOf(GameKeys.Cover)));
             yield return Until(() => denied > 0, 1f);
             Assert.AreEqual(1, denied);
             Assert.IsFalse(cover.IsHiding, "바리케이드가 없으면 숨을 수 없다");
+            yield return Until(() => hint.alpha < 1f, 1f);
+            Assert.Less(hint.alpha, 1f, "숨을 수 없으면 엄폐 안내가 흐려진다");
         }
 
         [UnityTest]
@@ -226,6 +236,28 @@ namespace JCJ.Integration.Tests
         }
 
         [UnityTest]
+        public IEnumerator ShopAndItemKeys_FollowSettings()
+        {
+            RouteInput();
+            keyboard = InputSystem.AddDevice<Keyboard>();
+            Assert.AreEqual(4, GameKeys.Items.Count);
+
+            // 빈 칸을 고르면 그 칸이 거절된다.
+            var chosen = -1;
+            Object.FindAnyObjectByType<ItemUser>().Denied += slot => chosen = slot;
+            for (var i = 0; i < GameKeys.Items.Count; i++)
+            {
+                yield return Tap(KeyOf(GameKeys.Items[i]), () => chosen == i);
+                Assert.AreEqual(i, chosen, GameKeys.Items[i].Label);
+            }
+
+            yield return Tap(KeyOf(GameKeys.Shop), () => Shop.gameObject.activeSelf);
+            Assert.IsTrue(Shop.gameObject.activeSelf, "상점 키로 연다");
+            yield return Tap(KeyOf(GameKeys.Shop), () => !Shop.gameObject.activeSelf);
+            Assert.IsFalse(Shop.gameObject.activeSelf, "같은 키로 닫는다");
+        }
+
+        [UnityTest]
         public IEnumerator Settings_OverShop_ExitToTitleOnSecondClick()
         {
             RouteInput();
@@ -300,6 +332,41 @@ namespace JCJ.Integration.Tests
             yield return Until(() => false, 1.5f);
             Assert.Greater(edge.alpha, 0.2f, "체력이 30% 이하면 붉은 기가 남는다");
 
+        }
+
+        [UnityTest]
+        public IEnumerator Magazines_CountDown_UntilWeaponChanges()
+        {
+            var bars = Object.FindAnyObjectByType<CombatHud>().transform.Find("WeaponPanel/Magazines").GetComponentsInChildren<Image>(true);
+            for (var i = 0; i < Weapons.Weapons.Count; i++)
+            {
+                yield return Hold(i);
+                Assert.AreEqual(Weapons.CurrentWeapon.ReloadCount + 1, bars.Count(bar => bar.enabled), $"{i}번 무기의 탄창 수");
+            }
+
+            yield return Hold((int)WeaponType.BeeSniper);
+            var sniper = Weapons.CurrentWeapon;
+            sniper.AddFlat(WeaponStatType.ReloadTime, 0.1f - sniper.ReloadTime);
+            sniper.AddFlat(WeaponStatType.ChargeTime, -sniper.ChargeTime);
+            sniper.AddFlat(WeaponStatType.FireInterval, 0.05f - sniper.FireInterval);
+            var off = new System.Collections.Generic.List<int>();
+            for (var left = sniper.ReloadCount; left >= 0; left--)
+            {
+                yield return Until(() =>
+                {
+                    if (Weapons.CurrentWeapon != sniper || sniper.CurrentAmmo <= 0) return true;
+                    Weapons.Execute();
+                    Weapons.Release();
+                    return false;
+                }, 3f);
+                if (left == 0) break;
+                Weapons.Reload();
+                yield return Until(() => sniper.CurrentAmmo > 0, 2f);
+                yield return null;
+                off.Add(bars.Count(bar => bar.enabled && bar.color == bars[sniper.ReloadCount].color));
+            }
+            Assert.AreEqual(Enumerable.Range(1, sniper.ReloadCount), off, "장전할 때마다 하나씩 꺼진다");
+            Assert.AreNotEqual(sniper, Weapons.CurrentWeapon, "마지막 탄창을 비우면 무기가 바뀐다");
         }
 
         [UnityTest]
@@ -572,6 +639,23 @@ namespace JCJ.Integration.Tests
             keyboard = null;
             InputSystem.settings.backgroundBehavior = focus;
             InputSystem.settings.editorInputBehaviorInPlayMode = routing;
+        }
+
+        // 이 컴퓨터에서 키 설정을 바꿨어도 그 키를 누른다.
+        private Key KeyOf(GameKey key)
+        {
+            var control = keyboard.TryGetChildControl<KeyControl>(key.Path[(key.Path.IndexOf('/') + 1)..]);
+            if (control == null) Assert.Ignore($"{key.Label}: 키보드가 아닌 {key.Path}에 물려 있다");
+            return control.keyCode;
+        }
+
+        private IEnumerator Tap(Key key, System.Func<bool> done)
+        {
+            InputSystem.QueueStateEvent(keyboard, new KeyboardState(key));
+            yield return Until(done, 1f);
+            InputSystem.QueueStateEvent(keyboard, new KeyboardState());
+            yield return null;
+            yield return null;
         }
 
         private IEnumerator Press(float seconds)

@@ -23,11 +23,12 @@ namespace Kimmin.Settings
             [KeyboardPrefix + "leftArrow"] = "왼쪽", [KeyboardPrefix + "rightArrow"] = "오른쪽",
         };
 
-        // 좁은 자리에 쓰는 마우스 이름
+        // 좁은 자리에 쓰는 이름
         private static readonly Dictionary<string, string> shortNames = new()
         {
             [MousePrefix + "leftButton"] = "좌", [MousePrefix + "rightButton"] = "우", [MousePrefix + "middleButton"] = "휠",
             [MousePrefix + "forwardButton"] = "앞", [MousePrefix + "backButton"] = "뒤",
+            [KeyboardPrefix + "rightShift"] = "RShift", [KeyboardPrefix + "rightCtrl"] = "RCtrl", [KeyboardPrefix + "rightAlt"] = "RAlt",
         };
 
         public static string Of(string path)
@@ -40,7 +41,8 @@ namespace Kimmin.Settings
             return string.IsNullOrEmpty(shown) ? key : shown;
         }
 
-        public static string ShortOf(string path) => shortNames.TryGetValue(path, out string name) ? name : Of(path);
+        /// <summary>좁은 칸에서 두 줄로 나뉘지 않게 띄어쓰기도 뺀다.</summary>
+        public static string ShortOf(string path) => shortNames.TryGetValue(path, out string name) ? name : Of(path).Replace(" ", "");
 
         public static bool IsBindable(string path) =>
             path.Length > KeyboardPrefix.Length && path.StartsWith(KeyboardPrefix, StringComparison.Ordinal) && path != KeyboardPrefix + "escape"

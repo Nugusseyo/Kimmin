@@ -14,6 +14,7 @@ namespace JCJ
         [SerializeField] internal Graphic back;
         [SerializeField] private Color waveColor = new Color(0.07f, 0.08f, 0.13f, 0.82f);
         [SerializeField] private Color warningColor = new Color(0.72f, 0.05f, 0.08f, 0.82f);
+        [SerializeField] private Color enrageColor = new Color(0.85f, 0.28f, 0.04f, 0.86f);
         [SerializeField] private Color victoryColor = new Color(0.1f, 0.42f, 0.62f, 0.82f);
         [SerializeField, Min(0.01f)] private float openTime = 0.18f;
         [SerializeField, Min(0.01f)] private float closeTime = 0.3f;
@@ -89,9 +90,14 @@ namespace JCJ
 
         private void OnBossMoment(BossMomentInfo info)
         {
-            if (info.Moment != BossMoment.Incoming) return;
-            isBossFight = true;
-            Show($"경고! {info.Data.DisplayName} 접근", "퍼리 반대! 퍼리 반대! 퍼리 반대!", 2.5f, warningColor);
+            if (info.Moment == BossMoment.Incoming)
+            {
+                isBossFight = true;
+                Show($"경고! {info.Data.DisplayName} 접근", "퍼리 반대! 퍼리 반대! 퍼리 반대!", 2.5f, warningColor);
+                return;
+            }
+            if (info.Moment != BossMoment.Enraged) return;
+            Show("방패줄!", "진격!", 2.2f, enrageColor);
         }
 
         private void OnKilled(EnemyKilledInfo info)

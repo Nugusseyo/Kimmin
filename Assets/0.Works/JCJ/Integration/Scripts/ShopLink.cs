@@ -1,12 +1,13 @@
 using JJM.Shop;
 using JYG.Weapons;
+using Kimmin.Settings;
 using Kimmin.UI;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
 namespace JCJ.Integration
 {
-    /// <summary>처치 골드를 상점 지갑과 HUD에 넣고, Tab으로 상점을 여닫는다. Esc로도 닫는다.</summary>
+    /// <summary>처치 골드를 상점 지갑과 HUD에 넣고, 설정의 상점 키로 상점을 여닫는다. Esc로도 닫는다.</summary>
     // 같은 Esc로 상점이 닫히고 설정이 열리지 않도록, 설정 화면이 Esc를 본 다음에 실행한다.
     [DefaultExecutionOrder(100)]
     public sealed class ShopLink : MonoBehaviour
@@ -52,12 +53,13 @@ namespace JCJ.Integration
             // 상점 위에 띄운 설정을 Esc로 닫을 때 상점까지 닫지 않는다.
             var inSettings = settings.IsOpen || wasInSettings;
             wasInSettings = settings.IsOpen;
-            var keyboard = Keyboard.current;
-            if (inSettings || keyboard == null) return;
+            if (inSettings) return;
 
-            var tab = keyboard.tabKey.wasPressedThisFrame;
-            if (isOpen && (tab || keyboard.escapeKey.wasPressedThisFrame)) Close();
-            else if (tab && director.State == SurvivalState.Running) Open();
+            // 상점 키가 마우스 버튼이면 상점 안의 단추를 누를 때 닫히지 않게 한다.
+            var toggle = GameKeys.Shop.WasPressed && !(isOpen && GameKeys.Shop.Path.StartsWith("<Mouse>"));
+            var escape = Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame;
+            if (isOpen && (toggle || escape)) Close();
+            else if (toggle && director.State == SurvivalState.Running) Open();
         }
 
         internal void Open()

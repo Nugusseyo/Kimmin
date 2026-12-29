@@ -50,6 +50,7 @@ namespace Kimmin.UI
         {
             int nextRow = focus % rowsPerColumn + row;
             if (nextRow < 0 || nextRow >= rowsPerColumn) return row;
+            if (row > 0 && focus + row >= cells.Length) return row; // 덜 찬 줄의 마지막 칸
             int next = focus + column * rowsPerColumn;
             if (next < 0 || next >= cells.Length) next = focus;
             next += row;

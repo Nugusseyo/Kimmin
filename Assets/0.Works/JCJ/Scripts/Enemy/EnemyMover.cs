@@ -25,37 +25,51 @@ namespace JCJ
         private float retryTimer;
         private float progressTimer;
         private float lastDistance;
-        private float baseSpeed;
-        private float slowRatio;
-        private float slowTimer;
         private bool hasAttackSlot;
         private bool squeezing;
         private bool active;
 
         public bool InAttackPosition { get; private set; }
         public bool IsMoving { get; private set; }
-        internal float MoveSpeed => slowTimer > 0f ? baseSpeed * (1f - slowRatio) : baseSpeed;
+        internal float MoveSpeed =>
+            baseMoveSpeed * rallySpeedScale * (slowTimer > 0f ? 1f - slowRatio : 1f);
         internal Footprint Footprint { get; private set; }
         internal float HeightAboveGround => transform.position.y - groundY;
+
+        private float baseMoveSpeed;
+        private float rallySpeedScale = 1f;
+        private float slowRatio;
+        private float slowTimer;
 
         internal void Begin(EnemyData enemyData, in EnemyContext enemyContext, float radius)
         {
             data = enemyData;
             context = enemyContext;
-            baseSpeed = data.MoveSpeed * (1f + data.SpeedVariation * Random.Range(-1f, 1f));
+            baseMoveSpeed = data.MoveSpeed * (1f + data.SpeedVariation * Random.Range(-1f, 1f));
+            rallySpeedScale = 1f;
+            slowTimer = 0f;
             Footprint = new Footprint(radius, data.HoverHeight > 0f);
             knockback = Vector3.zero;
             InAttackPosition = IsMoving = squeezing = false;
             groundY = transform.position.y;
             bobTime = Random.value * 10f;
             strafeTime = 0f;
-            slowTimer = 0f;
             lastDistance = float.MaxValue;
             progressTimer = 0f;
             active = true;
             context.Crowd.Add(this);
             RequestSlot();
             ApplyHeight(transform.position);
+        }
+
+        /// <summary>보스 연설처럼, 걷는 속도에 잠시 곱한다.</summary>
+        internal void SetRallyScale(float scale) => rallySpeedScale = Mathf.Max(0f, scale);
+
+        /// <summary>seconds초 동안 이동 속도를 ratio(0~1)만큼 늦춘다. 다시 부르면 시간이 처음부터 흐른다.</summary>
+        internal void Slow(float ratio, float seconds)
+        {
+            slowRatio = Mathf.Clamp01(ratio);
+            slowTimer = seconds;
         }
 
         /// <summary>자리를 반납하고 멈춘다. 여러 번 호출해도 안전하다.</summary>
@@ -75,12 +89,6 @@ namespace JCJ
             if (!active || speed <= 0f) return;
             knockback += Horizontal(direction).normalized * (speed * (1f - data.KnockbackResistance));
             knockback = Vector3.ClampMagnitude(knockback, MaxKnockbackSpeed);
-        }
-
-        internal void Slow(float ratio, float seconds)
-        {
-            slowRatio = Mathf.Clamp01(ratio);
-            slowTimer = seconds;
         }
 
         internal void Tick(float deltaTime)

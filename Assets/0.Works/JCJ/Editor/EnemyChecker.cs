@@ -153,7 +153,7 @@ namespace JCJ.Editor
                 Need(Mathf.Approximately(weakPoint.radius * 2f, weakPoint.transform.localScale.x),
                     "보이는 크기와 맞는 크기가 다르다. Radius를 다시 넣는다");
                 Need(!WeakPointPlacer.NeverOpens(enemy, weakPoint),
-                    "열리지 않는 약점이다. Always Exposed를 켜거나 ChargePattern의 Weak Points에 넣는다");
+                    "열리지 않는 약점이다. Always Exposed를 켜거나 보스 패턴의 Weak Points에 넣는다");
             }
 
             // 물리 검사는 씬에 있는 것만 할 수 있어 사본을 잠깐 놓는다.
@@ -178,7 +178,8 @@ namespace JCJ.Editor
             var controller = animator.runtimeAnimatorController;
             var original = (AnimatorController)(controller is AnimatorOverrideController replaced
                 ? replaced.runtimeAnimatorController : controller);
-            var needed = enemy.GetComponent<ChargePattern>() ? Parameters.Append("Stunned") : Parameters;
+            var canStun = enemy.GetComponents<WeakPointPattern>().Any(pattern => pattern.weakPoints.Length > 0);
+            var needed = canStun ? Parameters.Append("Stunned") : Parameters;
             var missing = needed.Except(original.parameters.Select(item => item.name)).ToArray();
             if (missing.Length > 0)
                 problems.Add($"{original.name} 컨트롤러에 파라미터 {string.Join(", ", missing)}가 없어 그 동작이 나오지 않는다");

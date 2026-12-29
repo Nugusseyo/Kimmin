@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: Boss
   m_EditorClassIdentifier: JCJ.Enemy::JCJ.EnemyData
   <DisplayName>k__BackingField: "\uD37C\uB9AC \uBC18\uB300 \uD611\uD68C\uC7A5"
-  <MaxHealth>k__BackingField: 3000
-  <Gold>k__BackingField: 300
+  <MaxHealth>k__BackingField: 2200
+  <Gold>k__BackingField: 200
   <IsBoss>k__BackingField: 1
   <MoveSpeed>k__BackingField: 4
   <SpeedVariation>k__BackingField: 0
@@ -30,11 +30,10 @@ MonoBehaviour:
   <TelegraphTime>k__BackingField: 1
   <SpawnDuration>k__BackingField: 2
   <DeathDuration>k__BackingField: 3
-  <Tip>k__BackingField: "\uBE5B\uB098\uB294 \uC57D\uC810\uC744 \uBAA8\uB450 \uBD80\uC218\uBA74 \uACF5\uACA9\uC774 \uB04A\uAE30\uACE0 \uAE30\uC808\uD569\uB2C8\uB2E4!"
+  <Tip>k__BackingField: "\uC5B4\uAE68\uC640 \uD655\uC131\uAE30\uB97C \uC3D8\uC138\uC694!"
   <Shouts>k__BackingField:
   - "\uD37C\uB9AC\uB294 \uC808\uB300 \uC548 \uB3FC!"
   - "\uC804\uBD80 \uC544\uC6C3\uC774\uB2E4!"
   - "\uD611\uD68C\uC758 \uD798\uC744 \uBCF4\uC5EC \uC8FC\uB9C8!"
   <LastWords>k__BackingField:
-  - "\uD611\uD68C\uB294 \uC601\uC6D0\uD558\uB2E4..."
-  - "\uB0B4\uAC00 \uD138\uBD81\uC22D\uC774\uB4E4\uC5D0\uAC8C..."
+  - "\uB0B4\uAC00 \uC9C0\uB2E4\uB2C8. \uB450\uACE0 \uBCF4\uC790."

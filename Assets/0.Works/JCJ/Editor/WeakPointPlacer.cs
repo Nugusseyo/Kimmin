@@ -43,7 +43,7 @@ namespace JCJ.Editor
         /// <summary>약점을 지우고, 보스 패턴의 목록에서도 뺀다.</summary>
         internal static void Delete(Enemy enemy, EnemyWeakPoint weakPoint)
         {
-            foreach (var pattern in enemy.GetComponents<ChargePattern>())
+            foreach (var pattern in enemy.GetComponents<WeakPointPattern>())
             {
                 Undo.RecordObject(pattern, "약점 삭제");
                 pattern.weakPoints = Array.FindAll(pattern.weakPoints, item => item && item != weakPoint);
@@ -65,7 +65,7 @@ namespace JCJ.Editor
             return false;
         }
 
-        /// <summary>약점을 옆에 복제한다. 차지 중에만 열리는 약점이면 복제본도 함께 열리게 한다.</summary>
+        /// <summary>약점을 옆에 복제한다. 보스 패턴이 여는 약점이면 복제본도 함께 열리게 한다.</summary>
         internal static EnemyWeakPoint Duplicate(Enemy enemy, EnemyWeakPoint source)
         {
             var copy = Object.Instantiate(source, source.transform.parent);
@@ -81,7 +81,7 @@ namespace JCJ.Editor
             }
             copy.transform.position = position;
 
-            foreach (var pattern in enemy.GetComponents<ChargePattern>())
+            foreach (var pattern in enemy.GetComponents<WeakPointPattern>())
             {
                 if (Array.IndexOf(pattern.weakPoints, source) < 0) continue;
                 Undo.RecordObject(pattern, "약점 복제");
@@ -101,9 +101,9 @@ namespace JCJ.Editor
             PrefabUtility.RecordPrefabInstancePropertyModifications(weakPoint);
         }
 
-        /// <summary>차지 패턴이 열어 주지 않아 게임에서 한 번도 맞지 않는 약점인지 검사한다.</summary>
+        /// <summary>어떤 보스 패턴도 열어 주지 않아 게임에서 한 번도 맞지 않는 약점인지 검사한다.</summary>
         internal static bool NeverOpens(Enemy enemy, EnemyWeakPoint weakPoint) => !weakPoint.alwaysExposed
-            && !Array.Exists(enemy.GetComponents<ChargePattern>(),
+            && !Array.Exists(enemy.GetComponents<WeakPointPattern>(),
                 pattern => Array.IndexOf(pattern.weakPoints, weakPoint) >= 0);
 
         private static bool TryPickFront(Enemy enemy, Vector3 position, out Vector3 point, out Transform bone)

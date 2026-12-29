@@ -37,12 +37,19 @@ namespace JCJ.Tests
             var feet = boss.GetComponent<BossFootsteps>();
             CollectionAssert.AreEqual(new[] { "LeftFoot", "RightFoot" }, feet.feet.Select(foot => foot.name));
             Assert.Greater(feet.liftHeight, feet.plantHeight);
-            Assert.IsTrue(boss.GetComponent<BarragePattern>().muzzle.IsChildOf(FindBone(model, "RightHand")));
+            Assert.IsTrue(boss.GetComponent<AttackAnnouncer>().source.IsChildOf(FindBone(model, "RightHand")));
             Assert.IsTrue(boss.GetComponent<EnemyView>().stunEffect.transform.IsChildOf(FindBone(model, "Head")));
             var weakPoints = boss.GetComponentsInChildren<EnemyWeakPoint>();
             var oldWeakPoints = original.GetComponentsInChildren<EnemyWeakPoint>();
             for (var i = 0; i < weakPoints.Length; i++)
             {
+                if (oldWeakPoints[i].followBone.GetComponent<EnemyProp>())
+                {
+                    Assert.IsTrue(weakPoints[i].followBone.IsChildOf(FindBone(model, "RightHand")), "새 손에 든 소품을 따라간다");
+                    Assert.Less(Vector3.Distance(OnBone(oldWeakPoints[i]), OnBone(weakPoints[i])), 0.01f,
+                        "소품의 같은 자리에 붙어 있다");
+                    continue;
+                }
                 Assert.AreEqual("Chest", weakPoints[i].followBone.name, "윗가슴이 없는 모델은 가슴을 따라간다");
                 Assert.Less(Vector3.Distance(Offset(oldWeakPoints[i]), Offset(weakPoints[i])), 0.01f,
                     "본에서 떨어진 자리가 원래와 같다");
@@ -94,7 +101,7 @@ namespace JCJ.Tests
             foreach (var expected in new[] { "Humanoid가 아니다", "followBone", "feet[0]", "feet[1]", "parts[0].bone", "Prop" })
                 Assert.IsTrue(problems.Exists(item => item.Contains(expected)),
                     $"'{expected}'을 알리지 않았다\n{string.Join("\n", problems)}");
-            Assert.IsTrue(boss.GetComponent<BarragePattern>().muzzle, "소품과 총구는 남아 공격이 끊기지 않는다");
+            Assert.IsTrue(boss.GetComponent<AttackAnnouncer>().source, "소품과 총구는 남아 공격이 끊기지 않는다");
             Assert.IsTrue(EnemyChecker.Check(boss).Exists(item => item.Contains("뼈대와 맞지 않아")));
         }
 
@@ -194,6 +201,9 @@ namespace JCJ.Tests
         private static Vector3 Offset(EnemyWeakPoint weakPoint) =>
             weakPoint.transform.position - weakPoint.followBone.position;
 
+        private static Vector3 OnBone(EnemyWeakPoint weakPoint) =>
+            weakPoint.followBone.InverseTransformPoint(weakPoint.transform.position);
+
         private static Transform FindBone(Transform model, string name) =>
             model.GetComponentsInChildren<Transform>().First(bone => bone.name == name);
 
@@ -204,8 +214,9 @@ namespace JCJ.Tests
             var high = float.MinValue;
             foreach (var renderer in enemy.GetComponent<EnemyView>().visual.GetComponentsInChildren<Renderer>())
             {
-                if (renderer.GetComponentInParent<EnemyProp>() || renderer.GetComponentInParent<LoopMotion>()
-                    || renderer.GetComponentInParent<PropSway>()) continue;
+                // 프리팹 파일은 꺼진 것으로 쳐서, true를 넣지 않으면 소품을 찾지 못하고 모자까지 잰다.
+                if (renderer.GetComponentInParent<EnemyProp>(true) || renderer.GetComponentInParent<LoopMotion>(true)
+                    || renderer.GetComponentInParent<PropSway>(true)) continue;
                 using var surface = new RendererSurface(renderer);
                 foreach (var vertex in surface.Vertices)
                 {

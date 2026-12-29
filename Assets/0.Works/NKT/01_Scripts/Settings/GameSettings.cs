@@ -21,12 +21,10 @@ namespace Kimmin.Settings
 
         // 조작. 감도는 5가 1배
         public static readonly SettingValue MouseSensitivity = new("settings.control.mouse", 5, 1, 10);
-        public static readonly SettingValue AimSensitivity = new("settings.control.aim", 5, 1, 10);
         public static readonly SettingValue InvertY = new("settings.control.inverty", 0, 0, 1);
 
         public static float ScreenShakeScale => ScreenShake.Value / 10f;
         public static float MouseSensitivityScale => MouseSensitivity.Value / 5f;
-        public static float AimSensitivityScale => AimSensitivity.Value / 5f;
 
         public static void Save() => PlayerPrefs.Save();
     }

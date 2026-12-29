@@ -12,10 +12,10 @@ namespace JCJ
         public readonly AttackSlots Slots;
         public readonly EnemyCrowd Crowd;
         public readonly ProjectileLauncher Projectiles;
-        public readonly Action<Enemy, Vector3> Summon;
+        public readonly Func<Enemy, Vector3, Enemy> Summon;
 
         public EnemyContext(Transform targetPoint, IDamageable target, AttackSlots slots, EnemyCrowd crowd,
-            ProjectileLauncher projectiles, Action<Enemy, Vector3> summon, IDamageable cover = null)
+            ProjectileLauncher projectiles, Func<Enemy, Vector3, Enemy> summon, IDamageable cover = null)
         {
             TargetPoint = targetPoint;
             Target = target;

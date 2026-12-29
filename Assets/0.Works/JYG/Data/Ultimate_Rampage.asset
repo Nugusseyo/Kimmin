@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::JYG.Weapons.RampageDataSO
   <DisplayName>k__BackingField: "\uD3ED\uC8FC"
   <Portrait>k__BackingField: {fileID: 21300000, guid: 06eda8272747e8d4985faf74fc4732d9, type: 3}
-  <Icon>k__BackingField: {fileID: 21300000, guid: 3ec5bc7bc66c63b4c96ea0b4b75964a9, type: 3}
+  <Icon>k__BackingField: {fileID: 21300000, guid: 45619fc0e9b6c5a41967131017129e4d, type: 3}
   <Color>k__BackingField: {r: 0.8, g: 0.95, b: 0.2, a: 1}
   <Sounds>k__BackingField:
   - <Cue>k__BackingField:

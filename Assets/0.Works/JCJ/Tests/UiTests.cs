@@ -23,7 +23,7 @@ namespace JCJ.Tests
             spawner = CreateSpawner();
             var config = Track(ScriptableObject.CreateInstance<SurvivalConfig>());
             config.Duration = 100f;
-            config.BossTime = 0f;
+            config.bosses = System.Array.Empty<SurvivalConfig.BossSpawn>();
             config.phases = new[] { Wave(0f), Wave(10f), Wave(20f) };
             director = CreateObject("Director").AddComponent<SurvivalDirector>();
             director.config = config;
@@ -149,6 +149,81 @@ namespace JCJ.Tests
             Assert.IsFalse(banner.IsShowing, "3초 뒤 보스가 떨어질 때는 같은 자리에 체력바가 뜬다");
             director.Tick(10f);
             Assert.IsFalse(banner.IsShowing);
+        }
+
+        [Test]
+        public void Banner_AnnouncesEnrage()
+        {
+            var banner = Hud<BattleBanner>();
+            var boss = CreateEnemy(data =>
+            {
+                data.DisplayName = "대장";
+                data.IsBoss = true;
+            });
+            EnemyEvents.RaiseBossMoment(new BossMomentInfo(BossMoment.Enraged, Vector3.zero, boss.Data));
+            Assert.IsTrue(banner.IsShowing);
+            Assert.AreEqual("방패줄!", banner.title.text);
+            Assert.AreEqual("진격!", banner.subtitle.text);
+        }
+
+        [Test]
+        public void BossHealthBar_EnlargesLoudShoutAndDazesWhenStunned()
+        {
+            var health = Hud<HealthBarHud>();
+            var shout = CreateEnemy(data =>
+            {
+                data.IsBoss = true;
+                data.DisplayName = "대장";
+                data.SpawnDuration = 0f;
+                data.TelegraphTime = 10f;
+                data.AttackRange = 20f;
+            });
+            shout.gameObject.AddComponent<EnemyView>().visual = shout.transform;
+            var barrage = shout.gameObject.AddComponent<BarragePattern>();
+            barrage.warning = "야!";
+            barrage.loud = true;
+            barrage.muzzle = shout.transform;
+            barrage.projectilePrefab = CreateProjectile();
+            var shoutController = shout.gameObject.AddComponent<BossController>();
+            shoutController.patterns = new BossPattern[] { barrage };
+            var spawnedShout = Spawn(shout, Vector3.forward * 8f);
+            var spawnedShoutController = spawnedShout.GetComponent<BossController>();
+            AdvanceUntil(() => spawnedShout.State == EnemyState.Attacking, "큰 고함 시작", spawnedShout);
+            AdvanceTasks();
+            health.Tick(0.1f);
+            Assert.AreEqual("야!", health.bossBar.statusText.text);
+            Assert.AreEqual(FontStyle.Bold, health.bossBar.statusText.fontStyle);
+            Assert.Greater(health.bossBar.statusText.fontSize, 60);
+            Kill(spawnedShout);
+            health.Tick(0.1f);
+
+            var stunned = CreateEnemy(data =>
+            {
+                data.IsBoss = true;
+                data.DisplayName = "대장";
+                data.SpawnDuration = 0f;
+                data.AttackRange = 20f;
+            });
+            stunned.gameObject.AddComponent<EnemyView>().visual = stunned.transform;
+            var charge = stunned.gameObject.AddComponent<ChargePattern>();
+            var weakPoint = AddWeakPoint(stunned, false, 10f);
+            charge.weakPoints = new[] { weakPoint };
+            Set(charge, "chargeTime", 10f);
+            var stunController = stunned.gameObject.AddComponent<BossController>();
+            stunController.patterns = new BossPattern[] { charge };
+            Set(stunController, "stunTime", 10f);
+            var spawnedStun = Spawn(stunned, Vector3.forward * 8f);
+            var spawnedStunController = spawnedStun.GetComponent<BossController>();
+            AdvanceUntil(() => spawnedStun.State == EnemyState.Attacking, "차지 시작", spawnedStun);
+            AdvanceTasks();
+            health.Tick(0.1f);
+            Assert.IsEmpty(health.bossBar.statusText.text, "차지는 문구 없이 모으는 동작으로 알린다");
+            var opened = spawnedStun.WeakPoints[0];
+            opened.TakeDamage(new DamageInfo(opened.breakHealth));
+            AdvanceTasks();
+            Assert.IsTrue(spawnedStunController.IsStunned, "차지를 끊으면 기절한다");
+            health.Tick(0.2f);
+            StringAssert.IsMatch("[#@!$%*]+", health.bossBar.statusText.text);
         }
 
         [Test]
@@ -330,6 +405,28 @@ namespace JCJ.Tests
             var prefab = CreateEnemy();
             for (var i = 0; i < gold.maxPopups + 3; i++) Kill(Spawn(prefab));
             Assert.AreEqual(gold.maxPopups, gold.Popups.Count);
+        }
+
+        [Test]
+        public void BossHealthBar_RebindsAfterThePreviousBossFalls()
+        {
+            var health = Hud<HealthBarHud>();
+            var first = Spawn(CreateEnemy(data =>
+            {
+                data.IsBoss = true;
+                data.DisplayName = "첫째";
+            }));
+            health.Tick(Frame);
+            Assert.AreEqual("첫째", health.bossBar.nameText.text);
+
+            Kill(first);
+            var second = Spawn(CreateEnemy(data =>
+            {
+                data.IsBoss = true;
+                data.DisplayName = "둘째";
+            }));
+            health.Tick(Frame);
+            Assert.AreEqual("둘째", health.bossBar.nameText.text, "앞 보스가 쓰러지면 다음 보스에 다시 붙는다");
         }
 
         [Test]

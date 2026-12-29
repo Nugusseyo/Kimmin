@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -12,12 +13,20 @@ namespace Kimmin.Settings
     public static class GameKeys
     {
         public static readonly GameKey Fire = new("fire", "발사", "<Mouse>/leftButton");
-        public static readonly GameKey Aim = new("aim", "조준", "<Mouse>/rightButton");
+        public static readonly GameKey Aim = new("aim", "궁극기", "<Mouse>/rightButton");
         public static readonly GameKey Swap = new("swap", "무기 교체", "<Keyboard>/q");
         public static readonly GameKey Cover = new("cover", "엄폐", "<Keyboard>/space");
+        public static readonly GameKey Shop = new("shop", "상점", "<Keyboard>/tab");
+
+        /// <summary>아이템 칸 순서.</summary>
+        public static readonly IReadOnlyList<GameKey> Items = new GameKey[]
+        {
+            new("item1", "아이템 1", "<Keyboard>/1"), new("item2", "아이템 2", "<Keyboard>/2"),
+            new("item3", "아이템 3", "<Keyboard>/3"), new("item4", "아이템 4", "<Keyboard>/4"),
+        };
 
         /// <summary>세팅 화면에 나오는 순서. 키를 새로 만들면 여기에도 넣는다.</summary>
-        public static readonly IReadOnlyList<GameKey> All = new[] { Fire, Aim, Swap, Cover };
+        public static readonly IReadOnlyList<GameKey> All = new[] { Fire, Aim, Swap, Cover, Shop, Items[0], Items[1], Items[2], Items[3] };
 
         /// <summary>어느 키든 바뀌면 불린다.</summary>
         public static event Action Changed;
@@ -28,13 +37,13 @@ namespace Kimmin.Settings
         {
             Changed = null;
             foreach (GameKey key in All) key.Load();
-            // 업데이트로 기본 키가 바뀌면 저장해 둔 키와 겹칠 수 있다
+            // 키가 새로 생기면 저장해 둔 키와 겹칠 수 있다. 바꿔 둔 키는 두고 겹친 쪽만 남는 기본 키로 옮긴다
             HashSet<string> used = new();
             foreach (GameKey key in All)
             {
                 if (used.Add(key.Path)) continue;
-                foreach (GameKey each in All) each.SetPath(each.DefaultPath);
-                break;
+                key.SetPath(All.Select(each => each.DefaultPath).First(path => All.All(each => each.Path != path)));
+                used.Add(key.Path);
             }
             SetEnabled(true);
         }

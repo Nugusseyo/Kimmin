@@ -42,6 +42,12 @@ namespace Kimmin.UI
         [SerializeField, Min(0f), Tooltip("튀어 오른 상자끼리의 간격")] private float burstSpacing = 96f;
         [SerializeField, Min(1f)] private float burstScale = 2.5f;
 
+        [Header("엄폐")]
+        [SerializeField] private CanvasGroup coverHint;
+        [SerializeField] private Image coverKey;
+        [SerializeField, Tooltip("숨어 있는 동안의 키 색")] private Color coverOn = Color.yellow;
+        [SerializeField, Range(0f, 1f), Tooltip("숨을 수 없을 때의 진하기")] private float coverBlocked = 0.35f;
+
         [Header("웨이브")]
         [SerializeField] private TMP_Text waveText;
         [SerializeField] private TMP_Text waveLabel;
@@ -69,6 +75,14 @@ namespace Kimmin.UI
         [SerializeField, Tooltip("바꿔 들 무기에 남은 탄약")] private TMP_Text offhandText;
         [SerializeField] private Image crosshair;
         [SerializeField, Tooltip("조준경과 가스 막대. 비워 두면 표시하지 않는다")] private AimMeters meters;
+
+        [Header("남은 탄창 (탄약 숫자 옆)")]
+        [SerializeField, Tooltip("아래부터 채운다")] private Image[] magazines;
+        [SerializeField, Tooltip("막대 사이의 간격. 많으면 전체 높이에 맞춰 좁힌다")] private float magazineStep = 19f;
+        [SerializeField] private float magazineHeight = 82f;
+        [SerializeField] private Color magazineOn = Color.yellow;
+        [SerializeField] private Color magazineOff = Color.gray;
+        [SerializeField, Tooltip("이 탄창을 다 쓰면 다음 무기로 바뀐다")] private Color magazineLast = Color.red;
 
         [Header("탄약 조각 (조준점 둘레)")]
         [SerializeField] private Image[] pips;
@@ -162,6 +176,13 @@ namespace Kimmin.UI
                 boxes[i].sprite = next;
                 if (next != boxFull) Punch(boxRow, 0.1f);
             }
+        }
+
+        /// <summary>엄폐 키 안내. 숨어 있으면 키가 켜지고, 숨을 바리케이드가 없으면 흐려진다.</summary>
+        public void SetCover(bool canHide, bool hiding)
+        {
+            coverHint.alpha = canHide ? 1f : coverBlocked;
+            coverKey.color = hiding ? coverOn : Color.white;
         }
 
         private void BurstBoxes()
@@ -331,6 +352,22 @@ namespace Kimmin.UI
             WeaponStyle style = weapons[selected];
             for (int i = 0; i < count; i++)
                 pips[i].sprite = i < full ? style.pipFull : style.pipEmpty;
+        }
+
+        /// <summary>남은 탄창을 막대로 보여준다. 다 쓰면 무기가 저절로 바뀐다.</summary>
+        /// <param name="left">남은 탄창. 지금 끼운 것도 센다</param>
+        /// <param name="total">처음에 가진 탄창. 0이면 막대를 숨긴다(게이지 무기)</param>
+        public void SetMagazines(int left, int total)
+        {
+            int count = Mathf.Clamp(total, 0, magazines.Length);
+            float step = count > 1 ? Mathf.Min(magazineStep, magazineHeight / (count - 1)) : 0f;
+            for (int i = 0; i < magazines.Length; i++)
+            {
+                magazines[i].enabled = i < count;
+                if (i >= count) continue;
+                magazines[i].rectTransform.anchoredPosition = new Vector2(0f, (i - (count - 1) * 0.5f) * step);
+                magazines[i].color = i >= left ? magazineOff : left == 1 ? magazineLast : magazineOn;
+            }
         }
 
         /// <summary>발사 순간에 부른다. 조준점이 벌어지고 무기 얼굴이 움찔한다.</summary>

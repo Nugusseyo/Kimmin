@@ -26,9 +26,12 @@ namespace JCJ.Integration
         [SerializeField] private WeaponUpgrades upgrades;
         [SerializeField] private PlayerControls controls;
 
+        private PlayerCover cover;
         private readonly List<int> order = new List<int>();
         private bool weaponsChanged = true;
         private int shownAmmo = -1, shownOffhand = -1;
+
+        private void Awake() => cover = controls.GetComponent<PlayerCover>();
 
         private void OnEnable()
         {
@@ -66,6 +69,7 @@ namespace JCJ.Integration
         {
             hud.SetTimeLeft(director.Remaining);
             hud.SetBossProgress(director.BossProgress);
+            hud.SetCover(cover.CanHide, cover.IsHiding);
             aimGroup.position = aim.ScreenPosition;
             enemyHud.AimScreenPoint = aim.ScreenPosition;
             TurnCrosshair();
@@ -90,7 +94,12 @@ namespace JCJ.Integration
             shownAmmo = AmmoOf(weapon);
             shownOffhand = AmmoOf(weapons.StoredWeapon);
             hud.SetAmmo(shownAmmo, weapon is IGaugeWeapon ? 0 : weapon.MagazineSize, shownOffhand);
+            ShowMagazines(weapon);
         }
+
+        // 빈 탄창은 세지 않는다. 장전 횟수는 장전이 끝날 때 줄어들므로 장전하는 동안에도 수가 맞는다.
+        private void ShowMagazines(Weapon weapon) =>
+            hud.SetMagazines(weapon.RemainingReloads + (weapon.CurrentAmmo > 0 ? 1 : 0), weapon.ReloadCount + 1);
 
         private static int AmmoOf(Weapon weapon) =>
             weapon is IGaugeWeapon gauge ? Mathf.CeilToInt(gauge.Gauge) : weapon != null ? weapon.CurrentAmmo : 0;

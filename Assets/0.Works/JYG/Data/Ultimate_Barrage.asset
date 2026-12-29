@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::JYG.Weapons.BarrageDataSO
   <DisplayName>k__BackingField: "\uB09C\uC0AC"
   <Portrait>k__BackingField: {fileID: 21300000, guid: 8b60628ba5852c0409fbf26ec6f498c4, type: 3}
-  <Icon>k__BackingField: {fileID: 21300000, guid: b99932b230f43464196200dc6018774f, type: 3}
+  <Icon>k__BackingField: {fileID: 21300000, guid: 5f7b0397860f89f469421c92f5d77243, type: 3}
   <Color>k__BackingField: {r: 1, g: 0.55, b: 0.15, a: 1}
   <Sounds>k__BackingField:
   - <Cue>k__BackingField:

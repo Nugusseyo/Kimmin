@@ -1,0 +1,40 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9e19906d388826c4a9ae87b91d7500cc, type: 3}
+  m_Name: Boss_Shout
+  m_EditorClassIdentifier: JCJ.Enemy::JCJ.EnemyData
+  <DisplayName>k__BackingField: "\uC2DC\uC704 \uB300\uC7A5"
+  <MaxHealth>k__BackingField: 1200
+  <MaxShield>k__BackingField: 0
+  <Gold>k__BackingField: 80
+  <IsBoss>k__BackingField: 1
+  <MoveSpeed>k__BackingField: 4
+  <SpeedVariation>k__BackingField: 0
+  <KnockbackResistance>k__BackingField: 1
+  <HoverHeight>k__BackingField: 0
+  <BobAmplitude>k__BackingField: 0
+  <BobFrequency>k__BackingField: 2
+  <StrafeWidth>k__BackingField: 0
+  <StrafeSpeed>k__BackingField: 2
+  <Damage>k__BackingField: 12
+  <AttackRange>k__BackingField: 20
+  <AttackInterval>k__BackingField: 1.5
+  <TelegraphTime>k__BackingField: 1
+  <SpawnDuration>k__BackingField: 2
+  <DeathDuration>k__BackingField: 3
+  <Tip>k__BackingField: "\uB4F1\uC5D0 \uBA58 \uC2A4\uD53C\uCEE4\uB97C \uC3D8\uBA74 \uD070 \uACE0\uD568\uC774 \uBA48\uCDA5\uB2C8\uB2E4!"
+  <Shouts>k__BackingField:
+  - "\uC57C!"
+  - "\uC2DC\uC704\uB300 \uC9D1\uACB0!"
+  - "\uB2E4 \uAC19\uC774 \uC678\uCCD0!"
+  <LastWords>k__BackingField:
+  - "\uB0B4\uAC00 \uC9C0\uB2E4\uB2C8. \uB450\uACE0 \uBCF4\uC790."
