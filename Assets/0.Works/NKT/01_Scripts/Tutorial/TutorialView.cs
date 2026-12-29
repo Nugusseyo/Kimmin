@@ -11,7 +11,7 @@ namespace Kimmin.Tutorial
     /// 튜토리얼 안내. 화면을 어둡게 하고 가리키는 곳만 밝혀, 말풍선과 손가락으로 할 일을 알려 준다.
     /// 게임이 흐르는 동안에는 화면 위쪽에 할 일을 짧게 적어 둔다.
     /// </summary>
-    public class TutorialView : MonoBehaviour
+    public class TutorialView : MonoBehaviour, ICanvasRaycastFilter
     {
         private const float FadeIn = 0.2f, FadeOut = 0.18f, CloseTime = 0.4f;
         private const float KeyPadding = 90f, KeyMin = 140f, KeyMax = 290f; // 키 이름 길이에 맞추는 판의 너비
@@ -43,6 +43,7 @@ namespace Kimmin.Tutorial
         private RectTransform root;
         private Vector2 speechHome;
         private Rect target;
+        private RectTransform clickable; // 어둠 아래에 있어도 누를 수 있는 단추
         private Func<string> cardKey, goalKey;
 
         private void Awake()
@@ -59,19 +60,23 @@ namespace Kimmin.Tutorial
         /// <summary>화면의 한 곳을 가리키며 말한다.</summary>
         /// <param name="area">가리킬 곳(화면 픽셀)</param>
         /// <param name="key">눌러야 하는 키의 이름</param>
-        public void Show(string message, Rect area, Func<string> key)
+        /// <param name="pointAt">손가락이 가리킬 가로 위치. 0이면 왼쪽 끝, 1이면 오른쪽 끝</param>
+        /// <param name="button">어둠 아래에 있어도 누를 수 있게 할 단추</param>
+        public void Show(string message, Rect area, Func<string> key, float pointAt = 0.5f, RectTransform button = null)
         {
             float scale = root.localScale.x; // 캔버스 스케일러가 정한 1px의 크기
             target = new Rect(area.position / scale, area.size / scale);
             bool isHigh = target.center.y > root.rect.height * 0.65f;
             Open(message, key, isHigh);
+            clickable = button;
 
             pointer.gameObject.SetActive(true);
             // 화면 위쪽에 있는 것은 아래에서 올려다보며 가리킨다
-            pointer.anchoredPosition = new Vector2(target.center.x, isHigh ? target.yMin - 10f : target.yMax + 10f);
+            float x = Mathf.Lerp(target.xMin, target.xMax, pointAt);
+            pointer.anchoredPosition = new Vector2(x, isHigh ? target.yMin - 10f : target.yMax + 10f);
             hand.localRotation = Quaternion.Euler(0f, 0f, isHigh ? 180f : 0f);
             Vector2 side = keyOffset;
-            if (target.center.x > root.rect.width * 0.7f) side.x = -side.x;
+            if (x > root.rect.width * 0.7f) side.x = -side.x;
             if (isHigh) side.y = -side.y;
             keyCap.anchoredPosition = side;
 
@@ -99,6 +104,7 @@ namespace Kimmin.Tutorial
         private void Open(string message, Func<string> key, bool isLow)
         {
             HideGoal();
+            clickable = null;
             words.text = message;
             cardKey = key;
             menu.SetActive(false);
@@ -118,6 +124,10 @@ namespace Kimmin.Tutorial
             window.DOFade(0f, FadeOut).SetUpdate(true).SetLink(window.gameObject)
                 .OnComplete(() => window.gameObject.SetActive(false));
         }
+
+        /// <summary>어둠이 클릭을 막는 곳인지 정한다. 누르게 한 단추 위에서만 비켜 준다.</summary>
+        public bool IsRaycastLocationValid(Vector2 point, Camera eye) =>
+            clickable == null || !RectTransformUtility.RectangleContainsScreenPoint(clickable, point);
 
         // 그림 한 장을 화면보다 작게 놓고 바깥은 가장자리의 검은색을 늘여 채운다
         private void Light(float spread)

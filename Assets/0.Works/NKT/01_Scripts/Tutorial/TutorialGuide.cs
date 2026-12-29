@@ -13,6 +13,7 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
+using UnityEngine.UI;
 
 namespace Kimmin.Tutorial
 {
@@ -52,10 +53,12 @@ namespace Kimmin.Tutorial
 
         private GameKey asked;       // 안내 카드가 기다리는 키
         private bool waitsContinue;  // 아무 조작 없이 넘기는 카드
+        private bool waitsClick;     // 가리키는 단추를 눌러야 하는 카드
         private bool ready, ending, leaving;
         private int selected;
 
-        private bool IsCardOpen => asked != null || waitsContinue || ending;
+        private bool IsShopOpen => shop.gameObject.activeSelf;
+        private bool IsCardOpen => asked != null || waitsContinue || waitsClick || ending;
 
         private IEnumerator Start()
         {
@@ -81,7 +84,7 @@ namespace Kimmin.Tutorial
             yield return LearnUltimate();
             yield return LearnCover();
             yield return LearnShop();
-            yield return WarnBoss();
+            yield return ExplainWaves();
             End();
         }
 
@@ -120,7 +123,7 @@ namespace Kimmin.Tutorial
         {
             if (!ready || leaving) return;
             KeepAlive();
-            if (settings.IsOpen || shop.gameObject.activeSelf) return;
+            if (settings.IsOpen || IsShopOpen && !IsCardOpen) return;
             // 설정이나 상점이 닫히면서 안내 중인 게임을 다시 흐르게 할 수 있다.
             if (IsCardOpen && !GamePause.IsPaused) GamePause.Set(true);
             LimitKeys();
@@ -153,10 +156,15 @@ namespace Kimmin.Tutorial
             // 안내를 푸는 클릭으로 엉뚱한 곳에 쏘지 않게, 발사는 떼었다가 다시 눌러야 나간다.
             if (asked == GameKeys.Fire) GameKeys.Fire.SetEnabled(false);
             if (asked != null) learned.Add(asked);
+            CloseCard();
+        }
+
+        private void CloseCard()
+        {
             asked = null;
-            waitsContinue = false;
+            waitsContinue = waitsClick = false;
             view.Hide();
-            GamePause.Set(false);
+            if (!IsShopOpen) GamePause.Set(false); // 상점이 열려 있으면 닫힐 때 ShopLink(JCJ)가 푼다
         }
 
         private IEnumerator LearnFire()
@@ -203,18 +211,53 @@ namespace Kimmin.Tutorial
 
         private IEnumerator LearnShop()
         {
-            yield return Ask(GameKeys.Shop, "모은 골드로 상점을 이용할 수 있어요!\n무기 강화, 능력치 강화, 아이템 구매가 있어요.", AreaOf("GameUI/ShopHint"), "상점을 열어 보세요");
-            while (!shop.gameObject.activeSelf) yield return null;
+            yield return Ask(GameKeys.Shop, "모은 골드로 상점을 이용할 수 있어요!\n상점을 열어 볼까요?", AreaOf("GameUI/ShopHint"), "상점을 열어 보세요");
+            while (!IsShopOpen) yield return null;
             view.HideGoal();
-            while (shop.gameObject.activeSelf) yield return null;
+
+            // 둘러보는 도중에 Esc로 닫으면 남은 상점 안내는 건너뛴다
+            Coroutine tour = StartCoroutine(TourShop());
+            while (IsShopOpen) yield return null;
+            StopCoroutine(tour);
+            if (IsCardOpen) CloseCard();
         }
 
-        private IEnumerator WarnBoss()
+        // 상점을 열어 둔 채 탭을 차례로 눌러 보게 한다
+        private IEnumerator TourShop()
         {
-            view.Show("발바닥이 다 차면 보스가 나타나요!\n보스의 약점이 열리면 집중해서 쏘세요.", AreaOf("CombatHUD/Wave"), () => "Enter");
-            waitsContinue = true;
-            GamePause.Set(true);
-            while (waitsContinue) yield return null;
+            const float side = 0.87f; // 손가락이 말풍선에 겹치지 않게 오른쪽을 가리킨다
+            ShopView window = shop.view;
+            Rect goods = Union(window.rows.Select(row => AreaOf((RectTransform)row.transform)));
+            Rect heads = Union(new[] { AreaOf("UpgradeShopPopup/Shop/Tab0_dog"), AreaOf("UpgradeShopPopup/Shop/Tab5_skunk") });
+
+            yield return Explain("여기는 무기 강화 탭이에요!\n왼쪽에서 무기를 골라 하나씩 강화해요.", Union(new[] { goods, heads }), side);
+
+            yield return AskClick("기본 스탯 탭을 눌러 보세요!", window.pages[(int)ShopPage.Stats], () => window.Page == ShopPage.Stats);
+            yield return Explain("여기서는 능력치를 강화해요!\n모든 무기의 공격력과 내 체력 등이 올라요.", goods, side);
+
+            yield return AskClick("이번에는 아이템 탭을 눌러 보세요!", window.pages[(int)ShopPage.Items], () => window.Page == ShopPage.Items);
+            string itemKeys = string.Join(", ", GameKeys.Items.Select(NameOf));
+            yield return Explain($"여기서는 아이템을 사요!\n산 아이템은 {itemKeys} 키로 꺼내 써요.", goods, side);
+
+            // 골드가 모자라면 누를 수 없으므로 넘어간다
+            RunShop run = shop.Run;
+            int rerolls = run.Rerolls;
+            yield return AskClick("원하는 아이템이 없다면 리롤해 보세요!\n골드를 내고 진열된 아이템을 새로 바꿔요.", window.reroll, () => run.Rerolls > rerolls || !run.CanRoll);
+            if (run.Rerolls > rerolls)
+                yield return Explain("아이템이 새로 바뀌었어요!\n리롤할수록 값이 비싸지니 잘 생각하고 쓰세요.", goods, side);
+
+            // 마우스에 물린 상점 키로는 상점이 닫히지 않는다(ShopLink). 그때는 Esc를 알려 준다
+            bool byKey = !GameKeys.Shop.Path.StartsWith("<Mouse>");
+            RectTransform close = (RectTransform)shop.transform.Find("Shop/Close");
+            view.Show("다 봤으면 상점을 닫아 주세요!\n상점은 전투 중에도 언제든 열 수 있어요.", AreaOf(close), () => byKey ? NameOf(GameKeys.Shop) : "Esc", button: close);
+            if (byKey) asked = GameKeys.Shop;
+            else waitsClick = true;
+        }
+
+        private IEnumerator ExplainWaves()
+        {
+            yield return Explain("웨이브를 클리어하면 클리어 문구가 떠요!\n그 뒤 잠시 동안 정비 시간이 주어져요.", AreaOf("CombatHUD/Wave"));
+            yield return Explain("발바닥이 다 차면 보스가 나타나요!\n보스의 약점이 열리면 집중해서 쏘세요.", AreaOf("CombatHUD/Wave"));
         }
 
         private void End()
@@ -235,6 +278,25 @@ namespace Kimmin.Tutorial
             view.ShowGoal(goal, () => NameOf(key));
         }
 
+        /// <summary>한 곳을 가리키며 설명하고, 읽고 넘길 때까지 멈춘다.</summary>
+        private IEnumerator Explain(string message, Rect area, float pointAt = 0.5f)
+        {
+            view.Show(message, area, () => "Enter", pointAt);
+            waitsContinue = true;
+            GamePause.Set(true);
+            while (waitsContinue) yield return null;
+        }
+
+        /// <summary>단추 하나만 누를 수 있게 하고, 눌러서 할 일이 끝날 때까지 기다린다.</summary>
+        private IEnumerator AskClick(string message, Button button, Func<bool> isDone)
+        {
+            RectTransform part = (RectTransform)button.transform;
+            view.Show(message, AreaOf(part), () => KeyNames.Of("<Mouse>/leftButton"), button: part);
+            waitsClick = true;
+            while (!isDone()) yield return null;
+            CloseCard();
+        }
+
         // 게임 씬의 화면 요소는 이름으로 찾는다. 이름이 바뀌면 가운데를 가리키고 알린다.
         private Rect AreaOf(string path)
         {
@@ -244,9 +306,18 @@ namespace Kimmin.Tutorial
                 Debug.LogError($"[TutorialGuide] '{gameScene}' 씬에서 '{path}'를 찾지 못했다", this);
                 return new Rect(Screen.width * 0.5f, Screen.height * 0.5f, 0f, 0f);
             }
-            ((RectTransform)found.transform).GetWorldCorners(corners); // 오버레이 캔버스라 화면 픽셀과 같다
+            return AreaOf((RectTransform)found.transform);
+        }
+
+        private Rect AreaOf(RectTransform part)
+        {
+            part.GetWorldCorners(corners); // 오버레이 캔버스라 화면 픽셀과 같다
             return Rect.MinMaxRect(corners[0].x, corners[0].y, corners[2].x, corners[2].y);
         }
+
+        // 모두 감싸는 영역
+        private static Rect Union(IEnumerable<Rect> areas) => areas.Aggregate((a, b) =>
+            Rect.MinMaxRect(Mathf.Min(a.xMin, b.xMin), Mathf.Min(a.yMin, b.yMin), Mathf.Max(a.xMax, b.xMax), Mathf.Max(a.yMax, b.yMax)));
 
         // 물체의 모든 메시를 감싸는 화면 영역
         private static Rect AreaOf(Component target)
