@@ -32,6 +32,9 @@ namespace JJM.Shop
         public Button reroll;
         public TMP_Text rollLabel;
         public Sprite playerIcon, itemIcon;
+        [SerializeField, Tooltip("창 위쪽의 색 판")] Image header;
+        [SerializeField, Tooltip("메뉴 순서(무기 강화, 기본 스탯, 아이템)로 위쪽 판의 그림")] Sprite[] headers;
+        [SerializeField, Tooltip("메뉴 순서로 고른 메뉴 단추의 그림")] Sprite[] pageOn;
         public ShopPage Page { get; private set; }
         RunShop run;
         int hover = -1;
@@ -60,9 +63,10 @@ namespace JJM.Shop
             for (int i = 0; pages != null && i < pages.Length; i++)
             {
                 bool selected = i == (int)page;
-                pages[i].image.sprite = selected ? tabOn : tabOff;
+                pages[i].image.sprite = selected ? pageOn[i] : tabOff;
                 pages[i].GetComponentInChildren<TMP_Text>().color = selected ? Color.black : Color.white;
             }
+            header.sprite = headers[(int)page];
             if (page == ShopPage.Weapon) ShowWeapon(profile);
             else
             {

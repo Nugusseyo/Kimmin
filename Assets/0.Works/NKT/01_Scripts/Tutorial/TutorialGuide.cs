@@ -37,6 +37,7 @@ namespace Kimmin.Tutorial
         [SerializeField, Tooltip("다가와서 때리는 적")] private Enemy walker;
         [SerializeField, Tooltip("멀리서 쏘는 적. 엄폐를 배울 때 나온다")] private Enemy shooter;
         [SerializeField, Min(0f), Tooltip("적의 공격력 배율")] private float enemyDamage = 0.2f;
+        [SerializeField, Min(1f), Tooltip("멀리서 쏘는 적의 체력 배율. 앞에서 궁극기로 부른 고양이들이 엄폐를 배우는 동안 쓰러뜨리지 못할 만큼 높인다")] private float shooterHealth = 100f;
 
         private readonly HashSet<GameKey> learned = new();
         private readonly List<Enemy> foes = new();
@@ -201,7 +202,7 @@ namespace Kimmin.Tutorial
         {
             const float holdTime = 2f;
             barricade.Repair(barricade.Max);
-            Send(shooter, 4f, 16f, -4f, 4f);
+            Send(shooter, shooterHealth, 16f, -4f, 4f);
             yield return new WaitForSeconds(1.2f);
             yield return Ask(GameKeys.Cover, "누르고 있으면 바리케이드 뒤로 숨어요!\n숨은 동안에는 쏠 수 없어요.", AreaOf(barricade), "누르고 있으세요");
             for (float hidden = 0f; hidden < holdTime; hidden += playerCover.IsHiding ? Time.deltaTime : 0f) yield return null;
@@ -281,7 +282,7 @@ namespace Kimmin.Tutorial
         /// <summary>한 곳을 가리키며 설명하고, 읽고 넘길 때까지 멈춘다.</summary>
         private IEnumerator Explain(string message, Rect area, float pointAt = 0.5f)
         {
-            view.Show(message, area, () => "Enter", pointAt);
+            view.Show(message, area, () => "클릭하여 계속하기", pointAt);
             waitsContinue = true;
             GamePause.Set(true);
             while (waitsContinue) yield return null;

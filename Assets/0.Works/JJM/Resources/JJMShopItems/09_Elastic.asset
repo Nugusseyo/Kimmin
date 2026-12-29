@@ -18,7 +18,7 @@ MonoBehaviour:
   effect: 18
   amount: 12
   icon: {fileID: 21300000, guid: 69a9049d4a344b641a1c13d3f7c92f28, type: 3}
-  available: 1
+  available: 0
   subtitle: "\uAD11\uC5ED \uBC00\uCE58\uAE30"
   duration: 0
   count: 0
