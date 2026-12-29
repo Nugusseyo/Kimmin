@@ -717,8 +717,8 @@ namespace JCJ.Tests
             Hud<EnemyIntroCard>().Tick(1f);
             health.Tick(1f);
 
-            // 전투 HUD가 차지하는 자리(1920x1080 기준). CanvasScaler의 Match 0.5와 같은 배율로 커진다.
-            var scale = Mathf.Sqrt(width / 1920f * (height / 1080f));
+            // 전투 HUD가 차지하는 자리(1920x1080 기준). CanvasScaler의 Expand와 같은 배율로 커진다.
+            var scale = Mathf.Min(width / 1920f, height / 1080f);
             var boss = Area(health.bossBar.nameText.rectTransform);
             var bossBottom = Area(health.bossBar.castBar.rectTransform).center.y;
             var banner = Area((RectTransform)Hud<BattleBanner>().transform);

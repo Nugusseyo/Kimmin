@@ -12,10 +12,10 @@ namespace JCJ
         public static float Follow(Camera view) => view.pixelHeight / Height;
 
         /// <summary>
-        /// 자리가 정해진 표시용. 전투 HUD의 CanvasScaler(Match 0.5)와 같은 식이라
+        /// 자리가 정해진 표시용. 전투 HUD의 CanvasScaler(Expand)와 같은 식이라
         /// 화면 비율이 달라져도 전투 HUD와의 간격이 유지된다.
         /// </summary>
         public static float Fixed(Camera view) =>
-            Mathf.Sqrt(view.pixelWidth / Width * (view.pixelHeight / Height));
+            Mathf.Min(view.pixelWidth / Width, view.pixelHeight / Height);
     }
 }
