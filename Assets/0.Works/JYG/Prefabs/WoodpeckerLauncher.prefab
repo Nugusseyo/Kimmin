@@ -177,7 +177,8 @@ Transform:
   m_LocalPosition: {x: 0, y: 0.07, z: 0.5}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: []
+  m_Children:
+  - {fileID: 4440496121522773624}
   m_Father: {fileID: 5738885101771330343}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &6965281233160344828
@@ -245,8 +246,19 @@ MonoBehaviour:
   rightGrip: {fileID: 5209256419224414831}
   leftGrip: {fileID: 1945091518808642380}
   standOffset: {x: 0.02, y: 0.02}
+  fireSound:
+    clips: []
+    weights: []
+    volume: 1
+    pitchVariation: 0.06
+    minInterval: 0.05
+    priority: 1
+    maxVoices: 3
+    focusTime: 0
+    focusVolume: 0.5
   firePoint: {fileID: 2846160021965737061}
   launchDelay: 0.08
+  chainRange: 8
   rush: {fileID: 11400000, guid: 0c212278a9f66c74ca776c09e73b1222, type: 2}
 --- !u!1 &7016597550068657444
 GameObject:
@@ -282,6 +294,68 @@ Transform:
   - {fileID: 1945091518808642380}
   m_Father: {fileID: 4273558421750817037}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1001 &3447301410095937414
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 2846160021965737061}
+    m_Modifications:
+    - target: {fileID: 1317454538577668606, guid: 3d90b9ed27a72794d80fea4c5e573b5f, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1317454538577668606, guid: 3d90b9ed27a72794d80fea4c5e573b5f, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1317454538577668606, guid: 3d90b9ed27a72794d80fea4c5e573b5f, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1317454538577668606, guid: 3d90b9ed27a72794d80fea4c5e573b5f, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 1317454538577668606, guid: 3d90b9ed27a72794d80fea4c5e573b5f, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1317454538577668606, guid: 3d90b9ed27a72794d80fea4c5e573b5f, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1317454538577668606, guid: 3d90b9ed27a72794d80fea4c5e573b5f, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1317454538577668606, guid: 3d90b9ed27a72794d80fea4c5e573b5f, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1317454538577668606, guid: 3d90b9ed27a72794d80fea4c5e573b5f, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1317454538577668606, guid: 3d90b9ed27a72794d80fea4c5e573b5f, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7323146383260033002, guid: 3d90b9ed27a72794d80fea4c5e573b5f, type: 3}
+      propertyPath: m_Name
+      value: Muzzle_Woodpecker
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 3d90b9ed27a72794d80fea4c5e573b5f, type: 3}
+--- !u!4 &4440496121522773624 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 1317454538577668606, guid: 3d90b9ed27a72794d80fea4c5e573b5f, type: 3}
+  m_PrefabInstance: {fileID: 3447301410095937414}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &7175081002027209514
 PrefabInstance:
   m_ObjectHideFlags: 0

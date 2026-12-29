@@ -116,6 +116,7 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 3905051457675741858}
+  - {fileID: 8446826540733460436}
   m_Father: {fileID: 2330444075409467347}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &4320099129871996142
@@ -4829,6 +4830,16 @@ MonoBehaviour:
   rightGrip: {fileID: 8649564156010362818}
   leftGrip: {fileID: 7214649065747784383}
   standOffset: {x: 0, y: 0}
+  fireSound:
+    clips: []
+    weights: []
+    volume: 1
+    pitchVariation: 0.06
+    minInterval: 0.05
+    priority: 1
+    maxVoices: 3
+    focusTime: 0
+    focusVolume: 0.5
   firePoint: {fileID: 7382413100102736434}
   hitLayers:
     serializedVersion: 2
@@ -4925,6 +4936,68 @@ Transform:
   - {fileID: 720724541339654444}
   m_Father: {fileID: 7819707191082599802}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1001 &7937865816792611410
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 7382413100102736434}
+    m_Modifications:
+    - target: {fileID: 1950570027847636358, guid: a44de6f2492448d4c98f2d31b771e4b3, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1950570027847636358, guid: a44de6f2492448d4c98f2d31b771e4b3, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1950570027847636358, guid: a44de6f2492448d4c98f2d31b771e4b3, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1950570027847636358, guid: a44de6f2492448d4c98f2d31b771e4b3, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 1950570027847636358, guid: a44de6f2492448d4c98f2d31b771e4b3, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1950570027847636358, guid: a44de6f2492448d4c98f2d31b771e4b3, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1950570027847636358, guid: a44de6f2492448d4c98f2d31b771e4b3, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1950570027847636358, guid: a44de6f2492448d4c98f2d31b771e4b3, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1950570027847636358, guid: a44de6f2492448d4c98f2d31b771e4b3, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1950570027847636358, guid: a44de6f2492448d4c98f2d31b771e4b3, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3422909673038922606, guid: a44de6f2492448d4c98f2d31b771e4b3, type: 3}
+      propertyPath: m_Name
+      value: Muzzle_Skunk
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: a44de6f2492448d4c98f2d31b771e4b3, type: 3}
+--- !u!4 &8446826540733460436 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 1950570027847636358, guid: a44de6f2492448d4c98f2d31b771e4b3, type: 3}
+  m_PrefabInstance: {fileID: 7937865816792611410}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &9142163468567000552
 PrefabInstance:
   m_ObjectHideFlags: 0
