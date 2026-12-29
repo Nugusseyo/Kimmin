@@ -40,13 +40,15 @@ namespace JCJ.Integration
         [SerializeField] private SoundCue barricadeBreak;
         [SerializeField] private SoundCue playerHit;
         [SerializeField] private SoundCue playerDown;
+        [Tooltip("쓰러지는 소리를 늦추는 시간(초). 소리 속의 쿵이 몸이 바닥에 닿는 때와 맞게 한다")]
+        [SerializeField, Min(0)] private float playerDownDelay = 0.4f;
 
         [Header("진행")]
         [SerializeField] private SoundCue waveStart;
         [SerializeField] private SoundCue cleared;
         [SerializeField] private SoundCue failed;
-        [Tooltip("쓰러지는 소리와 겹치지 않게 실패 멜로디를 늦추는 시간(초)")]
-        [SerializeField, Min(0)] private float failedDelay = 0.75f;
+        [Tooltip("실패 멜로디를 늦추는 시간(초). 결과 화면이 뜨는 때(ResultScreen의 Delay)에 맞춘다")]
+        [SerializeField, Min(0)] private float failedDelay = 2f;
 
         private SoundVoices voices;
         private Weapon heldWeapon;
@@ -130,7 +132,11 @@ namespace JCJ.Integration
 
         private void OnPlayerChanged()
         {
-            if (player.Current < lastHealth) Play(player.IsAlive ? playerHit : playerDown);
+            if (player.Current < lastHealth)
+            {
+                Play(playerHit);
+                if (!player.IsAlive) Play(playerDown, playerDownDelay);
+            }
             lastHealth = player.Current;
         }
 

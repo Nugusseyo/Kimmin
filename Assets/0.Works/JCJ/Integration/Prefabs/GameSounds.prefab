@@ -220,8 +220,7 @@ MonoBehaviour:
     focusVolume: 0.5
   playerHit:
     clips:
-    - {fileID: 8300000, guid: 585d46929b57410dbe2b2c3e405104df, type: 3}
-    - {fileID: 8300000, guid: adceb1c97eeb4f309b8676c9893b8bb1, type: 3}
+    - {fileID: 8300000, guid: 54f2074d99b07054ca230a65c3574fa9, type: 3}
     weights: []
     kind: 1
     trim: 0
@@ -232,7 +231,7 @@ MonoBehaviour:
     focusVolume: 0.6
   playerDown:
     clips:
-    - {fileID: 8300000, guid: 72aafe74f2c74eb5a1332aff8cd413dc, type: 3}
+    - {fileID: 8300000, guid: c1461188c56571045a4f000e538309dc, type: 3}
     weights: []
     kind: 0
     trim: 0
@@ -241,9 +240,10 @@ MonoBehaviour:
     maxVoices: 1
     focusTime: 1
     focusVolume: 0.3
+  playerDownDelay: 0.4
   waveStart:
     clips:
-    - {fileID: 8300000, guid: 0b3dccfb521f423296b3d9b6fc664500, type: 3}
+    - {fileID: 8300000, guid: 5a025a7fef567dc4c807b4e18690dbc5, type: 3}
     weights: []
     kind: 2
     trim: 0
@@ -265,7 +265,7 @@ MonoBehaviour:
     focusVolume: 0.3
   failed:
     clips:
-    - {fileID: 8300000, guid: 672ccaf06f244aeda92b3e7934582313, type: 3}
+    - {fileID: 8300000, guid: 44c9beb277a56444cb4f24824665be4c, type: 3}
     weights: []
     kind: 0
     trim: 0
@@ -274,4 +274,4 @@ MonoBehaviour:
     maxVoices: 1
     focusTime: 1.5
     focusVolume: 0.3
-  failedDelay: 0.75
+  failedDelay: 2

@@ -87,7 +87,7 @@ MonoBehaviour:
     focusVolume: 0.6
   bossWarning:
     clips:
-    - {fileID: 8300000, guid: eaf5101f2797a3447ac2b060a296a9e8, type: 3}
+    - {fileID: 8300000, guid: 2f8fc144db33d9441b2db373ee6e04fc, type: 3}
     weights: []
     kind: 1
     trim: 0
@@ -98,7 +98,7 @@ MonoBehaviour:
     focusVolume: 0.6
   bossEnrage:
     clips:
-    - {fileID: 8300000, guid: eaf5101f2797a3447ac2b060a296a9e8, type: 3}
+    - {fileID: 8300000, guid: 2f8fc144db33d9441b2db373ee6e04fc, type: 3}
     weights: []
     kind: 1
     trim: 0

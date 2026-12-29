@@ -1,0 +1,10 @@
+픽사베이에서 받은 소리 (Pixabay Content License: https://pixabay.com/service/license-summary/)
+
+Player_Punch.wav   Punch 1 - floraphonic (앞의 휘두르는 소리를 잘라 냄)
+                   https://pixabay.com/sound-effects/film-special-effects-punch-1-166694/
+Player_Fall.mp3    Character Fall Impact - Universfield
+                   https://pixabay.com/sound-effects/film-special-effects-character-fall-impact-352287/
+Wave_Bell.mp3      Boxing bell hit (Double) - cartoon_music
+                   https://pixabay.com/sound-effects/technology-boxing-bell-hit-double-489811/
+Fail_Trombone.mp3  Fail Trombone - Universfield
+                   https://pixabay.com/sound-effects/film-special-effects-fail-trombone-229173/
