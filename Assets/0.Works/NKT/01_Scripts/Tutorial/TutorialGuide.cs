@@ -54,10 +54,11 @@ namespace Kimmin.Tutorial
         private ShopInstaller shop;
         private SettingsScreen settings;
         private GameOverScreen result;
+        private WeaponTooltip tooltip;
 
         private GameKey asked;       // 안내 카드가 기다리는 키
         private bool waitsContinue;  // 아무 조작 없이 넘기는 카드
-        private bool waitsClick;     // 가리키는 단추를 눌러야 하는 카드
+        private bool waitsClick;     // 가리키는 곳을 누르거나 마우스를 올려야 하는 카드
         private bool isPreviewing;   // 안내 없이 결과나 랭킹 화면만 보여 주는 동안
         private bool ready, ending, leaving;
         private int selected;
@@ -117,6 +118,7 @@ namespace Kimmin.Tutorial
             shop = FindAnyObjectByType<ShopInstaller>(FindObjectsInactive.Include);
             settings = FindAnyObjectByType<SettingsScreen>();
             result = FindAnyObjectByType<GameOverScreen>();
+            tooltip = shop.GetComponentInChildren<WeaponTooltip>(true);
         }
 
         private void ShortenCats(UltimateDataSO ultimate, float power)
@@ -232,6 +234,7 @@ namespace Kimmin.Tutorial
             Coroutine tour = StartCoroutine(TourShop());
             while (IsShopOpen) yield return null;
             StopCoroutine(tour);
+            tooltip.enabled = true; // 툴팁을 붙잡아 둔 채로 닫았을 수 있다
             if (IsCardOpen) CloseCard();
         }
 
@@ -244,6 +247,12 @@ namespace Kimmin.Tutorial
             Rect heads = Union(new[] { AreaOf("UpgradeShopPopup/Shop/Tab0_dog"), AreaOf("UpgradeShopPopup/Shop/Tab5_skunk") });
 
             yield return Explain("여기는 무기 강화 탭이에요!\n왼쪽에서 무기를 골라 하나씩 강화해요.", Union(new[] { goods, heads }), side);
+
+            // 툴팁이 말풍선에 가리지 않게 아래쪽에 있는 것을 가리킨다
+            yield return AskHover("무기에 마우스를 올려 보세요!\n무기와 궁극기 설명을 볼 수 있어요.", window.Tabs[(int)WeaponType.HedgehogShotgun], tooltip.WeaponTip,
+                "무기마다 궁극기가 달라요!\n강화할수록 궁극기도 함께 강해져요.", side);
+            yield return AskHover("강화 카드에도 마우스를 올려 보세요!\n끝까지 강화했을 때의 효과가 나와요.", window.rows[^1], tooltip.CardTip,
+                "끝까지 강화하면 이런 효과가 붙어요!\n읽어 보고 마음에 드는 것을 골라 보세요.");
 
             yield return AskClick("기본 스탯 탭을 눌러 보세요!", window.pages[(int)ShopPage.Stats], () => window.Page == ShopPage.Stats);
             yield return Explain("여기서는 능력치를 강화해요!\n모든 무기의 공격력과 내 체력 등이 올라요.", goods, side);
@@ -346,6 +355,20 @@ namespace Kimmin.Tutorial
             waitsClick = true;
             while (!isDone()) yield return null;
             CloseCard();
+        }
+
+        /// <summary>한 곳에 마우스를 올려 툴팁을 띄우게 하고, 뜬 툴팁을 밝혀 둔 채 설명한다.</summary>
+        private IEnumerator AskHover(string message, Component spot, RectTransform tip, string explanation, float pointAt = 0.5f)
+        {
+            RectTransform part = (RectTransform)spot.transform;
+            view.Show(message, AreaOf(part), () => "마우스 올리기", button: part);
+            waitsClick = true;
+            while (!tip.gameObject.activeSelf) yield return null;
+            waitsClick = false;
+
+            tooltip.enabled = false; // 읽는 동안 마우스를 치워도 사라지지 않게 붙잡아 둔다
+            yield return Explain(explanation, Union(new[] { AreaOf(part), AreaOf(tip) }), pointAt);
+            tooltip.enabled = true;
         }
 
         // 게임 씬의 화면 요소는 이름으로 찾는다. 이름이 바뀌면 가운데를 가리키고 알린다.

@@ -46,6 +46,10 @@ namespace Kimmin.UI
         private WeaponTooltipArea[] cardAreas;
         private (int weapon, int card, WeaponType selected) shown = (None, None, default);
 
+        // 튜토리얼이 툴팁이 떴는지 보고 그 자리를 밝힌다. 이 컴포넌트를 끄면 떠 있던 툴팁이 그대로 남는다.
+        public RectTransform WeaponTip => weaponTip;
+        public RectTransform CardTip => cardTip;
+
         // 씬에서 단추를 더할 수 있어, 자리를 미리 붙여 두지 않고 상점이 쓰는 목록에서 만든다.
         private void Awake()
         {
