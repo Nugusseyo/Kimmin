@@ -475,7 +475,7 @@ namespace JCJ.Tests
             var gold = Hud<GoldHud>();
             Kill(Spawn(CreateEnemy(data => data.Gold = 7)));
             var normal = gold.Popups.Single();
-            Assert.AreEqual("+7", normal.amount.text);
+            Assert.AreEqual("골드 +7", normal.amount.text);
             gold.Tick(0.1f);
             var start = normal.transform.position.y;
             gold.Tick(0.3f);
@@ -484,7 +484,7 @@ namespace JCJ.Tests
             var elite = SpawnElite(CreateEnemy());
             var expected = elite.Gold;
             Kill(elite);
-            Assert.AreEqual($"+{expected}", gold.Popups[1].amount.text, "정예 보정까지 더한 골드");
+            Assert.AreEqual($"골드 +{expected}", gold.Popups[1].amount.text, "정예 보정까지 더한 골드");
             Assert.Greater(gold.Popups[1].Size, normal.Size);
             Kill(Spawn(CreateEnemy(data => data.IsBoss = true)));
             Assert.Greater(gold.Popups[2].Size, gold.Popups[1].Size);

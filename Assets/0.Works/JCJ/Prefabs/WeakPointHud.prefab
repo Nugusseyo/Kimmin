@@ -67,7 +67,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_FontData:
-    m_Font: {fileID: 12800000, guid: 7e813c14eb97db54a8edf0460f7c0541, type: 3}
+    m_Font: {fileID: 12800000, guid: 0d6f92587de382b4e9404fc216102333, type: 3}
     m_FontSize: 50
     m_FontStyle: 0
     m_BestFit: 0
@@ -171,7 +171,7 @@ MonoBehaviour:
   border: 4
   frameColor: {r: 0, g: 0, b: 0, a: 0}
   frame: 3
-  skew: 14
+  skew: 0
   trailDelay: 0.25
   trailSpeed: 1.2
 --- !u!225 &4965205015031296901
@@ -276,7 +276,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_FontData:
-    m_Font: {fileID: 12800000, guid: a6c47af7c38bfab4aa05e52654a92b9a, type: 3}
+    m_Font: {fileID: 12800000, guid: 84137389e1b155b44a06e0ac8307aecf, type: 3}
     m_FontSize: 60
     m_FontStyle: 0
     m_BestFit: 0
@@ -446,7 +446,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  skew: 1.5
+  skew: 0
 --- !u!1 &2376758677610284313
 GameObject:
   m_ObjectHideFlags: 0
@@ -662,7 +662,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_FontData:
-    m_Font: {fileID: 12800000, guid: a6c47af7c38bfab4aa05e52654a92b9a, type: 3}
+    m_Font: {fileID: 12800000, guid: 84137389e1b155b44a06e0ac8307aecf, type: 3}
     m_FontSize: 92
     m_FontStyle: 0
     m_BestFit: 0
@@ -791,7 +791,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_FontData:
-    m_Font: {fileID: 12800000, guid: 7e813c14eb97db54a8edf0460f7c0541, type: 3}
+    m_Font: {fileID: 12800000, guid: 0d6f92587de382b4e9404fc216102333, type: 3}
     m_FontSize: 46
     m_FontStyle: 0
     m_BestFit: 0
@@ -869,7 +869,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  skew: 24
+  skew: 0
 --- !u!1 &4160774221035572961
 GameObject:
   m_ObjectHideFlags: 0
@@ -1022,7 +1022,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_FontData:
-    m_Font: {fileID: 12800000, guid: 7e813c14eb97db54a8edf0460f7c0541, type: 3}
+    m_Font: {fileID: 12800000, guid: 0d6f92587de382b4e9404fc216102333, type: 3}
     m_FontSize: 60
     m_FontStyle: 0
     m_BestFit: 0
@@ -1213,7 +1213,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_FontData:
-    m_Font: {fileID: 12800000, guid: a6c47af7c38bfab4aa05e52654a92b9a, type: 3}
+    m_Font: {fileID: 12800000, guid: 84137389e1b155b44a06e0ac8307aecf, type: 3}
     m_FontSize: 68
     m_FontStyle: 0
     m_BestFit: 0
@@ -1296,7 +1296,7 @@ MonoBehaviour:
   border: 2
   frameColor: {r: 0, g: 0, b: 0, a: 0}
   frame: 3
-  skew: 8
+  skew: 0
   trailDelay: 0
   trailSpeed: 1.2
 --- !u!1 &7261634958920416704
@@ -1364,7 +1364,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  skew: 1.5
+  skew: 0
 --- !u!1 &8368229143408823679
 GameObject:
   m_ObjectHideFlags: 0
@@ -1431,7 +1431,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_FontData:
-    m_Font: {fileID: 12800000, guid: 7e813c14eb97db54a8edf0460f7c0541, type: 3}
+    m_Font: {fileID: 12800000, guid: 0d6f92587de382b4e9404fc216102333, type: 3}
     m_FontSize: 40
     m_FontStyle: 0
     m_BestFit: 0
@@ -1678,7 +1678,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_FontData:
-    m_Font: {fileID: 12800000, guid: a6c47af7c38bfab4aa05e52654a92b9a, type: 3}
+    m_Font: {fileID: 12800000, guid: 84137389e1b155b44a06e0ac8307aecf, type: 3}
     m_FontSize: 60
     m_FontStyle: 0
     m_BestFit: 0
@@ -1771,7 +1771,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  skew: 14
+  skew: 0
 --- !u!1 &8938359403417511732
 GameObject:
   m_ObjectHideFlags: 0
@@ -1837,4 +1837,4 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  skew: 14
+  skew: 0

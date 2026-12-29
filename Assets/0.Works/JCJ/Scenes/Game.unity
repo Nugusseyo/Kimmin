@@ -228,7 +228,7 @@ RectTransform:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 145654326}
-  m_LocalRotation: {x: 0, y: 0, z: -0.1305262, w: 0.9914449}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
@@ -1253,7 +1253,7 @@ RectTransform:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 804468700}
-  m_LocalRotation: {x: 0, y: 0, z: -0.1305262, w: 0.9914449}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
@@ -2436,6 +2436,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: CombatHUD
       objectReference: {fileID: 0}
+    - target: {fileID: 1098673387235804459, guid: e943e0ab48fa7f0469c04e59c40da01d, type: 3}
+      propertyPath: m_fontSize
+      value: 90.4
+      objectReference: {fileID: 0}
     - target: {fileID: 4520342741518669729, guid: e943e0ab48fa7f0469c04e59c40da01d, type: 3}
       propertyPath: m_Pivot.x
       value: 0
@@ -2516,6 +2520,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 7189548835232626090, guid: e943e0ab48fa7f0469c04e59c40da01d, type: 3}
+      propertyPath: m_fontSize
+      value: 113
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -2573,7 +2581,7 @@ RectTransform:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 954586328}
-  m_LocalRotation: {x: 0, y: 0, z: -0.1305262, w: 0.9914449}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
@@ -3516,7 +3524,7 @@ RectTransform:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1786359994}
-  m_LocalRotation: {x: 0, y: 0, z: -0.1305262, w: 0.9914449}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
@@ -3951,7 +3959,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2370289893129645960, guid: 5ac183341a2822d48a1ff0516dc6c2a3, type: 3}
       propertyPath: m_fontSize
-      value: 60
+      value: 52.15
       objectReference: {fileID: 0}
     - target: {fileID: 2370289893129645960, guid: 5ac183341a2822d48a1ff0516dc6c2a3, type: 3}
       propertyPath: m_fontColor32.rgba
@@ -4007,7 +4015,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3505124899013709633, guid: 5ac183341a2822d48a1ff0516dc6c2a3, type: 3}
       propertyPath: m_fontSize
-      value: 60
+      value: 52.15
       objectReference: {fileID: 0}
     - target: {fileID: 3505124899013709633, guid: 5ac183341a2822d48a1ff0516dc6c2a3, type: 3}
       propertyPath: m_fontColor32.rgba
@@ -4427,7 +4435,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6296988843930666005, guid: 5ac183341a2822d48a1ff0516dc6c2a3, type: 3}
       propertyPath: m_fontSize
-      value: 60
+      value: 52.15
       objectReference: {fileID: 0}
     - target: {fileID: 6296988843930666005, guid: 5ac183341a2822d48a1ff0516dc6c2a3, type: 3}
       propertyPath: m_fontColor32.rgba
@@ -4503,7 +4511,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7631568047356247407, guid: 5ac183341a2822d48a1ff0516dc6c2a3, type: 3}
       propertyPath: m_fontSize
-      value: 60
+      value: 52.15
       objectReference: {fileID: 0}
     - target: {fileID: 7631568047356247407, guid: 5ac183341a2822d48a1ff0516dc6c2a3, type: 3}
       propertyPath: m_fontColor32.rgba

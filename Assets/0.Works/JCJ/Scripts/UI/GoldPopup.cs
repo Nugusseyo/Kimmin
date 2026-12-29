@@ -29,7 +29,7 @@ namespace JCJ
             size = isBoss ? bossSize : info.IsElite ? eliteSize : 1f;
             // 보스는 머리가 화면 맨 위라 몸 가운데에서 띄워야 보인다.
             position = isBoss ? Vector3.Lerp(info.Position, info.HeadPosition, 0.4f) : info.HeadPosition;
-            amount.text = $"+{info.Gold}";
+            amount.text = $"골드 +{info.Gold}";
             age = 0f;
             group.alpha = 0f;
         }
